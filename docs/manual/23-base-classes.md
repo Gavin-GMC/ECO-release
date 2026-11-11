@@ -95,6 +95,10 @@ virtual void evaluate(Terminator*, BestArchive*, IndividualArray& offspring) = 0
 
 Per individual: skip already evaluated entries; stop if terminated; otherwise evaluate, mark `has_evaluted`, update the archive, and update termination accounting. Basic counts every real evaluation; Hash fills fitness from its duplicate cache without spending FES on hits.
 
+Workflow stage boundaries check non-FES termination only. FES is enforced before the next unevaluated individual's evaluation request. A complete batch can proceed to selection and `update_s` even when it exactly exhausts FES. An incomplete batch is not committed to the parent population; evaluated results remain in the archive. `RunEvaluate` invokes `update_i` only for entries with `has_evaluted=true` and reports completeness through the new `O_Component::executionCompleted() const` query. Its base implementation returns `true`; the evaluator wrapper resets and recomputes its status on every `run()`, treating an empty batch as complete. Custom components that stop partway should override this query. A `false` result stops subsequent stages and uses the usual offspring, callback-queue, and learning-graph cleanup.
+
+Hash retains its existing order: skip evaluated entries, check termination, then look up the cache. Cache hits do not bypass an exhausted budget. A multistage workflow may generate another batch before reaching the next evaluation request; random draws and strategy preparation state are not rolled back. The existing outer subpopulation check prevents extra workflow iterations after exhaustion. Time, stagnation, and cancellation are not deferred with FES. Partial-batch commits are not supported.
+
 ## 6. Terminator
 
 A concrete class, not a registry family. It tracks FES, stagnation/convergence, and elapsed seconds; any enabled limit can terminate execution.
@@ -102,6 +106,7 @@ A concrete class, not a registry family. It tracks FES, stagnation/convergence, 
 ```cpp
 void update(bool best_update);
 bool termination();
+bool terminationWithoutFES(); // Workflow stage checks only; includes cancellation, time and stagnation.
 int getFESTimes();
 void reset();
 double getProgress();

@@ -385,6 +385,30 @@ Append an intensification stage after the main algorithm:
 
 Kinship is inferred by its consumer and assigned by generic generation. See `elite_pop_pso`, `elite_archive_pso`, `tutorial/6.elite-local-search.cpp`, and `smoke-elite-ls.cpp`.
 
+### Heuristic EAX (v3.0.2.1)
+
+See `config/EAX-Heuristic-SingleAB.cfg` and `config/EAX-Heuristic-Block2.cfg`:
+
+```text
+initializer Random
+component topology RandomRingPairs 30 1
+component repair No
+component strategy HeuristicEdgeAssembly 0 1
+component generator GenerationNoCheck 0
+component evaluator Basic
+component selector FamilyCompetition 1 0
+```
+
+The strategy takes a decision-variable ordinal (excluding constants), then E-set mode (0 SingleAB / 1 Block2). The selector's second parameter must identify the same segment. Use the existing category `set(tag, {parameters})` fluent API.
+
+Requires at least two parents and strict permutations of the same labels in a finite discrete domain (at most 1,000,000 grid points). Other segments inherit the source parent. Duplicate values, incompatible label sets and continuous domains are rejected. Tiny or identical cycles and infeasible reconnection fall back to the parent, still evaluated by Basic. Candidate count means attempts, not distinct offspring. OX/PMX reuse requires `coupled=0`.
+
+Reconnection consumes ordered heuristic choices at the real prefix through a private handle, not a TSP distance API. Structural validity does not guarantee arbitrary business constraints. Directed/open paths and multi-route encodings are outside scope.
+
+Selector mode 1 requires exactly one total objective with finite fitness, uses the comparer for direction, and scores positive gain against edge-entropy loss. Siblings share a fixed parent baseline; groups commit in parent-slot order with updated edge frequencies. Mode 0 is ordinary comparer-best competition without permutation or scalar-objective requirements.
+
+Complete batches commit at the exact FES limit; incomplete batches do not commit, though evaluated candidates can enter the archive. Multiple pairs in one batch remain atomic. This is a heuristic-reconnection variant, not the full original GA-EAX: no initialization 2-opt, global stage switching or restart. Basic is recommended; Hash combinations with duplicate-only/no-FES progress are not guaranteed.
+
 ### Multiobjective recipes
 
 Use `Multiobject` archives and equal objective priorities, with all objectives minimized for these recipes.

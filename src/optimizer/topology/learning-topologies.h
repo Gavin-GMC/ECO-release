@@ -16,6 +16,7 @@
 #include "ltopology-sdlso.h"
 #include "ltopology-continue.h"
 #include "ltopology-ga.h"
+#include "ltopology-random-ring-pairs.h"
 #include "ltopology-ranked.h"
 #include "ltopology-leader-random.h"
 #include "ltopology-leaderrandomcenter.h"   // LeaderRandomCenter:最优+随机+逐维种群均值(供 RSA/ReptileEncircling)

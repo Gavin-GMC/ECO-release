@@ -43,3 +43,4 @@
 #include "lstrategy-crossover.h"
 #include "lstrategy-crossover-basic.h"
 #include "lstrategy-crossover-sequence.h"
+#include "lstrategy-heuristic-edge-assembly.h"

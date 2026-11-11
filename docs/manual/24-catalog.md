@@ -6,7 +6,7 @@ This catalog lists component tags, behavior, and parameters by family. Exact nam
 
 In the maintainer source tree, the Chinese catalog is checked bidirectionally against `App::listComponents()` by `tests/app/smoke-component-catalog.cpp`: missing registered entries and listed unregistered entries fail that regression. Initializers, distribution models, and feature class/kind naming are special cases. Keep both language catalogs synchronized when adding components; the existing native test specifically targets the Chinese source catalog.
 
-## 1. Learning topologies (32)
+## 1. Learning topologies (33)
 
 Registry: `LearningTopology`.
 
@@ -30,6 +30,7 @@ Registry: `LearningTopology`.
 | `Roulette` | Fitness-weighted object selection | `object_number` |
 | `Tournament` | Tournament-selected objects | `competition_scale`, `object_number` |
 | `Uniform` | Uniform random objects | `object_number` |
+| `RandomRingPairs` | Random ring; repeated candidates per pair; a batch never crosses a round; no symmetric coupled rows | Positive `candidates` (default 30), `pairs_per_call` (default 1); population >=2 |
 | `TopRanked` | Current top k, e.g. three GWO leaders | `leader_count` |
 | `LeaderAndRandom` | Global best and a random member | — |
 | `ClonalExpansion` | More clones for better antibodies; objects=0 | `clone_factor` beta |
@@ -45,7 +46,7 @@ Registry: `LearningTopology`.
 | `RankExtremesTriRandom` | Best/better/worst plus three randomly sampled members sorted by quality; current population sources, objects=6 | — |
 | `ContinueRankExtremesTriRandom` | Same six objects but current offspring sources; requires offspringAvailable, provides offspringStart, supports inplace | — |
 
-## 2. Learning strategies (68)
+## 2. Learning strategies (69)
 
 Registry: `LearningStrategy`.
 
@@ -139,7 +140,13 @@ AS/ACS detect an empty path predecessor before integer conversion and return an 
 
 ### Crossovers
 
-The final `coupled` parameter controls paired generation and defaults true.
+`HeuristicEdgeAssembly` has no coupled parameter. It exchanges undirected cycle edges using SingleAB or Block2 and reconnects subtours through existing problem heuristics, without objective evaluation. Other decision segments inherit the source parent.
+
+| Tag | Meaning and parameters | Encoding |
+|---|---|---|
+| `HeuristicEdgeAssembly` | `variable_id` (decision-variable ordinal excluding constants, default 0), `eset_mode` (0 SingleAB / 1 Block2, default 0) | Strict permutations with identical label sets; finite discrete domain <=1,000,000 grid points; undirected closed cycle |
+
+For the following crossovers, the final `coupled` parameter controls paired generation and defaults true.
 
 | Tag | Meaning and parameters | Encoding |
 |---|---|---|
@@ -188,7 +195,7 @@ Successful generation provides `offspringAvailable`, `unevaluatedOffspringAvaila
 
 At every generator, matcher checks currently active topology/strategy/repair slots. Replaced SET components do not keep contributing capabilities. Cross-stage contracts use explicit runtime state or workflow-wide capabilities. The current workflow-wide capability is Aging selection's `ageMaintained`, consumed by AgeActivation. In-place generation modifies existing offspring only under the offspring-source/unevaluated contract.
 
-## 4. Environmental selectors (8)
+## 4. Environmental selectors (9)
 
 | Tag | Behavior | Parameters |
 |---|---|---|
@@ -200,6 +207,7 @@ At every generator, matcher checks currently active topology/strategy/repair slo
 | `RankCrowding` | Merge μ+λ, fill nondomination fronts, truncate last front by crowding | — |
 | `ScalarReplace` | Tchebycheff replacement of up to nr neighbors per offspring; monotone historical ideal point | `nr`, `T` matching Neighborhood |
 | `Kinship` | Match offspring parent_id to originating slot; multiple offspring may target one parent | `accept_type`; Singular kinship |
+| `FamilyCompetition` | Group siblings before comparing against a fixed parent; at most one replacement per group; Singular kinship | `score_mode`: 0 comparer-best / 1 positive gain divided by edge-entropy loss (default 1); `variable_id` default 0, unused in mode 0. Mode 1 requires exactly one objective with finite fitness and closed-cycle permutations; nonpositive entropy loss uses 1e-12 |
 
 Only `accept_type` belongs to Index/Close/Kinship themselves. Progressive schemas append `T0,decay` only for annealing; allowed empty values default to 100.0/0.95. Types 0/1/3 append nothing.
 

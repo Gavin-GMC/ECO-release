@@ -2,7 +2,7 @@
 
 [English](README.md) | [简体中文](../手册/README.md) | [Project README](../../README.md)
 
-This English manual covers using and extending EvoFlow: problem modeling, optimizer configuration, execution, analysis, and component development. It covers documentation and source version **3.0.1.6**. Product, configuration, and result-file format versions are independent. Version 3.0.1.6 updates the documentation and source version metadata. Existing prebuilt executables, Python native modules, and download archives remain at 3.0.1.5; this update does not rebuild or republish them.
+This English manual covers using and extending EvoFlow: problem modeling, optimizer configuration, execution, analysis, and component development. It covers documentation and source version **3.0.2.1**. Product, configuration, and result-file format versions are independent. Version 3.0.2.1 includes FES boundary fixes and heuristic edge-assembly operators. The Windows x64 executable and CPython 3.8-3.12 native modules have been rebuilt and passed targeted checks, including three-seed workflows. Full release validation remains pending. Previously published 3.0.1.5 download archives do not include these changes.
 
 The chapters correspond to the Chinese manual under `docs/手册/`. API names, tags, and filenames retain their original spelling. Code fragments with placeholders are interface sketches; complete runnable examples live in `tutorial/` and `python/examples/`. Data and build guides linked outside this English manual remain in Chinese unless otherwise indicated.
 

@@ -22,6 +22,7 @@
 #include "select-rank-crowding.h"
 #include "select-scalar-replace.h"
 #include "select-kinship.h"
+#include "select-family-competition.h"
 #include "evaluator-basic.h"
 #include "evaluator-hash.h"
 #include "solution-repairman.h"

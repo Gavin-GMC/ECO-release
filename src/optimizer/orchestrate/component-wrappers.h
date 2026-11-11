@@ -101,9 +101,12 @@ namespace EvoFlow
     class RunEvaluate final : public O_Component
     {
         Evaluator* _evaluator;
+        bool _execution_completed = true;
     public:
         RunEvaluate(Evaluator* evaluator) : _evaluator(evaluator) {}
         ~RunEvaluate() { delete _evaluator; }
+
+        bool executionCompleted() const override { return _execution_completed; }
 
         void setProblem(ProblemHandle* h) override { O_Component::setProblem(h); _evaluator->setProblem(h); }
 
@@ -111,14 +114,24 @@ namespace EvoFlow
                  IndividualArray* offspring, IndividualArray**, BestArchive** archive, int,
                  std::queue<LearningStrategy*>& after_fes, std::queue<LearningStrategy*>&, LearningGraph*&) override
         {
+            _execution_completed = true;
             _evaluator->evaluate(terminator_pointer, archive[0], *offspring);
+
+            // A stopped evaluator can leave a partial batch. Never select that batch.
+            for (int i = 0; i < offspring->getSize(); i++)
+                if (!(*offspring)[i].has_evaluted)
+                {
+                    _execution_completed = false;
+                    break;
+                }
 
             // 评估后:after_fes 里的策略逐个体 update_i
             while (!after_fes.empty())
             {
                 LearningStrategy* strategy = after_fes.front();
                 for (int i = 0; i < offspring->getSize(); i++)
-                    strategy->update_i(&(*offspring)[i]);
+                    if ((*offspring)[i].has_evaluted)
+                        strategy->update_i(&(*offspring)[i]);
                 after_fes.pop();
             }
         }

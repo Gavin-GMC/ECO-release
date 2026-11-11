@@ -46,7 +46,8 @@ namespace EvoFlow
             _cancel_requested = check;
         }
 
-        bool termination()
+    private:
+        bool _termination(bool include_fes)
         {
             if (_cancel_requested)
             {
@@ -58,13 +59,19 @@ namespace EvoFlow
             }
             // 时间是墙钟状态，不依赖评估发生；否则零评估 workflow 永远无法按 maxTime 退出。
             _refreshElapsedTime();
-            for (int i = 0; i < 3; i++)
+            for (int i = include_fes ? 0 : 1; i < 3; i++)
             {
                 if (_states[i] >= _conditions[i])
                     return true;
             }
             return false;
         }
+
+    public:
+        bool termination() { return _termination(true); }
+
+        // Workflow stages defer only FES termination to the next evaluation request.
+        bool terminationWithoutFES() { return _termination(false); }
 
         void reset()
         {

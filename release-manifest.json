@@ -1,11 +1,11 @@
 {
   "schema": "evoflow-release-manifest-v1",
-  "product_version": "3.0.1.6",
-  "status": "documentation-update-binaries-not-rebuilt",
-  "binary_product_version": "3.0.1.5",
+  "product_version": "3.0.2.1",
+  "status": "binary-candidate-targeted-validated-full-release-checks-pending",
+  "binary_product_version": "3.0.2.1",
   "platform": "windows-x64",
   "self_excluded": true,
-  "file_count": 1235,
+  "file_count": 1241,
   "files": [
     {
       "path": "_pdata/cflp/README.md",
@@ -144,8 +144,8 @@
     },
     {
       "path": "发布日志.md",
-      "bytes": 5566,
-      "sha256": "564d7b19d8d75f99247f0fd8d64d132742831d20c081304a30ec4117d9d8241c"
+      "bytes": 6019,
+      "sha256": "26a31675b30eb02c3273d442acfe53d0aaf7db85f36e6c525665651a6b1688bd"
     },
     {
       "path": "未来更新计划.md",
@@ -276,6 +276,16 @@
       "path": "config/DE.cfg",
       "bytes": 467,
       "sha256": "ccb7a1439cbe2f446c32b125f72acd6b74c5842dd309d74d29ea898ad2490e37"
+    },
+    {
+      "path": "config/EAX-Heuristic-Block2.cfg",
+      "bytes": 502,
+      "sha256": "389cf41827c0991f1c56663aee9be3a7ee851831ddacfd4fc3cba38f508d4717"
+    },
+    {
+      "path": "config/EAX-Heuristic-SingleAB.cfg",
+      "bytes": 506,
+      "sha256": "c9f774086bddb8f737a2b557ee9c8e9c6fca44def499659da091ea855d35cca3"
     },
     {
       "path": "config/eda_cauchy.cfg",
@@ -669,13 +679,13 @@
     },
     {
       "path": "docs/发布说明.md",
-      "bytes": 2509,
-      "sha256": "7ea514bfceb867568dd10d24926839e9b20967032c07afd544cd1a639fabbeca"
+      "bytes": 2884,
+      "sha256": "7d516dee27cc803c2507720ba079f517f524a1a263362ee5c990c7524587ec7e"
     },
     {
       "path": "docs/手册/00-总览.md",
-      "bytes": 11253,
-      "sha256": "9a4b4d72624775746b3c89c8895941545929ad83b0539836bc7cd6a47f953569"
+      "bytes": 11484,
+      "sha256": "c331a64cd688760d35f971d357ea715ce4a9c25d1e92e3b0dd5a9d0409e6a1b6"
     },
     {
       "path": "docs/手册/10-使用-问题模块.md",
@@ -684,8 +694,8 @@
     },
     {
       "path": "docs/手册/11-使用-优化器配置.md",
-      "bytes": 40549,
-      "sha256": "9edb263ec8e71ff4617e704144d7c70bf3d8402bc41c8bef62dd2f8149ac4ce2"
+      "bytes": 42680,
+      "sha256": "60b05e9f3caba545bbc61cafffa365c76d681e1989646a58cdd16f9a0db741f2"
     },
     {
       "path": "docs/手册/12-使用-结果分析.md",
@@ -719,13 +729,13 @@
     },
     {
       "path": "docs/手册/23-开发-组件基类参考.md",
-      "bytes": 17186,
-      "sha256": "1f7fbd97a4d80fa930df266b75bc0ce1e733d115388116d8b9ad92877904e4a6"
+      "bytes": 18403,
+      "sha256": "4ab9dfe2b4bd17c55a0b35405a91257a124f82d1ac2bd7c2e989707aa8069ba1"
     },
     {
       "path": "docs/手册/24-开发-组件清单.md",
-      "bytes": 36721,
-      "sha256": "003f938ff71ee196c8637c3ea26cd736cc266d316b874133b579289ed1a750b8"
+      "bytes": 37837,
+      "sha256": "97eac5da23cb450439b7815f29ae98ee1fad26e9cf3eb950367548fa23b75995"
     },
     {
       "path": "docs/手册/25-开发-扩展问题模块.md",
@@ -744,8 +754,8 @@
     },
     {
       "path": "docs/手册/README.md",
-      "bytes": 6804,
-      "sha256": "02ca22c8cf95a677f11d335281f321cbd50ac9f82fb08fbd037e75953040724f"
+      "bytes": 6929,
+      "sha256": "c0bdd4d64fac752b39203141a781834418d537e4c870f250ee14614e4a810fdd"
     },
     {
       "path": "docs/数据包与外部数据.md",
@@ -754,8 +764,8 @@
     },
     {
       "path": "docs/manual/00-overview.md",
-      "bytes": 8961,
-      "sha256": "0e4cec3f055366f1e95e23123301d28c36479b5d9a3c6298b48e7fe92dc191ac"
+      "bytes": 9177,
+      "sha256": "4863f1de32f176d391196643cbf1e3abe5c596f4a01aff70e7b617341631efae"
     },
     {
       "path": "docs/manual/10-problems.md",
@@ -764,8 +774,8 @@
     },
     {
       "path": "docs/manual/11-optimizer-configuration.md",
-      "bytes": 28901,
-      "sha256": "a56d3d3c29373a6daf941af0f1cee1ee93caccda4994c28397a685cd7c766d12"
+      "bytes": 30969,
+      "sha256": "74f09df880a23d8153e2f89116af368f7b2b740df5678f2a36e5bd5740af092f"
     },
     {
       "path": "docs/manual/12-analysis.md",
@@ -799,13 +809,13 @@
     },
     {
       "path": "docs/manual/23-base-classes.md",
-      "bytes": 11984,
-      "sha256": "a7898192e1e3f5e9b4ce876bf551539b6dd2d3cb0696bcd5de9118e7a6533489"
+      "bytes": 13416,
+      "sha256": "1c2465e9704b7c55402a8623656bffdb17e10dfb1833eebb88cdd42ba8091b7d"
     },
     {
       "path": "docs/manual/24-catalog.md",
-      "bytes": 26570,
-      "sha256": "a33239a964ba8429117e3520083f2feefde22987ef831bfaf2255978924d5750"
+      "bytes": 27786,
+      "sha256": "2af1be951a37014922883d9210b64be13b079984634e5bc9ecac8b0b424c77d5"
     },
     {
       "path": "docs/manual/25-extending-problems.md",
@@ -824,13 +834,13 @@
     },
     {
       "path": "docs/manual/README.md",
-      "bytes": 5894,
-      "sha256": "03144f39565fe44c75e70854d7c972ee5dd44526531d0f57bf68f8393a5156a9"
+      "bytes": 6022,
+      "sha256": "0b33b2b856da9c23f6a7f73edd1688e8e55c7f6e13082ce4aaa64c89dce664d2"
     },
     {
       "path": "evoflow.exe",
-      "bytes": 3173376,
-      "sha256": "cbe41344d64b378d4393bc90a197bbd5dadcf72ad175c5b930082be1cc87271f"
+      "bytes": 3220480,
+      "sha256": "ab0195f9eefe08d95d9281a493f7dbf1d2d0276d82c3faf28da9c0c6f8799f70"
     },
     {
       "path": "figs/Logo-readme.png",
@@ -869,28 +879,28 @@
     },
     {
       "path": "python/evoflow/_core.cp310-win_amd64.pyd",
-      "bytes": 3423232,
-      "sha256": "093a8f7168dd04ca20e431a7a54a62546ac1ac60a7cce7ccef4343846bc3dcb9"
+      "bytes": 3468800,
+      "sha256": "68329d7587b651c2f6be78cf99879a2fbbd3e92bd4c31ec5b46bab85213b4877"
     },
     {
       "path": "python/evoflow/_core.cp311-win_amd64.pyd",
-      "bytes": 3427328,
-      "sha256": "222571d567d06d762a2ffb4a8f8274910c141949c5258eb42dac1648c8643fae"
+      "bytes": 3472384,
+      "sha256": "774b65039f069bf75fd79bdd2c7fe09163f4d471ee0ceb9c1c17b560042b5a21"
     },
     {
       "path": "python/evoflow/_core.cp312-win_amd64.pyd",
-      "bytes": 3436032,
-      "sha256": "d1a9928588ec2bee3ffc011d3ef1c9e00ff9c557689d72f2d88ddfd5db6f5938"
+      "bytes": 3480576,
+      "sha256": "380bb053d7d1f0dd71ba4563bc496938b973b0ff252fa90409ed45fcd40dfab7"
     },
     {
       "path": "python/evoflow/_core.cp38-win_amd64.pyd",
-      "bytes": 3416576,
-      "sha256": "4d4b22e7392568ed769c5e88320dbf612a498223e8626132292a2d4a3b876b13"
+      "bytes": 3461120,
+      "sha256": "e07229070b4a07fe935047fd26c7aa66cbf7a9b5427a411c459826c14b92f3b7"
     },
     {
       "path": "python/evoflow/_core.cp39-win_amd64.pyd",
-      "bytes": 3424256,
-      "sha256": "82fcca44efd848c29c72bd10f47162e09c2a6f33fba72358536445d5283c86da"
+      "bytes": 3469312,
+      "sha256": "fdfa5e2f777f318ab07278fea15a30672369578ebe2cae31b35b24d2f756cb79"
     },
     {
       "path": "python/evoflow/_core.pyi",
@@ -1064,18 +1074,18 @@
     },
     {
       "path": "README.en.md",
-      "bytes": 5961,
-      "sha256": "81742cfe225295f3fe5c319063456e9beb2e483abc7a5fca5f7bdb5f9db1a6db"
+      "bytes": 6200,
+      "sha256": "a949b0f8b34a0138d1f94247d6268d79ef22515d225006bf009a1904a2a707b7"
     },
     {
       "path": "README.md",
-      "bytes": 5961,
-      "sha256": "81742cfe225295f3fe5c319063456e9beb2e483abc7a5fca5f7bdb5f9db1a6db"
+      "bytes": 6200,
+      "sha256": "a949b0f8b34a0138d1f94247d6268d79ef22515d225006bf009a1904a2a707b7"
     },
     {
       "path": "README.zh-CN.md",
-      "bytes": 4877,
-      "sha256": "12cc39fea7f61df160fce2e76dba8ba0ce82408ac7848a919098ec587170452e"
+      "bytes": 5157,
+      "sha256": "07894ecb1bb76fc7952bb7b990b6b8cedc0b1a2c523e8d4d29f22ff4085fbcd4"
     },
     {
       "path": "src/analyzer/analysis-enums.h",
@@ -1385,7 +1395,7 @@
     {
       "path": "src/evoflow-version.h",
       "bytes": 741,
-      "sha256": "0ed707811835f0a0f76c0cc8ebfbb2c4a30af57b5e4f6ce3690f458193f39813"
+      "sha256": "f2fe8d60136874f2bedccfa3c3abd46c1d300b569761e8e421259af4683fa5de"
     },
     {
       "path": "src/evoflow.h",
@@ -1429,8 +1439,8 @@
     },
     {
       "path": "src/optimizer/config/assert-matcher.h",
-      "bytes": 35444,
-      "sha256": "95d981ff7bdc6a0831246180e8c6f9ab3e6743da8608601bcf1401198a093115"
+      "bytes": 35483,
+      "sha256": "2d0b4513608424e954eb8f635b4b4c61ca08a9bf4054652412da7daeafe75164"
     },
     {
       "path": "src/optimizer/config/config-codec-json.h",
@@ -1524,8 +1534,8 @@
     },
     {
       "path": "src/optimizer/orchestrate/component-wrappers.h",
-      "bytes": 7133,
-      "sha256": "ca5d80ba8f63f52491973b4a4e74b15231a128a401ece84ff3e86b00e3338cb5"
+      "bytes": 7668,
+      "sha256": "5548b633c159bd22f081ac1711a0973517a6526d222a76ce7b1f077a001c16ce"
     },
     {
       "path": "src/optimizer/orchestrate/feature-inference.h",
@@ -1534,18 +1544,18 @@
     },
     {
       "path": "src/optimizer/orchestrate/optimize-component.h",
-      "bytes": 1491,
-      "sha256": "e7c62255211d240fef4e2641312146d425a3707a724f31e3ccb9d962985f58a6"
+      "bytes": 1634,
+      "sha256": "100b317ef9ac68345c02abfe419a8ab1afbfad21e2ffd61bad1e535d53fc1990"
     },
     {
       "path": "src/optimizer/orchestrate/optimize-workflow.h",
-      "bytes": 3244,
-      "sha256": "7958912d002fec68df5757ede6a838589166fcdc1204aad11855712085c99e9a"
+      "bytes": 3339,
+      "sha256": "81110634c07f12b0ddb3b6ba836ad4d3df911adc113562db7e9b435a568996fb"
     },
     {
       "path": "src/optimizer/orchestrate/optimizer-builder.h",
-      "bytes": 13467,
-      "sha256": "29940a6a1a17be8be43412a94cd2f3ecf1bfe06db13b8e885efc34e02b836beb"
+      "bytes": 13506,
+      "sha256": "7f9b2ec99089b0333c0395900eecce5163f3254a86736e3589a354d68ac7b3a6"
     },
     {
       "path": "src/optimizer/orchestrate/optimizer.h",
@@ -1571,6 +1581,11 @@
       "path": "src/optimizer/selector/select-basic.h",
       "bytes": 7017,
       "sha256": "acf6457876f86891deee6f5d1fcc6961477b3e7984221162cb80a32ea4b1477d"
+    },
+    {
+      "path": "src/optimizer/selector/select-family-competition.h",
+      "bytes": 4237,
+      "sha256": "4c4a093c9d5406294d19ae889995d7ad4705e6013f5adb9e01b3cb5f2267b98b"
     },
     {
       "path": "src/optimizer/selector/select-firework.h",
@@ -1603,6 +1618,11 @@
       "sha256": "e8134875489a1264edf9c8fdb4f16b99f565cba0ea489b3dc084e70fa18980bf"
     },
     {
+      "path": "src/optimizer/solution-op/edge-structure.h",
+      "bytes": 3815,
+      "sha256": "c5e8d5165b47d07b3a9968271e6e597672090c61aa34c4e74b058824cc337fc5"
+    },
+    {
       "path": "src/optimizer/solution-op/solution-initializer.h",
       "bytes": 6726,
       "sha256": "a5ddd764b17d8495e5633eb7f929dcb43a2f63bc70920b95ff35fcbc61e536a8"
@@ -1614,8 +1634,8 @@
     },
     {
       "path": "src/optimizer/strategy/learning-strategies.h",
-      "bytes": 2822,
-      "sha256": "74523ddd33836d17bf335ca660b3dfb76090b605edd7aa405ee11bf8b1ac7201"
+      "bytes": 2869,
+      "sha256": "a9f0c08ec1f7c96122abac34f10edea60aad4d347d3e2d97e18200c4e1186aea"
     },
     {
       "path": "src/optimizer/strategy/learning-strategy.h",
@@ -1721,6 +1741,11 @@
       "path": "src/optimizer/strategy/lstrategy-gwo.h",
       "bytes": 3673,
       "sha256": "7ff1c26ef01f9b0f62ba0692582ad0deab66e3507c499f248cbed1b5912e821f"
+    },
+    {
+      "path": "src/optimizer/strategy/lstrategy-heuristic-edge-assembly.h",
+      "bytes": 13889,
+      "sha256": "af6bdd716d52728adb65c82f2bdce330a23c97ac1d4e71e8263f5952043e7356"
     },
     {
       "path": "src/optimizer/strategy/lstrategy-ig.h",
@@ -1854,8 +1879,8 @@
     },
     {
       "path": "src/optimizer/terminator/terminator.h",
-      "bytes": 7336,
-      "sha256": "e89768185373fc0af93eb30c862637e2fa6a1b6b31fdf717e3ed8d0dead684a3"
+      "bytes": 7611,
+      "sha256": "fa7821b631e370457a446646812101c770ab7b10f72f16d761b1b3e88cbe4b0e"
     },
     {
       "path": "src/optimizer/topology/learning-graph.h",
@@ -1864,8 +1889,8 @@
     },
     {
       "path": "src/optimizer/topology/learning-topologies.h",
-      "bytes": 1500,
-      "sha256": "2045b74653f60c4e737554a05b3e7323a2aae3d83dce190a29fdc364778bc969"
+      "bytes": 1541,
+      "sha256": "a7ac8e5531d722e03c3d1c0b098de99c30e76096a9ed1cb79b7e4f85af55a104"
     },
     {
       "path": "src/optimizer/topology/learning-topology.h",
@@ -1951,6 +1976,11 @@
       "path": "src/optimizer/topology/ltopology-pso.h",
       "bytes": 3009,
       "sha256": "4f46b45c5974bf3750f22ad7e972ba936ca56415f9f7328a2471b6dfa53a4f2b"
+    },
+    {
+      "path": "src/optimizer/topology/ltopology-random-ring-pairs.h",
+      "bytes": 2562,
+      "sha256": "afa5f0e378ecdf2df1720fbc2fc1257383f0ead56b298b0e331302931f2f3b80"
     },
     {
       "path": "src/optimizer/topology/ltopology-ranked.h",
@@ -6182,5 +6212,23 @@
       "bytes": 1899,
       "sha256": "831f19151ef7a30ddf346f66650c04cad0c9fad48ec3b9db2f8c328592e6a07e"
     }
-  ]
+  ],
+  "binaries_included": true,
+  "build_source_manifest_sha256": "b583fe857f073e3b4a9c826537057cf2af63b2732610d53a8a92a257bcf0f70c",
+  "validation": {
+    "python_smoke_runs": 90,
+    "python_three_seed_workflows": 30,
+    "python_three_seed_eax_workflows": 30,
+    "cli_three_seed_runs": 9,
+    "full_cpp_regression": false,
+    "linux_rebuild": false,
+    "asan": false
+  },
+  "sync_provenance": {
+    "candidate_manifest_sha256": "bee6f14e4c98579bb46ad49bed2ccbcdcc25ddc6945490cd54fdd052769528be",
+    "previous_manifest_sha256": "6ce425e0690b9e3a745137a1939d506a65031258e005eebf791f99bdfb21e000",
+    "target_head_before_sync": "3209fd95ab40ba8e2d95b6511b67320db0ea0901",
+    "date": "2026-11-11",
+    "full_release_validation_complete": false
+  }
 }

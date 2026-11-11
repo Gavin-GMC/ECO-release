@@ -28,6 +28,9 @@ namespace EvoFlow
 
         virtual void ini() {}
 
+        // Queried after run(); incomplete stages stop the current workflow.
+        virtual bool executionCompleted() const { return true; }
+
         virtual void run(Terminator* terminator_pointer, SolutionRepaireman*& repairman, LearningTopology*& ltopology, LearningStrategy*& lstrategy,
             IndividualArray* offspring, IndividualArray** parent, BestArchive** archive, int subswarm_number,
             std::queue<LearningStrategy*>& after_fes, std::queue<LearningStrategy*>& after_upd, LearningGraph*& last_graph) = 0;

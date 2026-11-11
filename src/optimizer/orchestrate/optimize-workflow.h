@@ -70,11 +70,13 @@ namespace EvoFlow
         {
             for (int i = 0; i < (int)components.size(); i++)
             {
-                if (terminator_pointer->termination())
+                if (terminator_pointer->terminationWithoutFES())
                     break;
                 components[i]->run(terminator_pointer, repairman, ltopology, lstrategy,
                                    offspring, parent, archive, subswarm_number,
                                    after_fes, after_upd, last_learning_graph);
+                if (!components[i]->executionCompleted())
+                    break;
             }
 
             // 迭代收尾:清子代 + 排空两队列 + 释放本代学习图(忠实原语义;续图跨代失效见头注)

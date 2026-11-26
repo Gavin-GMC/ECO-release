@@ -275,6 +275,8 @@ namespace EvoFlow
                     { "mean", ECAnalyzer::Stat::Mean },
                     { "variance", ECAnalyzer::Stat::Variance },
                     { "std", ECAnalyzer::Stat::Std },
+                    { "sample_variance", ECAnalyzer::Stat::SampleVariance },
+                    { "sample_std", ECAnalyzer::Stat::SampleStd },
                     { "median", ECAnalyzer::Stat::Median },
                     { "mode", ECAnalyzer::Stat::Mode },
                     { "smallest", ECAnalyzer::Stat::Smallest },
@@ -316,6 +318,15 @@ namespace EvoFlow
                 else if (id == "friedman") value = ECAnalyzer::Compare::Friedman;
                 else if (id == "nemenyi") value = ECAnalyzer::Compare::Nemenyi;
                 else if (id == "dunn") value = ECAnalyzer::Compare::Dunn;
+                else return false;
+                return true;
+            }
+
+            bool significanceMethodFromId(const std::string& id, ECAnalyzer::SignificanceMethod& value)
+            {
+                if (id == "auto") value = ECAnalyzer::SignificanceMethod::Auto;
+                else if (id == "exact") value = ECAnalyzer::SignificanceMethod::Exact;
+                else if (id == "asymptotic") value = ECAnalyzer::SignificanceMethod::Asymptotic;
                 else return false;
                 return true;
             }
@@ -488,6 +499,13 @@ namespace EvoFlow
                     if (!comparisonFromId(comparison.metric, compareValue))
                     {
                         error = "unknown comparison metric: " + comparison.metric;
+                        return false;
+                    }
+                    ECAnalyzer::SignificanceMethod method;
+                    if (!significanceMethodFromId(comparison.method, method) ||
+                        (compareValue != ECAnalyzer::Compare::Significance && method != ECAnalyzer::SignificanceMethod::Auto))
+                    {
+                        error = "invalid significance method for comparison: " + comparison.metric + ": " + comparison.method;
                         return false;
                     }
                     if (comparisonUsesSource(comparison.metric)
@@ -759,11 +777,13 @@ namespace EvoFlow
                     ECAnalyzer::Stat onValue = ECAnalyzer::Stat::Mean;
                     comparisonFromId(comparison.metric, compareValue);
                     statFromId(comparison.on, onValue);
+                    ECAnalyzer::SignificanceMethod method = ECAnalyzer::SignificanceMethod::Auto;
+                    significanceMethodFromId(comparison.method, method);
                     az.addComparison(
                         compareValue, onValue,
                         comparison.minimize
                             ? ECAnalyzer::Direction::MinIsBetter
-                            : ECAnalyzer::Direction::MaxIsBetter);
+                            : ECAnalyzer::Direction::MaxIsBetter, method);
                 }
                 az.run();
 

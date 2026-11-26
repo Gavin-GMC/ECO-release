@@ -88,6 +88,7 @@ from .analysis import (
     ChartSpec as ChartSpec,
     ChartStyle as ChartStyle,
     Comparison as Comparison,
+    SignificanceMethod as SignificanceMethod,
     ComparisonSpec as ComparisonSpec,
     Direction as Direction,
     ExperimentBatch as ExperimentBatch,

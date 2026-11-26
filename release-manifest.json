@@ -1,12 +1,47 @@
 {
   "schema": "evoflow-release-manifest-v1",
-  "product_version": "3.0.2.1",
-  "status": "binary-candidate-targeted-validated-full-release-checks-pending",
-  "binary_product_version": "3.0.2.1",
+  "product_version": "3.0.2.3",
+  "status": "prepared-incremental-candidate-validated-not-synchronized-not-published",
+  "binary_product_version": "3.0.2.3",
   "platform": "windows-x64",
   "self_excluded": true,
-  "file_count": 1241,
+  "file_count": 1245,
   "files": [
+    {
+      "path": "CMakeLists.txt",
+      "bytes": 7701,
+      "sha256": "23d4ea1b7b97cde524ff250a1a21e80665ab9f0ed2f0787ce948323cd544a8f7"
+    },
+    {
+      "path": "LICENSE",
+      "bytes": 1499,
+      "sha256": "25891510e0aee7b84fa602ccdac89aadb3c44d73dc3ce27dd3c3931f82fbe78b"
+    },
+    {
+      "path": "README.en.md",
+      "bytes": 6334,
+      "sha256": "4c577c98377e8938ca970ba8a533a389ddf13cc5f9bef165c813bb61da7d848e"
+    },
+    {
+      "path": "README.md",
+      "bytes": 6334,
+      "sha256": "4c577c98377e8938ca970ba8a533a389ddf13cc5f9bef165c813bb61da7d848e"
+    },
+    {
+      "path": "README.zh-CN.md",
+      "bytes": 5245,
+      "sha256": "13cb6ecb223a6bada4966bdeecb5d46420e46f358a0b7d1f770ef0c0c016d062"
+    },
+    {
+      "path": "THIRD_PARTY_NOTICES.md",
+      "bytes": 4159,
+      "sha256": "431b2a1773de1ec52413f71aa4aaadf4fb1ab8b611b4c0e4e727fa46a445a7a5"
+    },
+    {
+      "path": "_pdata/DATA_LICENSES.md",
+      "bytes": 3268,
+      "sha256": "22bf3700b21a992fc8c0bbd153195bbf6618c1d3966506e0c290b8672ee00a6f"
+    },
     {
       "path": "_pdata/cflp/README.md",
       "bytes": 1950,
@@ -41,11 +76,6 @@
       "path": "_pdata/cvrp/sample.cvrp",
       "bytes": 133,
       "sha256": "3d3c8f1ce3f1138e04afebf3916c05995b7694ec7b569d918b0bfa5275f4b4c6"
-    },
-    {
-      "path": "_pdata/DATA_LICENSES.md",
-      "bytes": 3268,
-      "sha256": "22bf3700b21a992fc8c0bbd153195bbf6618c1d3966506e0c290b8672ee00a6f"
     },
     {
       "path": "_pdata/fjsp/README.md",
@@ -143,14 +173,9 @@
       "sha256": "8211a8b7c1e5609b8b76e40c8821eeb7afe6e1eb85c6794bcf31942bdd3e9790"
     },
     {
-      "path": "发布日志.md",
-      "bytes": 6019,
-      "sha256": "26a31675b30eb02c3273d442acfe53d0aaf7db85f36e6c525665651a6b1688bd"
-    },
-    {
-      "path": "未来更新计划.md",
-      "bytes": 1686,
-      "sha256": "4e0fa4d8bf97a0f2455bdcfc8e4222388a0e4c7d2dd494b6e6c04166f45a720c"
+      "path": "build/README.md",
+      "bytes": 1397,
+      "sha256": "f1570d3347abfe5549032fc7b8e6040585843aa1258baa444606feb23ee2d48f"
     },
     {
       "path": "build/cmake/CMakeLists.txt",
@@ -163,11 +188,6 @@
       "sha256": "82fe018383fce7e8dd5ebe566e1e6a4566ab24d539f7bd9ad54f40b445a74dac"
     },
     {
-      "path": "build/README.md",
-      "bytes": 1397,
-      "sha256": "f1570d3347abfe5549032fc7b8e6040585843aa1258baa444606feb23ee2d48f"
-    },
-    {
       "path": "build/vs/evoflow.sln",
       "bytes": 654,
       "sha256": "0a4eebd9084c49fca8696fe41ece0b5f7785dd70c490a7f084e7b9444012d497"
@@ -178,14 +198,9 @@
       "sha256": "0871262b3e0b286d603c980e48fb6a733d44b1325c07284578c8a56ff918518b"
     },
     {
-      "path": "CMakeLists.txt",
-      "bytes": 7701,
-      "sha256": "23d4ea1b7b97cde524ff250a1a21e80665ab9f0ed2f0787ce948323cd544a8f7"
-    },
-    {
-      "path": "config/abc.cfg",
-      "bytes": 799,
-      "sha256": "211256e831daaf7b8122b2adba3e220109a51ebc52d309dd04c0134060965a72"
+      "path": "config/ACS.cfg",
+      "bytes": 532,
+      "sha256": "bc8e61b2856d361d3d613460030e0fe8c59eb0139b740d911ea6cb97541e9344"
     },
     {
       "path": "config/ACS_1.cfg",
@@ -203,9 +218,274 @@
       "sha256": "eb6e34fa7c79faf16dcc3c37d120e899c4156fbf6c287d1fcdcdbe140a489400"
     },
     {
-      "path": "config/ACS.cfg",
+      "path": "config/AS.cfg",
+      "bytes": 464,
+      "sha256": "e70d4a069c64020e081996a46b434d3208ec0713a4fef38b2acc22efb8791ecf"
+    },
+    {
+      "path": "config/AS_1.cfg",
+      "bytes": 467,
+      "sha256": "a7212e93c36726d1c19297be2187f0f163cd5a48707c67962b16d1ae06135d75"
+    },
+    {
+      "path": "config/ActiveTwoOpt-Local.cfg",
+      "bytes": 477,
+      "sha256": "fb82410da0c4a37ff0f42317512120947ac237f823c18b63623c61e5d056c443"
+    },
+    {
+      "path": "config/ActiveTwoOpt-Review.cfg",
+      "bytes": 479,
+      "sha256": "2f94d9a4df376a888a9f84ad3f6f9613f53c92717a957487ce018a18895669b3"
+    },
+    {
+      "path": "config/CS+GA.cfg",
+      "bytes": 555,
+      "sha256": "a936b783c32b6e904402eccd2f2bf08bdfa77166debce492b01b9a12a332a9f8"
+    },
+    {
+      "path": "config/CSO.cfg",
+      "bytes": 495,
+      "sha256": "d43d01cb049a1948479fb257eb0eb6ede614e8fdf7696c6317fd8119889721fb"
+    },
+    {
+      "path": "config/DE.cfg",
+      "bytes": 467,
+      "sha256": "ccb7a1439cbe2f446c32b125f72acd6b74c5842dd309d74d29ea898ad2490e37"
+    },
+    {
+      "path": "config/EAX-Heuristic-Block2.cfg",
+      "bytes": 502,
+      "sha256": "389cf41827c0991f1c56663aee9be3a7ee851831ddacfd4fc3cba38f508d4717"
+    },
+    {
+      "path": "config/EAX-Heuristic-SingleAB.cfg",
+      "bytes": 506,
+      "sha256": "c9f774086bddb8f737a2b557ee9c8e9c6fca44def499659da091ea855d35cca3"
+    },
+    {
+      "path": "config/EDA.cfg",
+      "bytes": 471,
+      "sha256": "32d8dc9c5360b487db84fd563e61bcfc8e5ee833c4ecf742f1fcb80ff6213723"
+    },
+    {
+      "path": "config/GA_SBX_PM.cfg",
+      "bytes": 555,
+      "sha256": "283953cdfaa790ad5aaae8c9b375ded9ab4a8f2e9b373fae21c1ff43cec7b003"
+    },
+    {
+      "path": "config/GA_SBX_PM_1.cfg",
+      "bytes": 575,
+      "sha256": "69b1dd012ec94ab4cc3d135363d05091d69902a6056dbcec7f8218654c484f17"
+    },
+    {
+      "path": "config/GA_cycle_insert.cfg",
+      "bytes": 597,
+      "sha256": "ff29d1c8c15460bce0de86a738218b287b525a0623bbe21b3277b9e53842658f"
+    },
+    {
+      "path": "config/GA_cycle_insert_1.cfg",
+      "bytes": 581,
+      "sha256": "25b616ad2ccf086bcfb30ba7647c96c3b8d29cc299c6a3c5cf8eaa80d5661d92"
+    },
+    {
+      "path": "config/GA_no_exchange.cfg",
+      "bytes": 469,
+      "sha256": "f655338cd90dd764c43be4d125360cd3a5454dfe8ac57bccddace9cfd37c2a51"
+    },
+    {
+      "path": "config/GA_no_turnover.cfg",
+      "bytes": 469,
+      "sha256": "ee29ecbb80eef597031a8c38ff68bc8eddefe096e0d1055de1362d316ea40076"
+    },
+    {
+      "path": "config/GA_no_turnover_1.cfg",
+      "bytes": 467,
+      "sha256": "56edf55b5567f34bef5dc397b079bb9f9158eeaea79316b7656cc0ebf5c65aad"
+    },
+    {
+      "path": "config/GA_no_turnover_2.cfg",
+      "bytes": 467,
+      "sha256": "b7f43693357e351db507849da5d4bc8611109446ec5e3a0b99c611d93d7d43a6"
+    },
+    {
+      "path": "config/GA_no_turnover_3.cfg",
+      "bytes": 467,
+      "sha256": "e13ea1ad08e3f5b163c7cda61b46a87b31572514e90777231d67a344a47a8766"
+    },
+    {
+      "path": "config/GA_order_turnover.cfg",
+      "bytes": 601,
+      "sha256": "a637d89b5e39d52b9ee8efa800165634c432d433ea979f81a36342fe3bd7d4e9"
+    },
+    {
+      "path": "config/GA_order_turnover_1.cfg",
+      "bytes": 588,
+      "sha256": "e0ac08ab85b5c8939dcd1ecf2abbc484034d403a3ced4018cab969ff124798b5"
+    },
+    {
+      "path": "config/GA_partialmap_exchange.cfg",
+      "bytes": 614,
+      "sha256": "cbd2864f3995520aa2c0a26f51e4a03751f2a456364a979071ea340e9d14ac0e"
+    },
+    {
+      "path": "config/GA_partialmap_exchange_1.cfg",
+      "bytes": 616,
+      "sha256": "7db1fb24bb80b562a289f735df5ce18c5ec54cc49b7208970c6e1a6a09a79326"
+    },
+    {
+      "path": "config/GA_point_bit.cfg",
+      "bytes": 576,
+      "sha256": "0b22023e90225140a05bb27d5c1565564a46489c3353afe45e9447ef96207fc5"
+    },
+    {
+      "path": "config/GA_point_bit_1.cfg",
+      "bytes": 578,
+      "sha256": "78437bac8dac3fa4848c5062aedc25cf8ec66cf1011c2148b62d149335b69dfd"
+    },
+    {
+      "path": "config/GA_point_bit_2.cfg",
+      "bytes": 578,
+      "sha256": "efeedcba6d48d48777e19b1d4ab67d855abb7201e7adb7a80e994eb4995c29cd"
+    },
+    {
+      "path": "config/GA_point_bit_3.cfg",
+      "bytes": 575,
+      "sha256": "20cec7dd369c06b3ca83a0f7621287d175df417992c9cd422526837238038420"
+    },
+    {
+      "path": "config/GA_positionBased_exchange.cfg",
+      "bytes": 637,
+      "sha256": "0e2955fe3823a144370d8a5905d11e01bf55bcce9d60096f2416457ce79fcdbc"
+    },
+    {
+      "path": "config/GA_positionBased_exchange_1.cfg",
+      "bytes": 624,
+      "sha256": "611a590a850166e0dd629ebdeaf921cee23217f3d38fb36c0bbda83d6fd63e6c"
+    },
+    {
+      "path": "config/GA_subtourExchange_insert.cfg",
+      "bytes": 617,
+      "sha256": "251bcfaba08eed1a2b2b9e165bf0299a3a9c241c1766ae3206aa3199dee773e7"
+    },
+    {
+      "path": "config/GA_subtourExchange_no.cfg",
+      "bytes": 501,
+      "sha256": "1272d78902240d9978d8a9fe00eb66f635fd436e464af380d92747e3f0a3d523"
+    },
+    {
+      "path": "config/GA_uniform_gauss.cfg",
+      "bytes": 584,
+      "sha256": "db2becdf86c69b14046377d95aeb39fab9f205b20272bf9e485275424422d7a5"
+    },
+    {
+      "path": "config/GA_uniform_turnover.cfg",
+      "bytes": 587,
+      "sha256": "91045a728ff57c86d2f33bb28798155b11f6be6f5136889c2862cce419b560fe"
+    },
+    {
+      "path": "config/GA_uniform_turnover_1.cfg",
+      "bytes": 574,
+      "sha256": "b2ef41f627d87e5df3bd58cc431d5838cd580f556e3308161f9409b82e118820"
+    },
+    {
+      "path": "config/GA_uniform_turnover_2.cfg",
+      "bytes": 574,
+      "sha256": "3e53346c9077b966258f54d467b9a9bf034a3369a0090ce5588f308727c9da1e"
+    },
+    {
+      "path": "config/GA_uniform_turnover_3.cfg",
+      "bytes": 574,
+      "sha256": "8abd17862a747152586aa053a421eb5e6400a001fb09f6ac8ce00292a7581145"
+    },
+    {
+      "path": "config/LL+ACS.cfg",
+      "bytes": 548,
+      "sha256": "e960a762ca28455bb4abd409ee4f32cbdf3cc9f6d50a5cc9468c797d95cf4b69"
+    },
+    {
+      "path": "config/LL+GA.cfg",
+      "bytes": 575,
+      "sha256": "bb2dd0885326e7ab1978091860b1b1c36bda78fed115a9d8ae4289a600b8badb"
+    },
+    {
+      "path": "config/LLSO.cfg",
+      "bytes": 503,
+      "sha256": "027363bfcad2cebaeef815db3f48ece2207f82283bd87dc12393774d280c201f"
+    },
+    {
+      "path": "config/PSO.cfg",
+      "bytes": 504,
+      "sha256": "198da271984247777f1dee15ef7cf60a4ed99072139009e9aa5a47af57d5bf15"
+    },
+    {
+      "path": "config/SDL+GA.cfg",
+      "bytes": 610,
+      "sha256": "da97fcef14464d3c8c974117cc3db1c0d6f224e17217396c4b1b24ffa2ed7df6"
+    },
+    {
+      "path": "config/SDLSO.cfg",
+      "bytes": 510,
+      "sha256": "ba5e3e17fa08e9c4a02234de3fceb047fb7b5a638cd9e84517ac6d4579b2f04f"
+    },
+    {
+      "path": "config/SLLSO.cfg",
+      "bytes": 525,
+      "sha256": "97f2d3533364df54edbbe8b06477696f69d0ac1c7c451fcfaf1349c039b79072"
+    },
+    {
+      "path": "config/SLLSO_1.cfg",
+      "bytes": 527,
+      "sha256": "c3e6e58d27dfa9755f14521bea1560a5b6d851575b05c7a656925d434d612f8f"
+    },
+    {
+      "path": "config/SLLSO_2.cfg",
+      "bytes": 511,
+      "sha256": "f52790ad58d747e9452ab52b05f5757aa438954abb9b00f9dcbf44c8a9e94cfb"
+    },
+    {
+      "path": "config/SLLSO_3.cfg",
+      "bytes": 509,
+      "sha256": "6d8614df9c14b05f6b27b5259aa9d92d225158a3cee93b24055708f85c59710a"
+    },
+    {
+      "path": "config/SLLSO_4.cfg",
+      "bytes": 511,
+      "sha256": "f427e486064e37b0898e19889ec5eb3a9492772c33747553c35f4c5d17eda6ce"
+    },
+    {
+      "path": "config/SPSO.cfg",
+      "bytes": 510,
+      "sha256": "89b1ff2b36ae3d062337cf5c4e2571d98c33b314be7420f5e5a3e3b788811ad6"
+    },
+    {
+      "path": "config/SPSO_1.cfg",
+      "bytes": 512,
+      "sha256": "6d9e8c916db0994fcf3f9f7ae2fafefab9d266de4f0c7607f18193d73bc78440"
+    },
+    {
+      "path": "config/SPSO_2.cfg",
+      "bytes": 512,
+      "sha256": "c4e4749be8430c90584c229ac6881b47552594917999b36547ab41881f59f189"
+    },
+    {
+      "path": "config/SPSO_3.cfg",
+      "bytes": 512,
+      "sha256": "430c145d39249d374692977684d8515f24870fe73553acbe60b7cf7e0ae156dd"
+    },
+    {
+      "path": "config/SSDLSO.cfg",
       "bytes": 532,
-      "sha256": "bc8e61b2856d361d3d613460030e0fe8c59eb0139b740d911ea6cb97541e9344"
+      "sha256": "110cf5afc295ce2a6f0d65d0da5cd8b893e1abecb5845b464f6b2d0d551ed1bf"
+    },
+    {
+      "path": "config/SSDLSO_1.cfg",
+      "bytes": 518,
+      "sha256": "ad5cd73a69d6f2f9de69dadeaa9381d67ced4dbd32bedaa605b2367d35a0a9bc"
+    },
+    {
+      "path": "config/abc.cfg",
+      "bytes": 799,
+      "sha256": "211256e831daaf7b8122b2adba3e220109a51ebc52d309dd04c0134060965a72"
     },
     {
       "path": "config/alns_anneal.cfg",
@@ -243,16 +523,6 @@
       "sha256": "bfe137298670d0cb8ec98a9429f206e0a48fccfdb508eb489e6c5ea954cdd74f"
     },
     {
-      "path": "config/AS_1.cfg",
-      "bytes": 467,
-      "sha256": "a7212e93c36726d1c19297be2187f0f163cd5a48707c67962b16d1ae06135d75"
-    },
-    {
-      "path": "config/AS.cfg",
-      "bytes": 464,
-      "sha256": "e70d4a069c64020e081996a46b434d3208ec0713a4fef38b2acc22efb8791ecf"
-    },
-    {
       "path": "config/championship+SPSO.cfg",
       "bytes": 531,
       "sha256": "32ee523e2b8488492a95dc2ab88ed3785a18053fcb965820829a7de0b6df4376"
@@ -261,31 +531,6 @@
       "path": "config/cmaes.cfg",
       "bytes": 448,
       "sha256": "6c92a3264e56b3640f0367947c466f99bbac0ed1a6080f8ca7f854408fafef2a"
-    },
-    {
-      "path": "config/CS+GA.cfg",
-      "bytes": 555,
-      "sha256": "a936b783c32b6e904402eccd2f2bf08bdfa77166debce492b01b9a12a332a9f8"
-    },
-    {
-      "path": "config/CSO.cfg",
-      "bytes": 495,
-      "sha256": "d43d01cb049a1948479fb257eb0eb6ede614e8fdf7696c6317fd8119889721fb"
-    },
-    {
-      "path": "config/DE.cfg",
-      "bytes": 467,
-      "sha256": "ccb7a1439cbe2f446c32b125f72acd6b74c5842dd309d74d29ea898ad2490e37"
-    },
-    {
-      "path": "config/EAX-Heuristic-Block2.cfg",
-      "bytes": 502,
-      "sha256": "389cf41827c0991f1c56663aee9be3a7ee851831ddacfd4fc3cba38f508d4717"
-    },
-    {
-      "path": "config/EAX-Heuristic-SingleAB.cfg",
-      "bytes": 506,
-      "sha256": "c9f774086bddb8f737a2b557ee9c8e9c6fca44def499659da091ea855d35cca3"
     },
     {
       "path": "config/eda_cauchy.cfg",
@@ -301,11 +546,6 @@
       "path": "config/eda_uniform.cfg",
       "bytes": 479,
       "sha256": "f24d46457ef84d9cccec3d980098187d82f435a4339554d4f4ed139b96b6556d"
-    },
-    {
-      "path": "config/EDA.cfg",
-      "bytes": 471,
-      "sha256": "32d8dc9c5360b487db84fd563e61bcfc8e5ee833c4ecf742f1fcb80ff6213723"
     },
     {
       "path": "config/elite_archive_pso.cfg",
@@ -331,136 +571,6 @@
       "path": "config/firework.cfg",
       "bytes": 631,
       "sha256": "b3f2a38e28114d6efabfd8721abdf925d071817c45c755d7c7ba3288ce1fade4"
-    },
-    {
-      "path": "config/GA_cycle_insert_1.cfg",
-      "bytes": 581,
-      "sha256": "25b616ad2ccf086bcfb30ba7647c96c3b8d29cc299c6a3c5cf8eaa80d5661d92"
-    },
-    {
-      "path": "config/GA_cycle_insert.cfg",
-      "bytes": 597,
-      "sha256": "ff29d1c8c15460bce0de86a738218b287b525a0623bbe21b3277b9e53842658f"
-    },
-    {
-      "path": "config/GA_no_exchange.cfg",
-      "bytes": 469,
-      "sha256": "f655338cd90dd764c43be4d125360cd3a5454dfe8ac57bccddace9cfd37c2a51"
-    },
-    {
-      "path": "config/GA_no_turnover_1.cfg",
-      "bytes": 467,
-      "sha256": "56edf55b5567f34bef5dc397b079bb9f9158eeaea79316b7656cc0ebf5c65aad"
-    },
-    {
-      "path": "config/GA_no_turnover_2.cfg",
-      "bytes": 467,
-      "sha256": "b7f43693357e351db507849da5d4bc8611109446ec5e3a0b99c611d93d7d43a6"
-    },
-    {
-      "path": "config/GA_no_turnover_3.cfg",
-      "bytes": 467,
-      "sha256": "e13ea1ad08e3f5b163c7cda61b46a87b31572514e90777231d67a344a47a8766"
-    },
-    {
-      "path": "config/GA_no_turnover.cfg",
-      "bytes": 469,
-      "sha256": "ee29ecbb80eef597031a8c38ff68bc8eddefe096e0d1055de1362d316ea40076"
-    },
-    {
-      "path": "config/GA_order_turnover_1.cfg",
-      "bytes": 588,
-      "sha256": "e0ac08ab85b5c8939dcd1ecf2abbc484034d403a3ced4018cab969ff124798b5"
-    },
-    {
-      "path": "config/GA_order_turnover.cfg",
-      "bytes": 601,
-      "sha256": "a637d89b5e39d52b9ee8efa800165634c432d433ea979f81a36342fe3bd7d4e9"
-    },
-    {
-      "path": "config/GA_partialmap_exchange_1.cfg",
-      "bytes": 616,
-      "sha256": "7db1fb24bb80b562a289f735df5ce18c5ec54cc49b7208970c6e1a6a09a79326"
-    },
-    {
-      "path": "config/GA_partialmap_exchange.cfg",
-      "bytes": 614,
-      "sha256": "cbd2864f3995520aa2c0a26f51e4a03751f2a456364a979071ea340e9d14ac0e"
-    },
-    {
-      "path": "config/GA_point_bit_1.cfg",
-      "bytes": 578,
-      "sha256": "78437bac8dac3fa4848c5062aedc25cf8ec66cf1011c2148b62d149335b69dfd"
-    },
-    {
-      "path": "config/GA_point_bit_2.cfg",
-      "bytes": 578,
-      "sha256": "efeedcba6d48d48777e19b1d4ab67d855abb7201e7adb7a80e994eb4995c29cd"
-    },
-    {
-      "path": "config/GA_point_bit_3.cfg",
-      "bytes": 575,
-      "sha256": "20cec7dd369c06b3ca83a0f7621287d175df417992c9cd422526837238038420"
-    },
-    {
-      "path": "config/GA_point_bit.cfg",
-      "bytes": 576,
-      "sha256": "0b22023e90225140a05bb27d5c1565564a46489c3353afe45e9447ef96207fc5"
-    },
-    {
-      "path": "config/GA_positionBased_exchange_1.cfg",
-      "bytes": 624,
-      "sha256": "611a590a850166e0dd629ebdeaf921cee23217f3d38fb36c0bbda83d6fd63e6c"
-    },
-    {
-      "path": "config/GA_positionBased_exchange.cfg",
-      "bytes": 637,
-      "sha256": "0e2955fe3823a144370d8a5905d11e01bf55bcce9d60096f2416457ce79fcdbc"
-    },
-    {
-      "path": "config/GA_SBX_PM_1.cfg",
-      "bytes": 575,
-      "sha256": "69b1dd012ec94ab4cc3d135363d05091d69902a6056dbcec7f8218654c484f17"
-    },
-    {
-      "path": "config/GA_SBX_PM.cfg",
-      "bytes": 555,
-      "sha256": "283953cdfaa790ad5aaae8c9b375ded9ab4a8f2e9b373fae21c1ff43cec7b003"
-    },
-    {
-      "path": "config/GA_subtourExchange_insert.cfg",
-      "bytes": 617,
-      "sha256": "251bcfaba08eed1a2b2b9e165bf0299a3a9c241c1766ae3206aa3199dee773e7"
-    },
-    {
-      "path": "config/GA_subtourExchange_no.cfg",
-      "bytes": 501,
-      "sha256": "1272d78902240d9978d8a9fe00eb66f635fd436e464af380d92747e3f0a3d523"
-    },
-    {
-      "path": "config/GA_uniform_gauss.cfg",
-      "bytes": 584,
-      "sha256": "db2becdf86c69b14046377d95aeb39fab9f205b20272bf9e485275424422d7a5"
-    },
-    {
-      "path": "config/GA_uniform_turnover_1.cfg",
-      "bytes": 574,
-      "sha256": "b2ef41f627d87e5df3bd58cc431d5838cd580f556e3308161f9409b82e118820"
-    },
-    {
-      "path": "config/GA_uniform_turnover_2.cfg",
-      "bytes": 574,
-      "sha256": "3e53346c9077b966258f54d467b9a9bf034a3369a0090ce5588f308727c9da1e"
-    },
-    {
-      "path": "config/GA_uniform_turnover_3.cfg",
-      "bytes": 574,
-      "sha256": "8abd17862a747152586aa053a421eb5e6400a001fb09f6ac8ce00292a7581145"
-    },
-    {
-      "path": "config/GA_uniform_turnover.cfg",
-      "bytes": 587,
-      "sha256": "91045a728ff57c86d2f33bb28798155b11f6be6f5136889c2862cce419b560fe"
     },
     {
       "path": "config/gwo.cfg",
@@ -513,21 +623,6 @@
       "sha256": "3e9dcb871f91cb6526a398ea24667634bc0d9d582d2c1904e8582f9f0f5e63c7"
     },
     {
-      "path": "config/LL+ACS.cfg",
-      "bytes": 548,
-      "sha256": "e960a762ca28455bb4abd409ee4f32cbdf3cc9f6d50a5cc9468c797d95cf4b69"
-    },
-    {
-      "path": "config/LL+GA.cfg",
-      "bytes": 575,
-      "sha256": "bb2dd0885326e7ab1978091860b1b1c36bda78fed115a9d8ae4289a600b8badb"
-    },
-    {
-      "path": "config/LLSO.cfg",
-      "bytes": 503,
-      "sha256": "027363bfcad2cebaeef815db3f48ece2207f82283bd87dc12393774d280c201f"
-    },
-    {
       "path": "config/mmas.cfg",
       "bytes": 509,
       "sha256": "f14e9322b27b795a5a359caf85ea52cb2a1f82e388352541cbb03bc6b794698f"
@@ -546,11 +641,6 @@
       "path": "config/pathrelink_pso.cfg",
       "bytes": 684,
       "sha256": "220c164f66bab47136c91a47a4265a6b48804d4d3b988a977457b652511a115b"
-    },
-    {
-      "path": "config/PSO.cfg",
-      "bytes": 504,
-      "sha256": "198da271984247777f1dee15ef7cf60a4ed99072139009e9aa5a47af57d5bf15"
     },
     {
       "path": "config/random+SPSO.cfg",
@@ -583,71 +673,6 @@
       "sha256": "a96d2d0acd39fa0fd93e3884d2ff222616e952e9e2e7a96a5fbe01ad2ba61463"
     },
     {
-      "path": "config/SDL+GA.cfg",
-      "bytes": 610,
-      "sha256": "da97fcef14464d3c8c974117cc3db1c0d6f224e17217396c4b1b24ffa2ed7df6"
-    },
-    {
-      "path": "config/SDLSO.cfg",
-      "bytes": 510,
-      "sha256": "ba5e3e17fa08e9c4a02234de3fceb047fb7b5a638cd9e84517ac6d4579b2f04f"
-    },
-    {
-      "path": "config/SLLSO_1.cfg",
-      "bytes": 527,
-      "sha256": "c3e6e58d27dfa9755f14521bea1560a5b6d851575b05c7a656925d434d612f8f"
-    },
-    {
-      "path": "config/SLLSO_2.cfg",
-      "bytes": 511,
-      "sha256": "f52790ad58d747e9452ab52b05f5757aa438954abb9b00f9dcbf44c8a9e94cfb"
-    },
-    {
-      "path": "config/SLLSO_3.cfg",
-      "bytes": 509,
-      "sha256": "6d8614df9c14b05f6b27b5259aa9d92d225158a3cee93b24055708f85c59710a"
-    },
-    {
-      "path": "config/SLLSO_4.cfg",
-      "bytes": 511,
-      "sha256": "f427e486064e37b0898e19889ec5eb3a9492772c33747553c35f4c5d17eda6ce"
-    },
-    {
-      "path": "config/SLLSO.cfg",
-      "bytes": 525,
-      "sha256": "97f2d3533364df54edbbe8b06477696f69d0ac1c7c451fcfaf1349c039b79072"
-    },
-    {
-      "path": "config/SPSO_1.cfg",
-      "bytes": 512,
-      "sha256": "6d9e8c916db0994fcf3f9f7ae2fafefab9d266de4f0c7607f18193d73bc78440"
-    },
-    {
-      "path": "config/SPSO_2.cfg",
-      "bytes": 512,
-      "sha256": "c4e4749be8430c90584c229ac6881b47552594917999b36547ab41881f59f189"
-    },
-    {
-      "path": "config/SPSO_3.cfg",
-      "bytes": 512,
-      "sha256": "430c145d39249d374692977684d8515f24870fe73553acbe60b7cf7e0ae156dd"
-    },
-    {
-      "path": "config/SPSO.cfg",
-      "bytes": 510,
-      "sha256": "89b1ff2b36ae3d062337cf5c4e2571d98c33b314be7420f5e5a3e3b788811ad6"
-    },
-    {
-      "path": "config/SSDLSO_1.cfg",
-      "bytes": 518,
-      "sha256": "ad5cd73a69d6f2f9de69dadeaa9381d67ced4dbd32bedaa605b2367d35a0a9bc"
-    },
-    {
-      "path": "config/SSDLSO.cfg",
-      "bytes": 532,
-      "sha256": "110cf5afc295ce2a6f0d65d0da5cd8b893e1abecb5845b464f6b2d0d551ed1bf"
-    },
-    {
       "path": "config/sticky_bpso.cfg",
       "bytes": 463,
       "sha256": "68dbd54c89c0a3974ddac9bc01bbe373356413ef74880830ac66dad8840c81d8"
@@ -678,94 +703,9 @@
       "sha256": "e6c6e76cb2eb8bc89cdbe7affe13007df738b97f3270b36dadfb801b02bf31a1"
     },
     {
-      "path": "docs/发布说明.md",
-      "bytes": 2884,
-      "sha256": "7d516dee27cc803c2507720ba079f517f524a1a263362ee5c990c7524587ec7e"
-    },
-    {
-      "path": "docs/手册/00-总览.md",
-      "bytes": 11484,
-      "sha256": "c331a64cd688760d35f971d357ea715ce4a9c25d1e92e3b0dd5a9d0409e6a1b6"
-    },
-    {
-      "path": "docs/手册/10-使用-问题模块.md",
-      "bytes": 28113,
-      "sha256": "dacd5129b904d6ca52ee03ef64c3fb3f7473af2844276e0934d57a09f1dc9e71"
-    },
-    {
-      "path": "docs/手册/11-使用-优化器配置.md",
-      "bytes": 42680,
-      "sha256": "60b05e9f3caba545bbc61cafffa365c76d681e1989646a58cdd16f9a0db741f2"
-    },
-    {
-      "path": "docs/手册/12-使用-结果分析.md",
-      "bytes": 21558,
-      "sha256": "5ea17162e59e96c82979fc8a9d2fe40757d1956d036bd75a5b90c34714dc7ee0"
-    },
-    {
-      "path": "docs/手册/13-使用-可执行程序.md",
-      "bytes": 14142,
-      "sha256": "0a978541718575d8a463684ddf3ab3e5c37336781e91b3453e9af81c77782e1c"
-    },
-    {
-      "path": "docs/手册/14-使用-图形界面.md",
-      "bytes": 34960,
-      "sha256": "38a80b454aa7ba239af578f0577ec9d54cc06f5a4e4ce841de124f8088dd4b5c"
-    },
-    {
-      "path": "docs/手册/15-使用-Python接口.md",
-      "bytes": 10764,
-      "sha256": "4d045ae47a8eabaaa86d23c7f0be8dc81ed137c7e9a70db8dc3176ca7730b1f1"
-    },
-    {
-      "path": "docs/手册/20-开发-架构与流程.md",
-      "bytes": 8115,
-      "sha256": "7e76745b9af78bedf424656083076967eacddf817d27fc3f90aff4eaea38fccc"
-    },
-    {
-      "path": "docs/手册/21-开发-内部组件.md",
-      "bytes": 9789,
-      "sha256": "a723c35095493f633b8ab5823d53a1d680c96d806909facbaf3447ea117cf466"
-    },
-    {
-      "path": "docs/手册/23-开发-组件基类参考.md",
-      "bytes": 18403,
-      "sha256": "4ab9dfe2b4bd17c55a0b35405a91257a124f82d1ac2bd7c2e989707aa8069ba1"
-    },
-    {
-      "path": "docs/手册/24-开发-组件清单.md",
-      "bytes": 37837,
-      "sha256": "97eac5da23cb450439b7815f29ae98ee1fad26e9cf3eb950367548fa23b75995"
-    },
-    {
-      "path": "docs/手册/25-开发-扩展问题模块.md",
-      "bytes": 6097,
-      "sha256": "c4b45d9d4f159a3c78f775976f34c74fe10ac8ca961136b46e97c93696006779"
-    },
-    {
-      "path": "docs/手册/26-开发-表达式公式语法.md",
-      "bytes": 4589,
-      "sha256": "9c68ce9cfc5e9b4ae162c493b0ce0ac93eadb997114dde98df62f0f1c2129b08"
-    },
-    {
-      "path": "docs/手册/27-开发-目录结构.md",
-      "bytes": 7276,
-      "sha256": "8f8cfea21f91bb21807824f760d8f0b00644ba0823180d2d15ffd778855c6886"
-    },
-    {
-      "path": "docs/手册/README.md",
-      "bytes": 6929,
-      "sha256": "c0bdd4d64fac752b39203141a781834418d537e4c870f250ee14614e4a810fdd"
-    },
-    {
-      "path": "docs/数据包与外部数据.md",
-      "bytes": 3381,
-      "sha256": "d36cdc69e6b521a91f0eccdd822ddaa0fc5f14f8c327c0db7168cdc1de10e3f3"
-    },
-    {
       "path": "docs/manual/00-overview.md",
-      "bytes": 9177,
-      "sha256": "4863f1de32f176d391196643cbf1e3abe5c596f4a01aff70e7b617341631efae"
+      "bytes": 9305,
+      "sha256": "1f2574e787a576a9b1a086dc495191733c8754e9d0213eb71e3c228514a8b0a3"
     },
     {
       "path": "docs/manual/10-problems.md",
@@ -774,13 +714,13 @@
     },
     {
       "path": "docs/manual/11-optimizer-configuration.md",
-      "bytes": 30969,
-      "sha256": "74f09df880a23d8153e2f89116af368f7b2b740df5678f2a36e5bd5740af092f"
+      "bytes": 34502,
+      "sha256": "46ebe95be69a86837497739038f523aba94913d4981a194a4956e0413b1014b2"
     },
     {
       "path": "docs/manual/12-analysis.md",
-      "bytes": 14961,
-      "sha256": "b7027293717e61a89b5b2946bb284185ed7bf44ea01fcb0be424e00be2ca9b2e"
+      "bytes": 17110,
+      "sha256": "8f213b8f989242c54a8e0fa0a2420f164531997c3a4a92612a9d1c496bcb254c"
     },
     {
       "path": "docs/manual/13-command-line.md",
@@ -809,13 +749,13 @@
     },
     {
       "path": "docs/manual/23-base-classes.md",
-      "bytes": 13416,
-      "sha256": "1c2465e9704b7c55402a8623656bffdb17e10dfb1833eebb88cdd42ba8091b7d"
+      "bytes": 14649,
+      "sha256": "515339274d87e81f973e65548feefad8e1aaddd9d8f602774d7eb7f844f46153"
     },
     {
       "path": "docs/manual/24-catalog.md",
-      "bytes": 27786,
-      "sha256": "2af1be951a37014922883d9210b64be13b079984634e5bc9ecac8b0b424c77d5"
+      "bytes": 28632,
+      "sha256": "357a3f8431517a42e3260eb847b094c1d39a7e80589ed99bce8d8c8f46e1ea3d"
     },
     {
       "path": "docs/manual/25-extending-problems.md",
@@ -834,13 +774,98 @@
     },
     {
       "path": "docs/manual/README.md",
-      "bytes": 6022,
-      "sha256": "0b33b2b856da9c23f6a7f73edd1688e8e55c7f6e13082ce4aaa64c89dce664d2"
+      "bytes": 6132,
+      "sha256": "bdddb1e6852b7648a742a0e46d7add672c6512443665c4b96f599cd9ac006778"
+    },
+    {
+      "path": "docs/发布说明.md",
+      "bytes": 2954,
+      "sha256": "4e21a0064321c3e64230c445508cffd86a413eace97842b737bdd2d42f492089"
+    },
+    {
+      "path": "docs/手册/00-总览.md",
+      "bytes": 11589,
+      "sha256": "1e573bd15a4202215ddc098232697d74e7c37b8c156978ea3642702318ad5d6b"
+    },
+    {
+      "path": "docs/手册/10-使用-问题模块.md",
+      "bytes": 28113,
+      "sha256": "dacd5129b904d6ca52ee03ef64c3fb3f7473af2844276e0934d57a09f1dc9e71"
+    },
+    {
+      "path": "docs/手册/11-使用-优化器配置.md",
+      "bytes": 45893,
+      "sha256": "518c23ece963e1303e816681d9916e355996bf6ce89020f615a816317634b91b"
+    },
+    {
+      "path": "docs/手册/12-使用-结果分析.md",
+      "bytes": 23683,
+      "sha256": "039f41484f1d6dd55e5bb1fadf6cfbbb7298a5eb9975f75ea4c7b4916ed6d8e2"
+    },
+    {
+      "path": "docs/手册/13-使用-可执行程序.md",
+      "bytes": 14142,
+      "sha256": "0a978541718575d8a463684ddf3ab3e5c37336781e91b3453e9af81c77782e1c"
+    },
+    {
+      "path": "docs/手册/14-使用-图形界面.md",
+      "bytes": 34960,
+      "sha256": "38a80b454aa7ba239af578f0577ec9d54cc06f5a4e4ce841de124f8088dd4b5c"
+    },
+    {
+      "path": "docs/手册/15-使用-Python接口.md",
+      "bytes": 10764,
+      "sha256": "4d045ae47a8eabaaa86d23c7f0be8dc81ed137c7e9a70db8dc3176ca7730b1f1"
+    },
+    {
+      "path": "docs/手册/20-开发-架构与流程.md",
+      "bytes": 8115,
+      "sha256": "7e76745b9af78bedf424656083076967eacddf817d27fc3f90aff4eaea38fccc"
+    },
+    {
+      "path": "docs/手册/21-开发-内部组件.md",
+      "bytes": 9789,
+      "sha256": "a723c35095493f633b8ab5823d53a1d680c96d806909facbaf3447ea117cf466"
+    },
+    {
+      "path": "docs/手册/23-开发-组件基类参考.md",
+      "bytes": 19368,
+      "sha256": "78d7864ca61ecf2b05b701e9833332199a6d0dbd34a5fff640e50b1bf8459468"
+    },
+    {
+      "path": "docs/手册/24-开发-组件清单.md",
+      "bytes": 38634,
+      "sha256": "5bb669772db91a1d562caaf32b0a8decdc985a7be0bd0e8fc135d0a90f40efb4"
+    },
+    {
+      "path": "docs/手册/25-开发-扩展问题模块.md",
+      "bytes": 6097,
+      "sha256": "c4b45d9d4f159a3c78f775976f34c74fe10ac8ca961136b46e97c93696006779"
+    },
+    {
+      "path": "docs/手册/26-开发-表达式公式语法.md",
+      "bytes": 4589,
+      "sha256": "9c68ce9cfc5e9b4ae162c493b0ce0ac93eadb997114dde98df62f0f1c2129b08"
+    },
+    {
+      "path": "docs/手册/27-开发-目录结构.md",
+      "bytes": 7276,
+      "sha256": "8f8cfea21f91bb21807824f760d8f0b00644ba0823180d2d15ffd778855c6886"
+    },
+    {
+      "path": "docs/手册/README.md",
+      "bytes": 6983,
+      "sha256": "34e0f65dae8159ba9ec21b16cb2e0a92e9ec46061f5c4d2e56cb76324c050a13"
+    },
+    {
+      "path": "docs/数据包与外部数据.md",
+      "bytes": 3381,
+      "sha256": "d36cdc69e6b521a91f0eccdd822ddaa0fc5f14f8c327c0db7168cdc1de10e3f3"
     },
     {
       "path": "evoflow.exe",
-      "bytes": 3220480,
-      "sha256": "ab0195f9eefe08d95d9281a493f7dbf1d2d0276d82c3faf28da9c0c6f8799f70"
+      "bytes": 3250688,
+      "sha256": "a258e0cea8d774034dffefa65285e59d37d0c2a5a8efd0fe26ef85cb2fd34da7"
     },
     {
       "path": "figs/Logo-readme.png",
@@ -858,19 +883,19 @@
       "sha256": "a1a6634164b399766442db587c249542d53d4fba97c95cf13ae49bb8d7c25aaa"
     },
     {
-      "path": "LICENSE",
-      "bytes": 1499,
-      "sha256": "25891510e0aee7b84fa602ccdac89aadb3c44d73dc3ce27dd3c3931f82fbe78b"
+      "path": "python/README.md",
+      "bytes": 5677,
+      "sha256": "64245c1ce3d74c7ced26fa351384b3334c161f5d83bae51fa47e333634fc7c9e"
     },
     {
       "path": "python/evoflow/__init__.py",
-      "bytes": 5311,
-      "sha256": "df8cbfb00ac660310a8290083a8217c1bfff46265a9d848b70d29ff9835f58ba"
+      "bytes": 5361,
+      "sha256": "6c80f303132ecd1dfdb13c91b39c061c225f02557e7b6aeb8c9b9faa909dd51e"
     },
     {
       "path": "python/evoflow/__init__.pyi",
-      "bytes": 3869,
-      "sha256": "df80cbdf844b8ebc2a9f45a486679ac980dcd29cb45d3f3d672b82e0a2905aa3"
+      "bytes": 3915,
+      "sha256": "b268bde7914d6eca15c7befd12cd55639d133df7c6aafd3fb897e44960de1df9"
     },
     {
       "path": "python/evoflow/__main__.py",
@@ -879,43 +904,43 @@
     },
     {
       "path": "python/evoflow/_core.cp310-win_amd64.pyd",
-      "bytes": 3468800,
-      "sha256": "68329d7587b651c2f6be78cf99879a2fbbd3e92bd4c31ec5b46bab85213b4877"
+      "bytes": 3505664,
+      "sha256": "b9419885f69f3e50be492093264701047cff340ac579639113842076ad7e6a49"
     },
     {
       "path": "python/evoflow/_core.cp311-win_amd64.pyd",
-      "bytes": 3472384,
-      "sha256": "774b65039f069bf75fd79bdd2c7fe09163f4d471ee0ceb9c1c17b560042b5a21"
+      "bytes": 3509760,
+      "sha256": "3553008d169e00241278da6ab03850d43f808e41a8ce0d3415badb6541e2a7ea"
     },
     {
       "path": "python/evoflow/_core.cp312-win_amd64.pyd",
-      "bytes": 3480576,
-      "sha256": "380bb053d7d1f0dd71ba4563bc496938b973b0ff252fa90409ed45fcd40dfab7"
+      "bytes": 3518464,
+      "sha256": "efc51c0cdf13ffdf33e63d161c08065a6daf88df4cd92b957b8a94bccbe92a70"
     },
     {
       "path": "python/evoflow/_core.cp38-win_amd64.pyd",
-      "bytes": 3461120,
-      "sha256": "e07229070b4a07fe935047fd26c7aa66cbf7a9b5427a411c459826c14b92f3b7"
+      "bytes": 3497984,
+      "sha256": "ca285b6de0bee1ab5df8bead553bb58ebd760662ac255163a9e9405be45d5e3e"
     },
     {
       "path": "python/evoflow/_core.cp39-win_amd64.pyd",
-      "bytes": 3469312,
-      "sha256": "fdfa5e2f777f318ab07278fea15a30672369578ebe2cae31b35b24d2f756cb79"
+      "bytes": 3506688,
+      "sha256": "d880860c098aa787dd05574e1738e63973b3803f73d9309763a4e60d87b84dde"
     },
     {
       "path": "python/evoflow/_core.pyi",
-      "bytes": 48815,
-      "sha256": "6a197c8461a2888890856fbf17ecca36b9d579fcfcf898f399e4a1848172d3c4"
+      "bytes": 49164,
+      "sha256": "ce94d314c9993e271a3817aa64d823651fe6dc8e9aab9240af1b7e1f7aa2e4ba"
     },
     {
       "path": "python/evoflow/analysis.py",
-      "bytes": 24835,
-      "sha256": "aa0370981da8c75acfc8924631ab0c83a85863e00cd22e156177a718ccfba6a6"
+      "bytes": 25620,
+      "sha256": "e4d537ab2d4a187c82fb44a7c86025ef2d4b1089e0fefa347c1828d6a71cadbc"
     },
     {
       "path": "python/evoflow/analysis.pyi",
-      "bytes": 5249,
-      "sha256": "15adf004733d4b5b4a46838201549cf7ce075875ae8cd6e3e5d1e92915251b24"
+      "bytes": 5366,
+      "sha256": "9aa80d53c6f919e3cc4da778e1bc1fb31fc07e0ee43fa4ad7af8bfa68879bb4f"
     },
     {
       "path": "python/evoflow/config.py",
@@ -1003,14 +1028,9 @@
       "sha256": "2e0218f1956b54a2287dda91d28c48b8ed06490559a7789db2ccb600f88295cc"
     },
     {
-      "path": "python/README.md",
-      "bytes": 5677,
-      "sha256": "64245c1ce3d74c7ced26fa351384b3334c161f5d83bae51fa47e333634fc7c9e"
-    },
-    {
       "path": "python/src/bind-analysis.cpp",
-      "bytes": 38350,
-      "sha256": "df45a65255da805888e9550faed7ea4581b71f1f6732dfa94aeba215f9b3168d"
+      "bytes": 39035,
+      "sha256": "b553433870d3e2d9c9182e7c3a716e2729f61ab943c0e3057bafa708ebe5e53d"
     },
     {
       "path": "python/src/bind-app.cpp",
@@ -1073,24 +1093,9 @@
       "sha256": "6d81176e2f3b33b63218a7929b0f0911c1ff0cb1f6edb47ae1de29f8ac1cc0fa"
     },
     {
-      "path": "README.en.md",
-      "bytes": 6200,
-      "sha256": "a949b0f8b34a0138d1f94247d6268d79ef22515d225006bf009a1904a2a707b7"
-    },
-    {
-      "path": "README.md",
-      "bytes": 6200,
-      "sha256": "a949b0f8b34a0138d1f94247d6268d79ef22515d225006bf009a1904a2a707b7"
-    },
-    {
-      "path": "README.zh-CN.md",
-      "bytes": 5157,
-      "sha256": "07894ecb1bb76fc7952bb7b990b6b8cedc0b1a2c523e8d4d29f22ff4085fbcd4"
-    },
-    {
       "path": "src/analyzer/analysis-enums.h",
-      "bytes": 409,
-      "sha256": "ca1e0820d18698c6e575a7b4aeeb2b9b5010c59e54b466b0a51e7e7ee246d441"
+      "bytes": 458,
+      "sha256": "24dc5e64c0790495c9d6ccf82a01a57555a86b658b256f0a3ed0d1a69f479dd6"
     },
     {
       "path": "src/analyzer/chart-builder.h",
@@ -1099,8 +1104,8 @@
     },
     {
       "path": "src/analyzer/ec-analyzer.h",
-      "bytes": 101481,
-      "sha256": "9c6d158bffa768bb17d4a233d047c2599f55768afbec08980993723860078a53"
+      "bytes": 102599,
+      "sha256": "1846021d5476b99ff6d46a18081afe4f3a752b6ba5a088c14438e9b2ef1bbb14"
     },
     {
       "path": "src/analyzer/out/out-chart.h",
@@ -1224,13 +1229,13 @@
     },
     {
       "path": "src/app/run-reporter.cpp",
-      "bytes": 41656,
-      "sha256": "08c4feee55db0dc3310ac987690f51c05755ab88a88a1a0e74998d9a81c01826"
+      "bytes": 42915,
+      "sha256": "ac04a3c93ece54a3d41f4161ccf8528105a2c59a8c8a8533a7ca6180abd6cfdd"
     },
     {
       "path": "src/app/run-reporter.h",
-      "bytes": 4767,
-      "sha256": "869ed39398b1d4fa27dfd9a95945b3f7ebd5c2dfc85c9d3e31f85fba2e133dbb"
+      "bytes": 4866,
+      "sha256": "a88a259129e0f1eb2b3e4c375503a6c44053b04b57b6ebcf1eb6625a6ce5a147"
     },
     {
       "path": "src/basics/evoflow-basicfunc.h",
@@ -1333,14 +1338,14 @@
       "sha256": "49c39c79277d420526e4e9ff2d695e27481683277ae2e5f5dc1d15714440c315"
     },
     {
-      "path": "src/cp/core/interval_set.h",
-      "bytes": 12274,
-      "sha256": "4e5f036a39eb109b811359b5c16d6593a0e4778442a7d1c3729797174f74501e"
-    },
-    {
       "path": "src/cp/core/interval.h",
       "bytes": 5285,
       "sha256": "c276b4ef2a090136e3f7dfbeb3b7f24d2aebe3c65746e5a49b12790027e6cb93"
+    },
+    {
+      "path": "src/cp/core/interval_set.h",
+      "bytes": 12274,
+      "sha256": "4e5f036a39eb109b811359b5c16d6593a0e4778442a7d1c3729797174f74501e"
     },
     {
       "path": "src/cp/core/scalar_traits.h",
@@ -1395,7 +1400,7 @@
     {
       "path": "src/evoflow-version.h",
       "bytes": 741,
-      "sha256": "f2fe8d60136874f2bedccfa3c3abd46c1d300b569761e8e421259af4683fa5de"
+      "sha256": "70f05adb4cfdab515636fb678d9ff00fd01092c850b3af0d6c8cd74724dffbe5"
     },
     {
       "path": "src/evoflow.h",
@@ -1439,8 +1444,8 @@
     },
     {
       "path": "src/optimizer/config/assert-matcher.h",
-      "bytes": 35483,
-      "sha256": "2d0b4513608424e954eb8f635b4b4c61ca08a9bf4054652412da7daeafe75164"
+      "bytes": 35334,
+      "sha256": "364126adc6964f1a83bd74289766a494e7d794346bf45405449e0faa79bddef2"
     },
     {
       "path": "src/optimizer/config/config-codec-json.h",
@@ -1513,6 +1518,11 @@
       "sha256": "d309562735f606aa920bf7f4b7ce640a2740fae544d01f3d97b65470ccca95dc"
     },
     {
+      "path": "src/optimizer/individual/feature-two-opt-memory.h",
+      "bytes": 2650,
+      "sha256": "33033e51247cebd311007a0cd8cee51d84da669be404cff054bffc0f124b105f"
+    },
+    {
       "path": "src/optimizer/individual/feature.h",
       "bytes": 13883,
       "sha256": "d7c56924f95494aa8c94e81a00d98a087f537a990a8ff2ef580c3c230fc7d34d"
@@ -1524,8 +1534,8 @@
     },
     {
       "path": "src/optimizer/individual/individuals.h",
-      "bytes": 568,
-      "sha256": "09baa01a8db6eb224c5758f0f4bbd14e3a8fbd021b7c1c1b69043abc5c9950eb"
+      "bytes": 441,
+      "sha256": "d095791c7c4133a3e82416a98a598b2db4bd068a5e2f2bd42d205017177bf839"
     },
     {
       "path": "src/optimizer/individual/set-velocity.h",
@@ -1634,8 +1644,8 @@
     },
     {
       "path": "src/optimizer/strategy/learning-strategies.h",
-      "bytes": 2869,
-      "sha256": "a9f0c08ec1f7c96122abac34f10edea60aad4d347d3e2d97e18200c4e1186aea"
+      "bytes": 2907,
+      "sha256": "18d65a3ce2d4bee47d99970b58c0e7a33fac327e290c1dcd88aa3d9cb0c0f172"
     },
     {
       "path": "src/optimizer/strategy/learning-strategy.h",
@@ -1651,6 +1661,11 @@
       "path": "src/optimizer/strategy/lstrategy-aco.h",
       "bytes": 34574,
       "sha256": "adb1d5c0ee606d0bd8b3eff525f993373a8d048e91c96eee8d93d5f6aa2b1bee"
+    },
+    {
+      "path": "src/optimizer/strategy/lstrategy-active-two-opt.h",
+      "bytes": 15309,
+      "sha256": "fc2ce5bb934d52f1737be81d033c92e7738c43b0a5f25ee40ef5c1cdb3a9252a"
     },
     {
       "path": "src/optimizer/strategy/lstrategy-alns.h",
@@ -2118,6 +2133,11 @@
       "sha256": "262ecbcb6ace6647f5f5ccd460d088729896fd48f562b19d1f6688f3ce13ba43"
     },
     {
+      "path": "src/problem/template/README.md",
+      "bytes": 2213,
+      "sha256": "d6a27d04f77ffa1d712a1ee71850bd9b1d38bfdce19f18db16a6215dfd18711a"
+    },
+    {
       "path": "src/problem/template/problem-template-base.h",
       "bytes": 1650,
       "sha256": "ac262fa3677fbe18e4207fe09aa2973f02724f06d1665d7ea943ed4b8584f403"
@@ -2196,11 +2216,6 @@
       "path": "src/problem/template/pt-wfs.h",
       "bytes": 32390,
       "sha256": "de568eaa8ee8f97f5067d9cbc0043fac72fc44b1ff0190918fa826f3751a983b"
-    },
-    {
-      "path": "src/problem/template/README.md",
-      "bytes": 2213,
-      "sha256": "d6a27d04f77ffa1d712a1ee71850bd9b1d38bfdce19f18db16a6215dfd18711a"
     },
     {
       "path": "src/problem/variable/variable.cpp",
@@ -2308,11 +2323,6 @@
       "sha256": "aef95d29d0096e2c220c80100534f7fb8eba2a3cc74d0a9f25b0b11b349dd7f9"
     },
     {
-      "path": "THIRD_PARTY_NOTICES.md",
-      "bytes": 4159,
-      "sha256": "431b2a1773de1ec52413f71aa4aaadf4fb1ab8b611b4c0e4e727fa46a445a7a5"
-    },
-    {
       "path": "thirdparty/distancelib/include/distance_calculator.hpp",
       "bytes": 10375,
       "sha256": "dd4b952e1a7f1d88cf0962cbca74663f6f04d3d4b7766dd4f5fc693d318a6ce1"
@@ -2379,8 +2389,8 @@
     },
     {
       "path": "thirdparty/metriclib/src/metriclib/metriclib/nonparam.hpp",
-      "bytes": 19720,
-      "sha256": "ce9cb1cd8ddffcd85be584f3a475292ac131565b2a16ad6b6208903efdb1777b"
+      "bytes": 19297,
+      "sha256": "02c29832394ef0645afe8fa2dfd8aca619746e001aa0b9810863930833f699c3"
     },
     {
       "path": "thirdparty/metriclib/src/metriclib/metriclib/rank.hpp",
@@ -2389,8 +2399,8 @@
     },
     {
       "path": "thirdparty/metriclib/src/metriclib/metriclib/statistic.hpp",
-      "bytes": 12771,
-      "sha256": "830d70822259d8c7f7c6e5143268bde60a984836de1c279b6f8139f117d6f9b3"
+      "bytes": 13273,
+      "sha256": "0ef2ac58eb2a89ecc1d87d00dcc55c36fac17f17e61ed8a099b8dc8692288af5"
     },
     {
       "path": "thirdparty/muparserx/include/muparserx/mpDefines.h",
@@ -2438,11 +2448,6 @@
       "sha256": "fe07a5daff13b80b5a6dd9b82f77ce996dc1d19262b82492b8e1a2fb25c42792"
     },
     {
-      "path": "thirdparty/muparserx/include/muparserx/mpIfThenElse.h",
-      "bytes": 3186,
-      "sha256": "74739a07e11a091110fe1e81edbf18407a50c52140a1f779873da858df4d45bd"
-    },
-    {
       "path": "thirdparty/muparserx/include/muparserx/mpIOprt.h",
       "bytes": 4325,
       "sha256": "92b010debe6465b34d96d5856cd6a0e10ce2be218f4227de1be6f2f92867bc52"
@@ -2476,6 +2481,11 @@
       "path": "thirdparty/muparserx/include/muparserx/mpIValue.h",
       "bytes": 5933,
       "sha256": "15fd60df259aafc9f415395e94ae6bf570a6b892af2b8ec8c9f84b4db636da8c"
+    },
+    {
+      "path": "thirdparty/muparserx/include/muparserx/mpIfThenElse.h",
+      "bytes": 3186,
+      "sha256": "74739a07e11a091110fe1e81edbf18407a50c52140a1f779873da858df4d45bd"
     },
     {
       "path": "thirdparty/muparserx/include/muparserx/mpMatrix.h",
@@ -2723,16 +2733,6 @@
       "sha256": "fe07a5daff13b80b5a6dd9b82f77ce996dc1d19262b82492b8e1a2fb25c42792"
     },
     {
-      "path": "thirdparty/muparserx/src/parser/mpIfThenElse.cpp",
-      "bytes": 3792,
-      "sha256": "12d93b440b8bc8d76988c25bc71c210491ba9a84ff071923d0c55bd0c6cbd094"
-    },
-    {
-      "path": "thirdparty/muparserx/src/parser/mpIfThenElse.h",
-      "bytes": 3186,
-      "sha256": "74739a07e11a091110fe1e81edbf18407a50c52140a1f779873da858df4d45bd"
-    },
-    {
       "path": "thirdparty/muparserx/src/parser/mpIOprt.cpp",
       "bytes": 5834,
       "sha256": "e8dc5e15584ea84579727a6b8cb1296a0b88c576d4cdc39e0b1c42ee6d42b1ad"
@@ -2796,6 +2796,16 @@
       "path": "thirdparty/muparserx/src/parser/mpIValue.h",
       "bytes": 5933,
       "sha256": "15fd60df259aafc9f415395e94ae6bf570a6b892af2b8ec8c9f84b4db636da8c"
+    },
+    {
+      "path": "thirdparty/muparserx/src/parser/mpIfThenElse.cpp",
+      "bytes": 3792,
+      "sha256": "12d93b440b8bc8d76988c25bc71c210491ba9a84ff071923d0c55bd0c6cbd094"
+    },
+    {
+      "path": "thirdparty/muparserx/src/parser/mpIfThenElse.h",
+      "bytes": 3186,
+      "sha256": "74739a07e11a091110fe1e81edbf18407a50c52140a1f779873da858df4d45bd"
     },
     {
       "path": "thirdparty/muparserx/src/parser/mpMatrix.h",
@@ -3128,11 +3138,6 @@
       "sha256": "f78f6dd336f9921c5faa54ebd221f5f80f9c27f3b3c1f941ffc641e9b85d3201"
     },
     {
-      "path": "thirdparty/pybind11/.github/dependabot.yml",
-      "bytes": 225,
-      "sha256": "47f79087e376448da14275acc68301badf06a070cb4e2332eb4c019761654608"
-    },
-    {
       "path": "thirdparty/pybind11/.github/ISSUE_TEMPLATE/bug-report.yml",
       "bytes": 2561,
       "sha256": "ff158c5cc2d856dbfc2daf3f04e6a0105717eebdedb08d41ac932543ac55814c"
@@ -3143,14 +3148,19 @@
       "sha256": "f1e889e6c0b92b524573b8c7e69c9e43c2ff5a1d7a0bdce29fb4478d89b8694b"
     },
     {
-      "path": "thirdparty/pybind11/.github/labeler_merged.yml",
-      "bytes": 331,
-      "sha256": "d113fc7d496233de4ae54ad07689985c73818114c54a2b55afd8e5ed35e0f711"
+      "path": "thirdparty/pybind11/.github/dependabot.yml",
+      "bytes": 225,
+      "sha256": "47f79087e376448da14275acc68301badf06a070cb4e2332eb4c019761654608"
     },
     {
       "path": "thirdparty/pybind11/.github/labeler.yml",
       "bytes": 294,
       "sha256": "c88ad5cc8f25f274b29558cc71c0a164611d5ce39160043467622e43e29f1b51"
+    },
+    {
+      "path": "thirdparty/pybind11/.github/labeler_merged.yml",
+      "bytes": 331,
+      "sha256": "d113fc7d496233de4ae54ad07689985c73818114c54a2b55afd8e5ed35e0f711"
     },
     {
       "path": "thirdparty/pybind11/.github/matchers/pylint.json",
@@ -3236,6 +3246,31 @@
       "path": "thirdparty/pybind11/CMakePresets.json",
       "bytes": 2342,
       "sha256": "ebf171ce338eaf2549bb46e347b3df46bb78103b243d9a6ad7bce99a056ae557"
+    },
+    {
+      "path": "thirdparty/pybind11/LICENSE",
+      "bytes": 1684,
+      "sha256": "83965b843b98f670d3a85bd041ed4b372c8ec50d7b4a5995a83ac697ba675dcb"
+    },
+    {
+      "path": "thirdparty/pybind11/README.rst",
+      "bytes": 8689,
+      "sha256": "43411c66ee94da5219c6a5bcdf3bb358d6f99a67739071d0b0a6bf140ee588ff"
+    },
+    {
+      "path": "thirdparty/pybind11/SECURITY.md",
+      "bytes": 688,
+      "sha256": "c215a0badf3e980239d2cdbfc152f9455b7bb224b1e5e8bf18d6059c04756ea2"
+    },
+    {
+      "path": "thirdparty/pybind11/docs/Doxyfile",
+      "bytes": 607,
+      "sha256": "f30a44a02ba041cf5918377d148363d062808891105d8f6a298f8ab624f2e027"
+    },
+    {
+      "path": "thirdparty/pybind11/docs/Makefile",
+      "bytes": 7417,
+      "sha256": "36e33deeebeda7d752af352ea2e87e427cf5c72eba1a3d54e11d2f8f8ccc2737"
     },
     {
       "path": "thirdparty/pybind11/docs/_static/css/custom.css",
@@ -3383,11 +3418,6 @@
       "sha256": "435fb004d25183bfabdd92e5bc5f7b0102d6d051a059eb20fae480d74bcab860"
     },
     {
-      "path": "thirdparty/pybind11/docs/Doxyfile",
-      "bytes": 607,
-      "sha256": "f30a44a02ba041cf5918377d148363d062808891105d8f6a298f8ab624f2e027"
-    },
-    {
       "path": "thirdparty/pybind11/docs/faq.rst",
       "bytes": 14950,
       "sha256": "9432646032fa035f11bcae2feed0f1050543d56f8eb11e754f77e4abfc4e9462"
@@ -3408,9 +3438,9 @@
       "sha256": "e5d487e5ad87a67ac17ddf2dd67412f8c1f9488489c3307af9de3eb8c524ab5b"
     },
     {
-      "path": "thirdparty/pybind11/docs/Makefile",
-      "bytes": 7417,
-      "sha256": "36e33deeebeda7d752af352ea2e87e427cf5c72eba1a3d54e11d2f8f8ccc2737"
+      "path": "thirdparty/pybind11/docs/pybind11-logo.png",
+      "bytes": 61034,
+      "sha256": "3e62c3690f6ffdd7889d2859787435e337889f6a907dd10aef9a59aa658a9e4d"
     },
     {
       "path": "thirdparty/pybind11/docs/pybind11_vs_boost_python1.png",
@@ -3431,11 +3461,6 @@
       "path": "thirdparty/pybind11/docs/pybind11_vs_boost_python2.svg",
       "bytes": 85853,
       "sha256": "246ebe37d637704005174d87fc28caad4e6eb2b136d860e04f4ed7fbe23f32d3"
-    },
-    {
-      "path": "thirdparty/pybind11/docs/pybind11-logo.png",
-      "bytes": 61034,
-      "sha256": "3e62c3690f6ffdd7889d2859787435e337889f6a907dd10aef9a59aa658a9e4d"
     },
     {
       "path": "thirdparty/pybind11/docs/reference.rst",
@@ -3493,6 +3518,11 @@
       "sha256": "f4e331c7cc3379a2addfe220fa04d639c3d9cd021328944a355e9f3913e515e4"
     },
     {
+      "path": "thirdparty/pybind11/include/pybind11/conduit/README.txt",
+      "bytes": 298,
+      "sha256": "884453e65533fe00af2d455a4ddaa9be9c5615205069e3fa30df20edfa9faa42"
+    },
+    {
       "path": "thirdparty/pybind11/include/pybind11/conduit/pybind11_conduit_v1.h",
       "bytes": 4153,
       "sha256": "19af7d983107690a0250e53de0257ab2f394c99d2b2046cbf0cdb84643ffdcfc"
@@ -3501,11 +3531,6 @@
       "path": "thirdparty/pybind11/include/pybind11/conduit/pybind11_platform_abi_id.h",
       "bytes": 3991,
       "sha256": "554656e07ee2cbdbd553380b749d7df76c25e0d9cdeac30259db599f563177f6"
-    },
-    {
-      "path": "thirdparty/pybind11/include/pybind11/conduit/README.txt",
-      "bytes": 298,
-      "sha256": "884453e65533fe00af2d455a4ddaa9be9c5615205069e3fa30df20edfa9faa42"
     },
     {
       "path": "thirdparty/pybind11/include/pybind11/conduit/wrap_include_python_h.h",
@@ -3643,6 +3668,11 @@
       "sha256": "e919c1a3220d2a9a93ead3dffd6cb4460da28eaced80c9e68cfbe58eed44254a"
     },
     {
+      "path": "thirdparty/pybind11/include/pybind11/gil.h",
+      "bytes": 6945,
+      "sha256": "3eedfee721a938121823320d3215c197e7b4a6e7c01c3db89057872648f1f2d5"
+    },
+    {
       "path": "thirdparty/pybind11/include/pybind11/gil_safe_call_once.h",
       "bytes": 12406,
       "sha256": "03dccfe885fb7f903f11dee644feb9903a467a6f77992c4806e2f0210b9e54d9"
@@ -3651,11 +3681,6 @@
       "path": "thirdparty/pybind11/include/pybind11/gil_simple.h",
       "bytes": 1185,
       "sha256": "02e3bd982d5d7af7634e75ce7b46891ac9c9b920b79dead69c6d7b1d54105fd9"
-    },
-    {
-      "path": "thirdparty/pybind11/include/pybind11/gil.h",
-      "bytes": 6945,
-      "sha256": "3eedfee721a938121823320d3215c197e7b4a6e7c01c3db89057872648f1f2d5"
     },
     {
       "path": "thirdparty/pybind11/include/pybind11/iostream.h",
@@ -3693,11 +3718,6 @@
       "sha256": "1c5ded58b9e0eca2ea82b137d19b84dd922c31080a4e0a9fc668f0b23b05016a"
     },
     {
-      "path": "thirdparty/pybind11/include/pybind11/stl_bind.h",
-      "bytes": 29637,
-      "sha256": "40844c0e71641c28dce381debc1ba8ad99675a9e2b529c0193519e3c195549b5"
-    },
-    {
       "path": "thirdparty/pybind11/include/pybind11/stl.h",
       "bytes": 24742,
       "sha256": "ea83b4a2027b1063393f9546e1d32c6630ca9ebd7022e0911dc0210e4259c9ce"
@@ -3706,6 +3726,11 @@
       "path": "thirdparty/pybind11/include/pybind11/stl/filesystem.h",
       "bytes": 4074,
       "sha256": "c20e3212879de83e21503a731210707521c5c70b36d5781621092b232c3fdd98"
+    },
+    {
+      "path": "thirdparty/pybind11/include/pybind11/stl_bind.h",
+      "bytes": 29637,
+      "sha256": "40844c0e71641c28dce381debc1ba8ad99675a9e2b529c0193519e3c195549b5"
     },
     {
       "path": "thirdparty/pybind11/include/pybind11/subinterpreter.h",
@@ -3731,11 +3756,6 @@
       "path": "thirdparty/pybind11/include/pybind11/warnings.h",
       "bytes": 2368,
       "sha256": "89d70134ae5e117c5805f3de56ec9c2f172032b2aebd1cd0237dc16a927c1b88"
-    },
-    {
-      "path": "thirdparty/pybind11/LICENSE",
-      "bytes": 1684,
-      "sha256": "83965b843b98f670d3a85bd041ed4b372c8ec50d7b4a5995a83ac697ba675dcb"
     },
     {
       "path": "thirdparty/pybind11/noxfile.py",
@@ -3776,16 +3796,6 @@
       "path": "thirdparty/pybind11/pyproject.toml",
       "bytes": 5585,
       "sha256": "ed4cb1a681de09cadf416542286268d66482e3fc520ce3b1caaf3c8cb4d8d2f6"
-    },
-    {
-      "path": "thirdparty/pybind11/README.rst",
-      "bytes": 8689,
-      "sha256": "43411c66ee94da5219c6a5bcdf3bb358d6f99a67739071d0b0a6bf140ee588ff"
-    },
-    {
-      "path": "thirdparty/pybind11/SECURITY.md",
-      "bytes": 688,
-      "sha256": "c215a0badf3e980239d2cdbfc152f9455b7bb224b1e5e8bf18d6059c04756ea2"
     },
     {
       "path": "thirdparty/pybind11/tests/CMakeLists.txt",
@@ -3868,14 +3878,14 @@
       "sha256": "9dd42f0bd9f6078f94a83577010031ed809b82b11ddfc276e3212d3393e5fe45"
     },
     {
-      "path": "thirdparty/pybind11/tests/mod_per_interpreter_gil_with_singleton.cpp",
-      "bytes": 5176,
-      "sha256": "512cf2cb2ce511b96def58054f57890864af3af368606a262121a3150f462cae"
-    },
-    {
       "path": "thirdparty/pybind11/tests/mod_per_interpreter_gil.cpp",
       "bytes": 681,
       "sha256": "c534d1df70b891db271841c2311a0dcd675938f6f59c4075372b045c0e6e82c7"
+    },
+    {
+      "path": "thirdparty/pybind11/tests/mod_per_interpreter_gil_with_singleton.cpp",
+      "bytes": 5176,
+      "sha256": "512cf2cb2ce511b96def58054f57890864af3af368606a262121a3150f462cae"
     },
     {
       "path": "thirdparty/pybind11/tests/mod_shared_interpreter_gil.cpp",
@@ -3893,14 +3903,14 @@
       "sha256": "22947ead6fcf88d6e0a6bb904453fe882f84d547470b27a6888f5ff74ad014ff"
     },
     {
-      "path": "thirdparty/pybind11/tests/pure_cpp/smart_holder_poc_test.cpp",
-      "bytes": 17380,
-      "sha256": "3021ce3d66ce34eff6de5c9f3c44613cb59aa3f79921b3453c8d78092ea1aabe"
-    },
-    {
       "path": "thirdparty/pybind11/tests/pure_cpp/smart_holder_poc.h",
       "bytes": 2048,
       "sha256": "6976d2baa8ca15670717e9b60fce3aea90ebe93b32fc17f0c436dac8de62038f"
+    },
+    {
+      "path": "thirdparty/pybind11/tests/pure_cpp/smart_holder_poc_test.cpp",
+      "bytes": 17380,
+      "sha256": "3021ce3d66ce34eff6de5c9f3c44613cb59aa3f79921b3453c8d78092ea1aabe"
     },
     {
       "path": "thirdparty/pybind11/tests/pybind11_cross_module_tests.cpp",
@@ -3998,6 +4008,16 @@
       "sha256": "44cc71790ca52c6500503a080926717594d9e8cda3627912bce14e75cdbfcdb3"
     },
     {
+      "path": "thirdparty/pybind11/tests/test_class.cpp",
+      "bytes": 26515,
+      "sha256": "d0cbda5f1a5b864a830f4ea006967f0dce3045b23dd5f6e3134c2566c18d4364"
+    },
+    {
+      "path": "thirdparty/pybind11/tests/test_class.py",
+      "bytes": 17381,
+      "sha256": "c96d6e9312568a36b4aa86e5c66b1f4756d12c7e6496974e9d9ccbc80bcdeef5"
+    },
+    {
       "path": "thirdparty/pybind11/tests/test_class_cross_module_use_after_one_module_dealloc.cpp",
       "bytes": 661,
       "sha256": "170ca50703ea2c041c6b65b8aad224630b32ac8664a3b0799ea37c098580c05d"
@@ -4028,16 +4048,6 @@
       "sha256": "af8c1b6050079cab124b997dc8eafeb418eee551787245f5e82ac1e6a1ed1e60"
     },
     {
-      "path": "thirdparty/pybind11/tests/test_class_sh_disowning_mi.cpp",
-      "bytes": 2349,
-      "sha256": "f7ca387359c987708e0c505d789b7c6e8831068d34aab820df8d9f2c9d827a1a"
-    },
-    {
-      "path": "thirdparty/pybind11/tests/test_class_sh_disowning_mi.py",
-      "bytes": 5415,
-      "sha256": "7343a966f2092db6b7c4d45bcedefae1039336cdefe5f3ca5b984fa9a75724ca"
-    },
-    {
       "path": "thirdparty/pybind11/tests/test_class_sh_disowning.cpp",
       "bytes": 1312,
       "sha256": "ccbf7e8af45462c4ea454fe834d04ab5a8279fcae76fe435a5907484e0e3255d"
@@ -4046,6 +4056,16 @@
       "path": "thirdparty/pybind11/tests/test_class_sh_disowning.py",
       "bytes": 2775,
       "sha256": "c0563d4e67bedc50783cbbc538d1f62a99387d5d93be6cc2339088d086675afc"
+    },
+    {
+      "path": "thirdparty/pybind11/tests/test_class_sh_disowning_mi.cpp",
+      "bytes": 2349,
+      "sha256": "f7ca387359c987708e0c505d789b7c6e8831068d34aab820df8d9f2c9d827a1a"
+    },
+    {
+      "path": "thirdparty/pybind11/tests/test_class_sh_disowning_mi.py",
+      "bytes": 5415,
+      "sha256": "7343a966f2092db6b7c4d45bcedefae1039336cdefe5f3ca5b984fa9a75724ca"
     },
     {
       "path": "thirdparty/pybind11/tests/test_class_sh_factory_constructors.cpp",
@@ -4078,16 +4098,6 @@
       "sha256": "7b708f55ed37111ab62a430cb1ea8dffd3e6a6bdd73b81f42f004df8b2ee3d82"
     },
     {
-      "path": "thirdparty/pybind11/tests/test_class_sh_property_non_owning.cpp",
-      "bytes": 2211,
-      "sha256": "5ddd9c635ac02356823400c6b55bcb868bf8859b7dff9e65d0b5b96c1efab145"
-    },
-    {
-      "path": "thirdparty/pybind11/tests/test_class_sh_property_non_owning.py",
-      "bytes": 963,
-      "sha256": "f4031aa81a06a908c6f4bbfb9192ac183ddcdb32803ec3a7c91b4d1b367c985b"
-    },
-    {
       "path": "thirdparty/pybind11/tests/test_class_sh_property.cpp",
       "bytes": 4039,
       "sha256": "d2a306b23765e0476e8ddf40aa42d5341954cb734b78cd6da66c96f8d0724765"
@@ -4096,6 +4106,16 @@
       "path": "thirdparty/pybind11/tests/test_class_sh_property.py",
       "bytes": 7439,
       "sha256": "c104fe6de042d9d6216033f817c2903bdf62fa5d3f2d567b6186b560d5aad157"
+    },
+    {
+      "path": "thirdparty/pybind11/tests/test_class_sh_property_non_owning.cpp",
+      "bytes": 2211,
+      "sha256": "5ddd9c635ac02356823400c6b55bcb868bf8859b7dff9e65d0b5b96c1efab145"
+    },
+    {
+      "path": "thirdparty/pybind11/tests/test_class_sh_property_non_owning.py",
+      "bytes": 963,
+      "sha256": "f4031aa81a06a908c6f4bbfb9192ac183ddcdb32803ec3a7c91b4d1b367c985b"
     },
     {
       "path": "thirdparty/pybind11/tests/test_class_sh_shared_ptr_copy_move.cpp",
@@ -4188,16 +4208,6 @@
       "sha256": "0ebfaa9504346bdb2dcf7ee0aae7e92d638ab987ff74f835bed571bdbf30c7ad"
     },
     {
-      "path": "thirdparty/pybind11/tests/test_class.cpp",
-      "bytes": 26515,
-      "sha256": "d0cbda5f1a5b864a830f4ea006967f0dce3045b23dd5f6e3134c2566c18d4364"
-    },
-    {
-      "path": "thirdparty/pybind11/tests/test_class.py",
-      "bytes": 17381,
-      "sha256": "c96d6e9312568a36b4aa86e5c66b1f4756d12c7e6496974e9d9ccbc80bcdeef5"
-    },
-    {
       "path": "thirdparty/pybind11/tests/test_cmake_build/CMakeLists.txt",
       "bytes": 2933,
       "sha256": "a54b59933db134b81dc4c0c6e15a5f5949d91d663c85b8ca35d6ebbfa17ad5fa"
@@ -4278,16 +4288,6 @@
       "sha256": "ad662e21af2c69e2a8d7ec50b317ebeb5c14dc9784a16c2c4ee9f67a767631cc"
     },
     {
-      "path": "thirdparty/pybind11/tests/test_cpp_conduit_traveler_bindings.h",
-      "bytes": 1498,
-      "sha256": "bc5105fc7b1a982c2f583c26b07eaea95c8dfe2e35558c162c276298095fae8d"
-    },
-    {
-      "path": "thirdparty/pybind11/tests/test_cpp_conduit_traveler_types.h",
-      "bytes": 562,
-      "sha256": "a8bef47698b4a2201dea1046d70e0ffde02de3881c5e6aa7f185d603a611565c"
-    },
-    {
       "path": "thirdparty/pybind11/tests/test_cpp_conduit.cpp",
       "bytes": 646,
       "sha256": "b9025af2668fd85e6f8f2e18da2e4bac6a0fa0a53a72d7fca6090a98bba79b41"
@@ -4298,6 +4298,21 @@
       "sha256": "dc73a31a2971b21f9918ce1adea97620badb9309527ca2c5725b8e7dbae7a081"
     },
     {
+      "path": "thirdparty/pybind11/tests/test_cpp_conduit_traveler_bindings.h",
+      "bytes": 1498,
+      "sha256": "bc5105fc7b1a982c2f583c26b07eaea95c8dfe2e35558c162c276298095fae8d"
+    },
+    {
+      "path": "thirdparty/pybind11/tests/test_cpp_conduit_traveler_types.h",
+      "bytes": 562,
+      "sha256": "a8bef47698b4a2201dea1046d70e0ffde02de3881c5e6aa7f185d603a611565c"
+    },
+    {
+      "path": "thirdparty/pybind11/tests/test_cross_module_rtti/CMakeLists.txt",
+      "bytes": 3002,
+      "sha256": "ac0d5143c00fa1a6eb3ae8f5393fbe50b0bda966129f0b043020a940c5435b7e"
+    },
+    {
       "path": "thirdparty/pybind11/tests/test_cross_module_rtti/bindings.cpp",
       "bytes": 622,
       "sha256": "780d938453e686e2088f34b0c5b9bfc68b2d2483df5b115bb7b657452b6fb256"
@@ -4306,11 +4321,6 @@
       "path": "thirdparty/pybind11/tests/test_cross_module_rtti/catch.cpp",
       "bytes": 689,
       "sha256": "9e0167a135f2322954b138ae56295dbef18fa90e14654c2c428e8fcdc5b61829"
-    },
-    {
-      "path": "thirdparty/pybind11/tests/test_cross_module_rtti/CMakeLists.txt",
-      "bytes": 3002,
-      "sha256": "ac0d5143c00fa1a6eb3ae8f5393fbe50b0bda966129f0b043020a940c5435b7e"
     },
     {
       "path": "thirdparty/pybind11/tests/test_cross_module_rtti/lib.cpp",
@@ -4403,11 +4413,6 @@
       "sha256": "d14cd47c4f9629efb1eb013374a1453ee866198350e7ce7a2aa520bde2b896dc"
     },
     {
-      "path": "thirdparty/pybind11/tests/test_eval_call.py",
-      "bytes": 154,
-      "sha256": "0cdfbf7af1e139df4ca3b002142e2e6e3a2291288df4c654cf0511e79eb083e2"
-    },
-    {
       "path": "thirdparty/pybind11/tests/test_eval.cpp",
       "bytes": 3168,
       "sha256": "1ffcef687ec679f95fb93cd513780df3924bc4a2d15bdab563ccd67e7caeaeb4"
@@ -4416,6 +4421,11 @@
       "path": "thirdparty/pybind11/tests/test_eval.py",
       "bytes": 1194,
       "sha256": "a6d3eb233bfb33fa832a9fecd54849d7def461cfe9059569e17732d12a58767b"
+    },
+    {
+      "path": "thirdparty/pybind11/tests/test_eval_call.py",
+      "bytes": 154,
+      "sha256": "0cdfbf7af1e139df4ca3b002142e2e6e3a2291288df4c654cf0511e79eb083e2"
     },
     {
       "path": "thirdparty/pybind11/tests/test_exceptions.cpp",
@@ -4673,16 +4683,6 @@
       "sha256": "5eb991a61a535f87b64e02ef8e69e63febb324d5306a5b81e60189ab76ebb323"
     },
     {
-      "path": "thirdparty/pybind11/tests/test_stl_binders.cpp",
-      "bytes": 8687,
-      "sha256": "2d4a495316ac2f0a27cd7ac9f25e90d31159437ac9304d9ff4acaf47b8203d80"
-    },
-    {
-      "path": "thirdparty/pybind11/tests/test_stl_binders.py",
-      "bytes": 11703,
-      "sha256": "467dd2a51c8f5a8e6b272fab6d45d8d64f4e2698e36533eddc7f11e079a08f48"
-    },
-    {
       "path": "thirdparty/pybind11/tests/test_stl.cpp",
       "bytes": 26348,
       "sha256": "bf357a754202aaa90c041f0b9c6dfd1c2714dc23cbf5bd85ebf18f7192b47ae5"
@@ -4691,6 +4691,16 @@
       "path": "thirdparty/pybind11/tests/test_stl.py",
       "bytes": 24399,
       "sha256": "8a2e826c07ef83003cf6c466964c7a56b483eead8d861ea704e3b1f4b6f1868a"
+    },
+    {
+      "path": "thirdparty/pybind11/tests/test_stl_binders.cpp",
+      "bytes": 8687,
+      "sha256": "2d4a495316ac2f0a27cd7ac9f25e90d31159437ac9304d9ff4acaf47b8203d80"
+    },
+    {
+      "path": "thirdparty/pybind11/tests/test_stl_binders.py",
+      "bytes": 11703,
+      "sha256": "467dd2a51c8f5a8e6b272fab6d45d8d64f4e2698e36533eddc7f11e079a08f48"
     },
     {
       "path": "thirdparty/pybind11/tests/test_tagbased_polymorphic.cpp",
@@ -4793,9 +4803,9 @@
       "sha256": "fbf15e4d36655774b219f68783d6fb144ae2301561ca08c0317472dd3e725955"
     },
     {
-      "path": "thirdparty/pybind11/tests/test_with_catch/catch_skip.h",
-      "bytes": 1328,
-      "sha256": "80968c2ac85fc01956c4edd6cf2e761d52ad9a6a8946c470fd0e0762ce61593e"
+      "path": "thirdparty/pybind11/tests/test_with_catch/CMakeLists.txt",
+      "bytes": 2548,
+      "sha256": "395771ce61eed4b5b76134aa687d8bd567c6f61dfd2052410fb9459e5f30c794"
     },
     {
       "path": "thirdparty/pybind11/tests/test_with_catch/catch.cpp",
@@ -4803,9 +4813,9 @@
       "sha256": "c8e747b71694c71b46c6c05bf91f0207fd0de585c4cc8f1d6d8478825b3828ac"
     },
     {
-      "path": "thirdparty/pybind11/tests/test_with_catch/CMakeLists.txt",
-      "bytes": 2548,
-      "sha256": "395771ce61eed4b5b76134aa687d8bd567c6f61dfd2052410fb9459e5f30c794"
+      "path": "thirdparty/pybind11/tests/test_with_catch/catch_skip.h",
+      "bytes": 1328,
+      "sha256": "80968c2ac85fc01956c4edd6cf2e761d52ad9a6a8946c470fd0e0762ce61593e"
     },
     {
       "path": "thirdparty/pybind11/tests/test_with_catch/external_module.cpp",
@@ -4853,21 +4863,6 @@
       "sha256": "5e5993deb2fc23dfac7332ce4cd1135b32edaac3c9aa0fb7e6758efedf51019b"
     },
     {
-      "path": "thirdparty/pybind11/tools/check-style.sh",
-      "bytes": 1423,
-      "sha256": "4e282e95a44295a59c47e7e364bb743ed1fda2771476fb039cec45ca9f428d7f"
-    },
-    {
-      "path": "thirdparty/pybind11/tools/cmake_uninstall.cmake.in",
-      "bytes": 952,
-      "sha256": "dfdc294572479be844cc61a48a5d476c114f213bbd24ecd5e7156de3a24b7011"
-    },
-    {
-      "path": "thirdparty/pybind11/tools/codespell_ignore_lines_from_errors.py",
-      "bytes": 1129,
-      "sha256": "ce604dd9938424bcf0cc05eb40f5cd2ffb80d0941cd25fcbafafa3084a0ca00a"
-    },
-    {
       "path": "thirdparty/pybind11/tools/FindCatch.cmake",
       "bytes": 2394,
       "sha256": "2f50e0183a1b28a6e9965c6dcc0abc87626d69ef2dd1034ff2dd69c140ec0a50"
@@ -4886,6 +4881,21 @@
       "path": "thirdparty/pybind11/tools/JoinPaths.cmake",
       "bytes": 817,
       "sha256": "794b0d8fa62a3b798c7df12d50114580d1a47a234bfb6b4d83092eb646a6ecc4"
+    },
+    {
+      "path": "thirdparty/pybind11/tools/check-style.sh",
+      "bytes": 1423,
+      "sha256": "4e282e95a44295a59c47e7e364bb743ed1fda2771476fb039cec45ca9f428d7f"
+    },
+    {
+      "path": "thirdparty/pybind11/tools/cmake_uninstall.cmake.in",
+      "bytes": 952,
+      "sha256": "dfdc294572479be844cc61a48a5d476c114f213bbd24ecd5e7156de3a24b7011"
+    },
+    {
+      "path": "thirdparty/pybind11/tools/codespell_ignore_lines_from_errors.py",
+      "bytes": 1129,
+      "sha256": "ce604dd9938424bcf0cc05eb40f5cd2ffb80d0941cd25fcbafafa3084a0ca00a"
     },
     {
       "path": "thirdparty/pybind11/tools/libsize.py",
@@ -4946,6 +4956,11 @@
       "path": "thirdparty/sortlib/include/sortlib.hpp",
       "bytes": 14712,
       "sha256": "50c176035440e063e1235a590a969ba95a63ec1c267d7708e2a0f558e5cce4d5"
+    },
+    {
+      "path": "thirdparty/statslib/include/stats.hpp",
+      "bytes": 1268,
+      "sha256": "4e9e6de8e9aad215e85841113b7fa8b0994a67ece296ee265b7b133ca1f51bd0"
     },
     {
       "path": "thirdparty/statslib/include/stats_incl/dens/dbern.hpp",
@@ -5258,14 +5273,14 @@
       "sha256": "81b3d4dddc6cb3aae9aeb3a357c86b092f58c2222bdd404ad084afcd4bd312c9"
     },
     {
-      "path": "thirdparty/statslib/include/stats_incl/misc/matrix_ops/log_det.hpp",
-      "bytes": 1775,
-      "sha256": "cb5469c5105d46c1a4b42664cff74475d73518faf74e9e9f1ff19a38fd4cf95c"
-    },
-    {
       "path": "thirdparty/statslib/include/stats_incl/misc/matrix_ops/log.hpp",
       "bytes": 1782,
       "sha256": "233d4ac7ea7a6537fea4a489dab3108fd31e00b752bd5cc9c5514074816269c5"
+    },
+    {
+      "path": "thirdparty/statslib/include/stats_incl/misc/matrix_ops/log_det.hpp",
+      "bytes": 1775,
+      "sha256": "cb5469c5105d46c1a4b42664cff74475d73518faf74e9e9f1ff19a38fd4cf95c"
     },
     {
       "path": "thirdparty/statslib/include/stats_incl/misc/matrix_ops/matrix_ops.hpp",
@@ -6083,11 +6098,6 @@
       "sha256": "86f4916317853e348a1e39ef40ec5120cf5f9c3b6cf97a9c391b1956a49ff78b"
     },
     {
-      "path": "thirdparty/statslib/include/stats.hpp",
-      "bytes": 1268,
-      "sha256": "4e9e6de8e9aad215e85841113b7fa8b0994a67ece296ee265b7b133ca1f51bd0"
-    },
-    {
       "path": "thirdparty/stb/stb_image_write.h",
       "bytes": 71221,
       "sha256": "cbd5f0ad7a9cf4468affb36354a1d2338034f2c12473cf1a8e32053cb6914a05"
@@ -6168,6 +6178,11 @@
       "sha256": "1a100f13b09d1b37957f74f307115c083cc0c2cfff49e1f5494372bc66fd9b15"
     },
     {
+      "path": "tutorial/README.md",
+      "bytes": 1899,
+      "sha256": "831f19151ef7a30ddf346f66650c04cad0c9fad48ec3b9db2f8c328592e6a07e"
+    },
+    {
       "path": "tutorial/config-generate-continuous.cpp",
       "bytes": 18850,
       "sha256": "7d200b705404179e4c61e2fa80f22d6bbddac68c0c3d51c0391ec48c9f992ea8"
@@ -6198,37 +6213,72 @@
       "sha256": "715ef67cc6f4750b7a0feec3450aaf8f93758a7c918778259bc2d0da1f6dd73a"
     },
     {
-      "path": "tutorial/external-data/convert_external_data.py",
-      "bytes": 9632,
-      "sha256": "498f07eecf079ffd5961ca08694aa0cf2c3cd734870d4f112dce1720003132d6"
-    },
-    {
       "path": "tutorial/external-data/README.md",
       "bytes": 3133,
       "sha256": "bc94d2c382a391b193dfe094b81366951a684e8d7939203fcad1f0ce6bebeaae"
     },
     {
-      "path": "tutorial/README.md",
-      "bytes": 1899,
-      "sha256": "831f19151ef7a30ddf346f66650c04cad0c9fad48ec3b9db2f8c328592e6a07e"
+      "path": "tutorial/external-data/convert_external_data.py",
+      "bytes": 9632,
+      "sha256": "498f07eecf079ffd5961ca08694aa0cf2c3cd734870d4f112dce1720003132d6"
+    },
+    {
+      "path": "发布日志.md",
+      "bytes": 6458,
+      "sha256": "b51a5745fd1c3962dafbd7485da5256750c8fb8f138784a0f5d9926328cb6b0a"
+    },
+    {
+      "path": "未来更新计划.md",
+      "bytes": 1686,
+      "sha256": "4e0fa4d8bf97a0f2455bdcfc8e4222388a0e4c7d2dd494b6e6c04166f45a720c"
     }
   ],
   "binaries_included": true,
-  "build_source_manifest_sha256": "b583fe857f073e3b4a9c826537057cf2af63b2732610d53a8a92a257bcf0f70c",
-  "validation": {
-    "python_smoke_runs": 90,
-    "python_three_seed_workflows": 30,
-    "python_three_seed_eax_workflows": 30,
-    "cli_three_seed_runs": 9,
-    "full_cpp_regression": false,
-    "linux_rebuild": false,
-    "asan": false
+  "build_source_manifest_sha256": "f8b69337f2cfb14df2283d7b78eec28ebf1cd7045e2216795c1539e2e16d8d91",
+  "published_source_snapshot_sha256": "06d1c0673718bbfa79519848d6d7d51b7363eff75d123ee8b10c1a5694c5988a",
+  "binary_provenance": {
+    "origin": "Verified 3.0.2.3 development-source build; reused without rebuilding after comment-only preparation.",
+    "rebuilt_after_comment_cleanup": false,
+    "validated_binary_inventory_sha256": "1d8fb6f09df50dc66992faaeb3db44dc3ae44215946f86e02db2e6baacd48d07",
+    "first_party_token_equivalence_files": 247,
+    "preprocessor_directive_equivalence_files": 247,
+    "python_ast_equivalence_files": 22,
+    "compiler_preprocessing_pairs": 12,
+    "normalization": "Only source-root prefixes in compiler-expanded file-path string literals were normalized; all other tokens and line numbers were compared exactly."
   },
-  "sync_provenance": {
-    "candidate_manifest_sha256": "bee6f14e4c98579bb46ad49bed2ccbcdcc25ddc6945490cd54fdd052769528be",
-    "previous_manifest_sha256": "6ce425e0690b9e3a745137a1939d506a65031258e005eebf791f99bdfb21e000",
-    "target_head_before_sync": "3209fd95ab40ba8e2d95b6511b67320db0ea0901",
-    "date": "2026-11-11",
+  "validation": {
+    "development_windows_cpp": {
+      "passed": 188,
+      "failed": 0,
+      "flaky_retried": 0
+    },
+    "development_python_abi_test_runs": {
+      "passed": 95,
+      "failed": 0
+    },
+    "candidate_cli_checks": 12,
+    "candidate_python_test_runs": 20,
+    "candidate_python_checks": 525,
+    "candidate_cli_three_seed_runs": 9,
+    "candidate_python_three_seed_workflows": 60,
+    "public_cmake_entry_configure": true,
+    "public_build_entry_rebuilds_this_preparation": false,
+    "source_cleanup_equivalence_verified": true,
+    "linux_revalidated_this_preparation": false,
+    "asan": false,
     "full_release_validation_complete": false
+  },
+  "data_provenance": {
+    "minimal_data_unchanged": true,
+    "instance_count": 13,
+    "historical_data_product_version": "3.0.1.5",
+    "historical_download_archives_replaced": false
+  },
+  "preparation_provenance": {
+    "date": "2026-11-26",
+    "target_head_at_read_only_snapshot": "04af85ecf26d5bc4c44c61ded8988bc746e1e266",
+    "previous_manifest_sha256": "b766679d932202d8c7b18208512e168a95e8f0ea78c89730aebff9f013506b53",
+    "target_written": false,
+    "published": false
   }
 }

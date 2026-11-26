@@ -44,3 +44,4 @@
 #include "lstrategy-crossover-basic.h"
 #include "lstrategy-crossover-sequence.h"
 #include "lstrategy-heuristic-edge-assembly.h"
+#include "lstrategy-active-two-opt.h"

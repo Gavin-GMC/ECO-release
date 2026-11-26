@@ -304,6 +304,11 @@ class ConstraintInfo:
     @property
     def variables(self) -> List[str]: ...
 
+class SignificanceMethod(Enum):
+    AUTO: "SignificanceMethod"
+    EXACT: "SignificanceMethod"
+    ASYMPTOTIC: "SignificanceMethod"
+
 class Direction(Enum):
     MINIMIZE: "Direction"
     MAXIMIZE: "Direction"
@@ -728,6 +733,8 @@ class Statistic(Enum):
     CV: "Statistic"
     GEOMETRIC_MEAN: "Statistic"
     HARMONIC_MEAN: "Statistic"
+    SAMPLE_VARIANCE: "Statistic"
+    SAMPLE_STD: "Statistic"
     @property
     def name(self) -> str: ...
     @property
@@ -890,7 +897,7 @@ class _AnalysisTable:
 
 class _Analyzer:
     def __init__(self, log_root: str = '_log') -> None: ...
-    def add_comparison(self, arg0: Comparison, arg1: Statistic, arg2: Direction) -> _Analyzer: ...
+    def add_comparison(self, comparison: Comparison, on: Statistic, direction: Direction, method: SignificanceMethod = ...) -> _Analyzer: ...
     def add_optimizer(self, arg0: str, arg1: str, arg2: _IntLike) -> _Analyzer: ...
     def add_percentile(self, arg0: _FloatLike) -> _Analyzer: ...
     def add_problem(self, arg0: str) -> _Analyzer: ...
@@ -1094,6 +1101,10 @@ class _ReportChartSpec:
 
 class _ReportComparisonSpec:
     def __init__(self) -> None: ...
+    @property
+    def method(self) -> str: ...
+    @method.setter
+    def method(self, value: str) -> None: ...
     @property
     def metric(self) -> str: ...
     @metric.setter

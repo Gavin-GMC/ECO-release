@@ -1,5 +1,24 @@
 # 12 · Result Analysis with ECAnalyzer
 
+## Statistical conventions and significance methods (3.0.2.3)
+
+- `Variance` and `Std` retain population normalization (divide by n). Append `SampleVariance` and `SampleStd` (divide by n−1); both conventions can coexist in one table. Sample moments for one observation are NaN; empty-input validation is unchanged. Existing SEM and CV still use population standard deviation.
+- `SignificanceMethod::Auto` remains the default: exact Mann–Whitney for two-sided requests without ties when both sample sizes are at most 20; otherwise normal approximation.
+- `Exact` requires that supported domain and rejects ties, larger samples, and direct low-level one-sided requests rather than falling back. `Asymptotic` forces normal approximation with tie and continuity corrections.
+- Method selection applies only to `Compare::Significance` (Mann–Whitney). Non-Auto methods on other comparisons are rejected; other tests' method policies are unchanged.
+- Auto retains the `p-value` label; explicit modes use `p-value(exact)` and `p-value(asymptotic)`. There is one significance slot, not multiple simultaneous MW methods.
+- Ties now use numeric equality, including signed zero; distinct near-equal values are not merged. Terminal/zero midranks are fixed and identical MW samples return p=1. Shared-rank consumers may change from previously incorrect results.
+
+```cpp
+az.addStatistic(ECAnalyzer::Stat::Std)
+  .addStatistic(ECAnalyzer::Stat::SampleStd)
+  .addComparison(ECAnalyzer::Compare::Significance,
+                 ECAnalyzer::Stat::Mean, ECAnalyzer::Direction::MinIsBetter,
+                 ECAnalyzer::SignificanceMethod::Asymptotic);
+```
+
+Python exports `Statistic.SAMPLE_VARIANCE`, `Statistic.SAMPLE_STD`, and `SignificanceMethod` from `evoflow`. Use `add_comparison(Comparison.SIGNIFICANCE, method=SignificanceMethod.ASYMPTOTIC)` or pass `ComparisonSpec(Comparison.SIGNIFICANCE, method=SignificanceMethod.EXACT)` to `analyze`. The C++ report service accepts `ReportComparisonSpec.method = "auto"/"exact"/"asymptotic"` and statistic IDs `sample_variance/sample_std`. No new CLI switches or UI controls are introduced.
+
 [English](12-analysis.md) | [简体中文](../手册/12-使用-结果分析.md) | [Manual index](README.md)
 
 Combine results from multiple algorithms and problems into performance tables with descriptive statistics, significance tests, ranks, win/tie/loss counts, and best-value highlighting. Export TXT, CSV, and LaTeX. See `tutorial/4.log-analysis.cpp`.
@@ -35,7 +54,7 @@ Then `run()` computes and `report(format,path)` exports. Configuration methods r
 
 | Enum | Members | Stage |
 |---|---|---|
-| `Stat` | Mean, Variance, Std, Median, Mode, Smallest, Largest, Q1, Q3, IQR, Range, SEM, CV, GeometricMean, HarmonicMean | Reduction and aggregation |
+| `Stat` | Mean, Variance, Std, Median, Mode, Smallest, Largest, Q1, Q3, IQR, Range, SEM, CV, GeometricMean, HarmonicMean, SampleVariance, SampleStd | Reduction and aggregation |
 | `Indicator` | HyperVolume, GD, IGD, PeakRatio, PeakDistance, PeakInaccuracy | Reduction; requires suitable references, and decision data for niching |
 | `Compare` | Significance, Rank, WinTieLose, Best, KruskalWallis, WilcoxonSignedRank, Friedman, Nemenyi, Dunn | Comparison |
 | `Direction` | MinIsBetter, MaxIsBetter | Comparison direction |

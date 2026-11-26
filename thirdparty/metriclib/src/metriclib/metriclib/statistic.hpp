@@ -79,6 +79,16 @@ namespace MetricLib
         return sqrt(variance(data, length));
     }
 
+    // Sample moments are undefined for one observation; keep input validation.
+    inline double sampleVariance(const double* data, const int length) {
+        double population = variance(data, length);
+        return length == 1 ? std::numeric_limits<double>::quiet_NaN()
+                           : population * (double(length) / (length - 1));
+    }
+    inline double sampleStandardDeviation(const double* data, const int length) {
+        return std::sqrt(sampleVariance(data, length));
+    }
+
     /**
      * @brief 计算一维数值数组的中位数
      * @param data 指向数值数组的指针（只读），不能为空

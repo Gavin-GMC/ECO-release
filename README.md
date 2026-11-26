@@ -2,7 +2,7 @@
   <img src="figs/Logo-readme.png" alt="EvoFlow" width="560">
 </p>
 
-> Binary candidate: Windows builds and targeted checks for 3.0.2.1 are complete; full release validation is pending.
+> Version 3.0.2.3 candidate: Windows full regression has passed; this candidate has not been published.
 
 # EvoFlow
 
@@ -10,13 +10,13 @@
 
 EvoFlow is a C++17 evolutionary computation platform for combinatorial and continuous optimization. It separates problem modeling, optimizer assembly, execution and evaluation, and statistical analysis. A registry-based component catalog lets you combine topologies, strategies, generators, evaluators, and selectors.
 
-The current release candidate version is **3.0.2.1**. Configuration versions `v3.1/v3.2` and the format versions of result and execution-history files are independent protocol versions; they do not change with the product version.
+The current release candidate version is **3.0.2.3**. Configuration versions `v3.1/v3.2` and the format versions of result and execution-history files are independent protocol versions; they do not change with the product version.
 
-Version 3.0.2.1 includes FES boundary fixes and heuristic edge-assembly operators. The Windows x64 executable and CPython 3.8-3.12 native modules have been rebuilt and passed targeted checks, including three-seed workflows. Full release validation remains pending. Previously published 3.0.1.5 download archives do not include these changes.
+Version 3.0.2.3 adds ActiveTwoOpt search with per-individual memory, local wake-up and optional review, plus selectable statistical conventions and Mann-Whitney methods and corrected tied ranks. The Windows x64 executable and five CPython 3.8-3.12 modules are version 3.0.2.3 and have passed full Windows regression and three-seed workflow checks. This candidate has not been published; previously published 3.0.1.5 download archives remain unchanged.
 
 ## Platform Support
 
-The platform coverage below describes the previously released binaries; it does not imply full release validation of this source candidate.
+Windows x64 validation covers this candidate. Linux coverage refers to earlier source verification; this candidate has not been revalidated on Linux. macOS remains unvalidated.
 
 | Capability | Current validation scope |
 |---|---|
@@ -79,7 +79,7 @@ The user and developer manuals are available in English. Data-package, build, re
 - [Optimizer Configuration](docs/manual/11-optimizer-configuration.md)
 - [Result Analysis](docs/manual/12-analysis.md)
 - [Data Packages and External Data](docs/数据包与外部数据.md)
-- [EvoFlow 3.0.2.1 Release Notes](发布日志.md)
+- [EvoFlow 3.0.2.3 Release Notes](发布日志.md)
 - [Roadmap](未来更新计划.md)
 - [Building from Source](build/README.md)
 - [Development Architecture and Workflow](docs/manual/20-architecture.md)

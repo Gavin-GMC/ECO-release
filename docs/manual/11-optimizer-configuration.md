@@ -1,5 +1,28 @@
 # 11 · Optimizer Configuration
 
+## ActiveTwoOpt fixed-candidate search
+
+Examples: `config/ActiveTwoOpt-Local.cfg` and `config/ActiveTwoOpt-Review.cfg`.
+
+```text
+component topology Isolate
+component repair No
+component strategy ActiveTwoOpt 0 0 1 50 1 1
+component generator GenerationNoCheck 0
+component evaluator Basic
+component selector Kinship 1
+```
+
+The six parameters are `variable_id`, `neighborhood_mode` (0 symmetric closed cycle, 1 linear reversal), `order_mode` (0 random, 1 heuristic priority), `candidate_count` (0 all, otherwise a per-node cap), `wake_mode` (0 local, 1 local plus review), and `prune_mode` (0 off, 1 first-replacement-edge heuristic pruning). Defaults: 0, 0, 1, 50, 1, 0. Explicit parameter lists must contain six values; old five-value configurations are rejected. Both examples explicitly enable pruning. Only the selected discrete permutation segment changes; labels need not start at zero. Linear mode has two structural boundary nodes, never passed to the problem heuristic.
+
+Pruning is independent of ordering. It compares the new candidate with the original neighbor using the same next dimension and the CURRENT solution's actual prefix, not the frozen relation-building baseline. Only a strictly larger new heuristic score passes; ties and smaller scores are skipped. Both directions and local/review passes use this rule; the original neighbor need not be in the capped list. A last-position anchor without a next dimension, virtual endpoints, or an original virtual neighbor bypass pruning. Queried NaN/Inf scores raise an error. Scores are interpreted as larger-is-better without adapting Stable rank semantics; heuristic interface unification is deferred. Random supplements mean failure skips only that candidate, never breaks the list scan. This is neither complete exchange gain nor objective acceptance and is not claimed equivalent to original distance pruning. Filtered progress commits only after complete-batch selection; fully filtered searches return unchanged copies that still consume Basic FES.
+
+Each invocation proposes one neighbor per source. Candidate and reverse-candidate lists are frozen until external decision changes or reset. Heuristic ordering replays the actual prefix of the relation-building solution on a private handle, querying the next dimension after the anchor. At the last position or virtual boundaries no such query is made. Unranked choices use seeded random order; the final list is capped once, not expanded during review. Other segments retain the source values. No objective evaluation occurs inside the strategy.
+
+After Kinship's strict-better selection, accepted moves wake their four endpoints and reverse-candidate dependents; rejected proposals advance the cursor. Both directions must finish before an anchor sleeps. Mode 1 starts one full fixed-list review when all nodes sleep: an acceptance returns to local search; a review without acceptance ends the search. This does not prove optimality outside the fixed candidate neighborhood.
+
+The exact supported pipeline above is validated: no pending batch, no inplace generation, no intervening component between generation/evaluation/selection, no Hash or alternative selector. Completed batches commit memory even when FES is exactly exhausted; incomplete batches commit neither population nor search progress. Exhausted individuals return unchanged copies, still evaluated by Basic; automatic per-individual skipping and GA-EAX initialization staging remain future work. Dynamic external objectives require explicit reset.
+
 [English](11-optimizer-configuration.md) | [简体中文](../手册/11-使用-优化器配置.md) | [Manual index](README.md)
 
 Assemble optimizers with C++ `ConfigBuilder` or Python `evoflow.Config`. Changing an algorithm changes configuration entries rather than the application's structure. `evoflow.h` includes the fluent builder. Examples: `tutorial/1.optimizerconfig.cpp`, `python/examples/config_model.py`, `python/examples/run_optimizer.py`, and `tutorial/config-generate*.cpp`.

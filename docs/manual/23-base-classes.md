@@ -1,5 +1,11 @@
 # 23 · Component Base-Class Reference
 
+## ActiveTwoOpt lifecycle note
+
+No base interface changes. TwoOptMemoryFeature owns fixed candidate relations and the current search state with deep value semantics. Its Exclusive key isolates strategy instances; birth inherits state but clears proposal tickets, and whole-individual swap moves memory with the solution. `afterEvaluate` does not decide acceptance. ActiveTwoOpt's `getNewIndividual` only writes speculative child state; `update_s` validates ticket locations after source-preserving strict Kinship selection, then commits the entire journal. `preparation_s` discards journals abandoned by an incomplete previous batch. External decision changes (including other segments) or an initialization epoch reset invalidate memory. Selection feedback outside the validated pipeline is not supported.
+
+Initializers evaluate parent fitness without setting `Individual::has_evaluted`; whole-individual swap also leaves that flag on its original slot. ActiveTwoOpt therefore checks the initializer's unset-fitness sentinel on parents and checks evaluation completion on every offspring slot, rather than treating the flag as a persistent parent property. The existing initialization, swap and evaluation semantics are unchanged.
+
 [English](23-base-classes.md) | [简体中文](../手册/23-开发-组件基类参考.md) | [Manual index](README.md)
 
 This reference describes responsibilities, lifecycle hooks, ownership, and contracts for implementers. See [registration/extensions](21-components.md), [execution architecture](20-architecture.md), and the [concrete catalog](24-catalog.md). `=0` denotes a pure virtual method; other virtual hooks have defaults. Signatures with ellipses describe hook families rather than compilable declarations.

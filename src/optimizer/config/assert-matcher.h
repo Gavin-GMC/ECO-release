@@ -52,7 +52,7 @@ namespace EvoFlow
         }
     }
 
-    // 结构化问题项(v2.3.1.4)。UI 的「优化器构筑页实时校验」要能定位到**是哪个组件、因何触发**,
+    // 结构化问题项。UI 的「优化器构筑页实时校验」要能定位到**是哪个组件、因何触发**,
     //   只给一串消息文本不够 —— 前端得解析字符串才能分类/高亮,那是脆弱的。
     // 【向后兼容】本结构是**加法**:下面的 errors/warnings 原样保留并新增 infos,故既有消费方
     //   (optimizer-builder 拼异常消息、smoke-assert-matcher/smoke-param-matcher 用 .size())零改动。
@@ -197,8 +197,7 @@ namespace EvoFlow
             case ModuleType::T_evaluator:          return Registry<Evaluator>::instance().find(tag) != nullptr;
             case ModuleType::T_Repair:             return Registry<SolutionRepaireman>::instance().find(tag) != nullptr;
             // T_individual:个体只剩基类(Registry<Individual> 已移除)→ 无"类型"可查,恒有效。
-            //   v1.4.8 已删 N6 个体上下文校验,故本分支现无调用方;**枚举值保留**(Assert::module_type 仍在用),
-            //   本分支一并保留以防将来有个体级断言复活。
+            // 保留个体模块枚举，以兼容 Assert::module_type。
             case ModuleType::T_individual:         return true;
             default:                               return false;
             }
@@ -292,7 +291,7 @@ namespace EvoFlow
         // 单条 preAssert 只对其语义所属的**当前上下文**匹配。
         // current topology/strategy/repair 能力不再从历史组件继承；跨段条件由 generatorState
         // 或 selectorWorkflow 的显式上下文承载。
-        // v2.3.1.4:多带 srcTag/srcType —— 结构化问题项要记「是哪个组件触发的」。
+        // 多带 srcTag/srcType —— 结构化问题项要记「是哪个组件触发的」。
         //   who 是给人读的描述串(如 "strategy 'VelocityDriven'"),srcTag 是机器用的裸 tag。
         static void checkOne(Assert& req, const ProvisionList& ctx, const std::string& who, ValidateResult& r,
                              const std::string& srcTag = "", ModuleType srcType = ModuleType::T_default,
@@ -377,22 +376,8 @@ namespace EvoFlow
         }
 
     public:
-        // 校验一条 workflow。按 workflow_tag 缓存,一 workflow 多子群只校一次。
-        //   v1.4.8:**删去 individual_type 形参与 N6 个体上下文**(ASSERT-N6-CLEANUP 落地)——
-        //   INDIV-COMPOSE 收官后个体只剩基类、状态需求改由组件 featureDemands() 声明 + 装配期推断供给,
-        //   旧的"个体类型提供 velocity/pbest 上下文"机制**无人产出**:isRegistered(T_individual,…) 早已恒真
-        //   (Registry<Individual> 已移除)→ 那条 unknown individual type 错误**永不触发**、addPost 也只加了个空。
-        //   缓存键随之由 (workflow_tag, individual_type) 退化为 workflow_tag。
-        //   **保留** N1–N5 组件间校验 + constructive/postAssert 机制。
-        // 【v2.3.1.4 移除按 wf.tag 的结果缓存】原实现:`static map<string, ValidateResult> cache`
-        //   以 **wf.tag 为键**。但 **tag 完全不能标识 workflow 的内容** —— 两份组件列表迥异的
-        //   workflow 只要同名,第二份就直接套用第一份的结论。
-        //   实测:`config/` 下 **97 个配置的 workflow tag 全是 `wf`**(一个不差)⇒ 同一进程内批量
-        //   校验时,**只有第一个被真正验过,其余 96 个全是缓存命中**;坏配置也会拿到好配置的结论。
-        //   装配路径下这个缺陷不易暴露(一次进程通常只装配一套配置),但 `evoflow validate` 的
-        //   全部意义就是在同一进程里批量验多个文件 —— 缓存在此直接致命。
-        //   缓存原为"同一 workflow 被多个子群引用"而设,那种场景下 tag 相同**且内容确实相同**;
-        //   一旦离开该假设即错。校验本身开销很小,故直接去掉而非改键。
+        // 校验当前 workflow 的组件依赖及构造能力；不按 tag 缓存结果。
+        // 个体状态需求由 featureDemands() 声明，并由装配期推断供给。
         static ValidateResult validate(const WorkflowConfig& wf)
         {
             ValidateResult r;
@@ -473,6 +458,28 @@ namespace EvoFlow
                 {
                     std::string g = "generator '" + c.tag + "'";
                     const bool inplace = !c.para.empty() && c.para[0] != 0.0;
+                    // ActiveTwoOpt journals exactly one candidate per original parent.
+                    // Keep the supported feedback path explicit; do not infer acceptance
+                    // from objective values or accept arbitrary selector semantics.
+                    if (cur_strat && cur_strat->tag == "ActiveTwoOpt")
+                    {
+                        bool compatible = cur_topo && cur_topo->tag == "Isolate" &&
+                            cur_repair && cur_repair->tag == "No" &&
+                            c.tag == "GenerationNoCheck" && !inplace && !gen_since_sel;
+                        if (componentIndex + 2 >= wf.components.size()) compatible = false;
+                        else {
+                            const auto& ev = wf.components[componentIndex+1];
+                            const auto& sel = wf.components[componentIndex+2];
+                            compatible = compatible && ev.c_type == ModuleType::T_evaluator && ev.tag == "Basic" &&
+                                sel.c_type == ModuleType::T_selector && sel.tag == "Kinship" &&
+                                !sel.para.empty() && sel.para[0] == 1.0;
+                        }
+                        if (!compatible) {
+                            r.addError("ActiveTwoOpt requires Isolate / No / non-inplace GenerationNoCheck / immediate Basic / Kinship 1, with no pending batch",
+                                cur_strat->tag, ModuleType::T_learnstrategy, "active_two_opt_feedback_contract", cur_strat_index);
+                            r.valid = false;
+                        }
+                    }
                     // N2:前置组件须已 SET(吸收 REPAIR-REQUIRED)
                     if (!cur_topo)  { r.addError(g + ": no topology set before it", c.tag, c.c_type, "no_topology_before_generator", ci); r.valid = false; }
                     if (!cur_strat) { r.addError(g + ": no strategy set before it", c.tag, c.c_type, "no_strategy_before_generator", ci); r.valid = false; }

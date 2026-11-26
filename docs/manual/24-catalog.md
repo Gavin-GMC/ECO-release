@@ -145,6 +145,7 @@ AS/ACS detect an empty path predecessor before integer conversion and return an 
 | Tag | Meaning and parameters | Encoding |
 |---|---|---|
 | `HeuristicEdgeAssembly` | `variable_id` (decision-variable ordinal excluding constants, default 0), `eset_mode` (0 SingleAB / 1 Block2, default 0) | Strict permutations with identical label sets; finite discrete domain <=1,000,000 grid points; undirected closed cycle |
+| `ActiveTwoOpt` | `variable_id=0`, `neighborhood_mode=0` (cycle / linear), `order_mode=1` (random / heuristic), `candidate_count=50` (0 all), `wake_mode=1` (local / local+review), `prune_mode=0` (off / strictly larger first-edge heuristic score) | Explicit lists require six values. Unavailable comparisons bypass pruning; nonfinite scores throw. One neighbor per parent; fixed candidate relations and Exclusive twooptmemory; requires Isolate / No / GenerationNoCheck 0 / Basic / Kinship 1. No internal evaluation. Exhausted copies still consume Basic FES. |
 
 For the following crossovers, the final `coupled` parameter controls paired generation and defaults true.
 
@@ -266,6 +267,7 @@ There is only the base `Individual`, no Particle/SetParticle subclasses or `Regi
 | `setvelocity` / `SetVelocityFeature` | One SetVelocity matrix per variable | SetPSO |
 | `age` / `AgeFeature` | Integer stagnation age; get/reset/ageing | Aging writes, AgeActivation reads, Reinitialize resets; Singular |
 | `kinship` / `KinshipFeature` | `id`, `parent_id`, direct `isChildOf` relation | Birth derives parent identity; ABC/local search; Singular |
+| `twooptmemory` / `TwoOptMemoryFeature` | Fixed forward/reverse candidates, baseline, active nodes, cursors, local/review/exhausted phase, proposal ticket | ActiveTwoOpt; Exclusive per strategy instance; deep inherited, ticket cleared at birth; progress commits after selection only |
 
 Scopes: Private is per component instance but can be shared through channels; Exclusive forbids sharing; Singular is unique per individual and shared by all readers. A Singular identity key is the role constant. Add features/demands for new individual state rather than new individual subclasses.
 

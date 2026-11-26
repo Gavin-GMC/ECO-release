@@ -6,72 +6,31 @@
 #include <cstring>
 #include <stdexcept>
 #include <map>
+#include <vector>
+#include <memory>
+#include <limits>
 
 namespace MetricLib {
 
-    // 辅助函数：计算数组元素的秩（支持最小化/最大化，结值平均秩，0起始）
+    enum class MannWhitneyMethod { Auto, Exact, Asymptotic };
+
+    // One-based midranks; exact numeric equality also matches appearCount.
     static double* rankElements(double* input, int size, bool min_is_better = true) {
-        if (size <= 0 || input == nullptr) {
-            throw std::invalid_argument("rankElements: 输入数组为空或长度≤0");
+        if (size <= 0 || input == nullptr)
+            throw std::invalid_argument("rankElements: empty input");
+        std::vector<int> indices(size);
+        for (int i = 0; i < size; ++i) indices[i] = i;
+        std::sort(indices.begin(), indices.end(), [=](int i, int j) {
+            return min_is_better ? input[i] < input[j] : input[i] > input[j];
+        });
+        double* ranks = new double[size];
+        for (int begin = 0; begin < size;) {
+            int end = begin + 1;
+            while (end < size && input[indices[end]] == input[indices[begin]]) ++end;
+            double average = (double(begin) + end + 1.0) / 2.0;
+            for (int i = begin; i < end; ++i) ranks[indices[i]] = average;
+            begin = end;
         }
-
-        // 创建索引数组用于排序
-        int* indices = new int[size];
-        for (int i = 0; i < size; ++i) {
-            indices[i] = i;
-        }
-
-        // 按值排序（升序/降序）
-        std::sort(indices, indices + size, [input, min_is_better](int i, int j) {
-            if (min_is_better) {
-                return input[i] < input[j]; // 最小化：升序
-            }
-            else {
-                return input[i] > input[j]; // 最大化：降序
-            }
-            });
-
-        int begin_rank, end_rank;
-        double average_rank;
-        bool is_begin = true;
-        double* ranks = new double[size](); // 初始化全0
-
-        // 处理结值，计算平均秩
-        for (int i = 0; i < size - 1; ++i) {
-            if (std::abs(input[indices[i]] - input[indices[i + 1]]) < std::abs(input[indices[i]] * 1e-8)) {
-                if (is_begin) {
-                    is_begin = false;
-                    begin_rank = i;
-                }
-            }
-            else {
-                if (is_begin) {
-                    ranks[indices[i]] = i + 1;   // 1 基秩(标准;原 0 基致 KW 负 H、MW U 偏移)
-                }
-                else {
-                    end_rank = i;
-                    average_rank = (begin_rank + end_rank) / 2.0 + 1;   // 1 基
-                    for (int k = begin_rank; k <= end_rank; ++k) {
-                        ranks[indices[k]] = average_rank;
-                    }
-                    is_begin = true;
-                }
-            }
-        }
-
-        // 处理最后一个元素/最后一段结值
-        if (is_begin) {
-            ranks[indices[size - 1]] = size;   // 1 基
-        }
-        else {
-            end_rank = size - 1;
-            average_rank = (begin_rank + end_rank) / 2.0;
-            for (int k = begin_rank; k <= end_rank; ++k) {
-                ranks[indices[k]] = average_rank;
-            }
-        }
-
-        delete[] indices;
         return ranks;
     }
 
@@ -104,7 +63,8 @@ namespace MetricLib {
         double* sample2, int len2,
         bool two_side = true,
         bool is_less = true,
-        bool min_is_better = true) {
+        bool min_is_better = true,
+        MannWhitneyMethod method = MannWhitneyMethod::Auto) {
 
         // 输入校验
         if (len1 <= 0 || len2 <= 0 || sample1 == nullptr || sample2 == nullptr) {
@@ -114,14 +74,19 @@ namespace MetricLib {
             throw std::invalid_argument("Mann-Whitney U检验：样本量过大（建议≤10000）");
         }
 
-        // 合并样本
+        if (method != MannWhitneyMethod::Auto && method != MannWhitneyMethod::Exact &&
+            method != MannWhitneyMethod::Asymptotic)
+            throw std::invalid_argument("Unknown Mann-Whitney method");
+        // Own temporary storage even if exact-mode validation throws.
         int total_len = len1 + len2;
-        double* merged = new double[total_len];
+        std::unique_ptr<double[]> mergedOwner(new double[total_len]);
+        double* merged = mergedOwner.get();
         memcpy(merged, sample1, sizeof(double) * len1);
         memcpy(merged + len1, sample2, sizeof(double) * len2);
 
         // 计算秩（支持优化方向）
-        double* ranks = rankElements(merged, total_len, min_is_better);
+        std::unique_ptr<double[]> ranksOwner(rankElements(merged, total_len, min_is_better));
+        double* ranks = ranksOwner.get();
 
         // 计算两组秩和
         double R1 = 0.0, R2 = 0.0;
@@ -149,8 +114,13 @@ namespace MetricLib {
 
         // 计算p值:小样本无结值用【精确分布】(对齐 scipy exact),否则正态近似(连续性校正)
         double p_value;
-        if (two_side && tie_term == 0.0 && len1 <= 20 && len2 <= 20) {
+        bool exactEligible = two_side && tie_term == 0.0 && len1 <= 20 && len2 <= 20;
+        if (method == MannWhitneyMethod::Exact && !exactEligible)
+            throw std::invalid_argument("Exact Mann-Whitney requires two-sided, no ties and both sample sizes <= 20");
+        if (method == MannWhitneyMethod::Exact || (method == MannWhitneyMethod::Auto && exactEligible)) {
             p_value = mannWhitneyExactTwoSided(len1, len2, std::min(U1, U2));
+        } else if (count_map.size() == 1) {
+            p_value = 1.0;  // Degenerate identical samples, no evidence of a difference.
         } else {
             double numerator = std::abs(U - mean_U) - 0.5;
             double z = numerator / std::sqrt(var_U);
@@ -160,9 +130,6 @@ namespace MetricLib {
         }
 
         // 释放内存
-        delete[] merged;
-        delete[] ranks;
-
         return { U, p_value };
     }
 

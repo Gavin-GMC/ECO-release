@@ -1,6 +1,5 @@
 // ===========================================================================
 //  ec-analyzer.h  --  performance analysis / evaluation layer of EvoFlow
-//  Migrated & refactored in v4 from the stable ECAnalyzer.
 //
 //  Purpose: aggregate the result logs (.rslt) produced by Optimizer::logResult
 //  into a comparison table over  (optimizer x problem)  cells, each cell the
@@ -54,29 +53,29 @@ namespace EvoFlow
     {
     public:
         // cross-stage scalar operator (reduce over solutions OR aggregate over repeats)
-        //   v2.2.2.6:定义下沉到 analysis-enums.h(chart-builder 需在 ECAnalyzer 完整前命名它);
+        // 共享定义位于 analysis-enums.h，图表构建器可独立引用。
         //   此别名令既有 `ECAnalyzer::Stat::Median` 写法全部不受影响。
         using Stat = EvoFlow::Stat;
+        using SignificanceMethod = MetricLib::MannWhitneyMethod;
         // reduce-only set-quality indicator (needs reference point / front)
         // reduce-only set-quality metrics. HV/GD/IGD 多目标;PeakRatio/Distance/Inaccuracy 多峰(需 logging(full result))。
         enum class Indicator { HyperVolume, GD, IGD, PeakRatio, PeakDistance, PeakInaccuracy };
         // cross-optimizer comparison
         enum class Compare { Significance, Rank, WinTieLose, Best,
-                             KruskalWallis, WilcoxonSignedRank, Friedman, Nemenyi, Dunn };   // 非参统计检验套件(v2.2.1.1)
+                             KruskalWallis, WilcoxonSignedRank, Friedman, Nemenyi, Dunn };   // 非参统计检验套件
         // objective sense for comparisons
         enum class Direction { MinIsBetter, MaxIsBetter };
         // output format
-        //   v2.2.3:去掉 Png —— 表格出位图已由图表侧 `chart().table(...).format(ChartFormat::Png)` 覆盖,
-        //   此处再留一个空桩即纯冗余。Excel/Word 仍未实现(ANALYSIS-OUT)。
+        // 位图表格由 chart().table(...).format(ChartFormat::Png) 输出；Excel/Word 尚未实现。
         enum class Format { Txt, Csv, Latex, Excel, Word };
-        // 图表类型(SVG 输出,v2.2.2)。样式经 chartStyle() 设一次全批共用;标题为每图参数。
+        // 图表类型(SVG 输出)。样式经 chartStyle() 设一次全批共用;标题为每图参数。
         //   逐问题类(BoxPlot/BarChart):默认【一图一问题】,不指定问题则每问题各出一张,
         //     文件名自动加问题后缀;经 ChartSpec::problem(s) 收窄。
         //   跨问题类(MultiBoxPlot/MultiBarChart/CdDiagram):一图涵盖全部问题。
         //   Table/WinTieLose/RankHeatmap 亦为跨问题类,且【只吃 _analysis_buffer】,零新统计。
         //   Convergence 属【逐问题】类(默认一图一问题),吃 .prcs 轨迹,需 logging(_, true)。
     private:
-        // v2.2.2.6:以下三者【降为内部实现细节】—— 公开面由 chart-builder.h 的流式接口取代。
+        // 以下三者为内部实现细节；公开操作使用 chart-builder.h 的流式接口。
         //   (未用嵌套 private 而是配合 chart_detail 命名空间,见 chart-builder.h 的循环依赖说明)
         //   ParetoFront 为逐问题类(需 ≥2 目标);RankBar 为跨问题类(需 Compare::Rank 或 Nemenyi)。
         enum class Chart { CdDiagram, BoxPlot, MultiBoxPlot, BarChart, MultiBarChart,
@@ -105,7 +104,7 @@ namespace EvoFlow
             ChartSpec& noBand()                { _hasBand = false; return *this; }
             ChartSpec& grid(int n)             { _grid = (n > 1 ? n : 2); return *this; }  // 收敛曲线 FES 网格点数
             int  getGrid() const { return _grid; }
-            ChartSpec& swarm(std::string id)   { _swarm = std::move(id); return *this; }  // v2.5.3:收敛取源级别(空=种群级/全局)
+            ChartSpec& swarm(std::string id)   { _swarm = std::move(id); return *this; }  // 收敛取源级别(空=种群级/全局)
             const std::string& getSwarm() const { return _swarm; }
             ChartSpec& format(int f) { _format = f; return *this; }
             ChartSpec& pngFont(const FileOut::PngFontConfig& f) { _pngFont = f; return *this; }
@@ -132,11 +131,11 @@ namespace EvoFlow
             bool _jit  = false;           // 默认不叠散点层
             std::vector<int> _probs;      // 空 = 全部问题
             bool _hasStat = false; Stat _stat = Stat::Median;
-            std::string _swarm = "";      // v2.5.3:收敛轨迹取源级别(空=种群级/全局 _<run>.prcs;非空=子群级)
+            std::string _swarm = "";      // 收敛轨迹取源级别(空=种群级/全局 _<run>.prcs;非空=子群级)
             // 误差棒默认关(用户定,与"一切展示加工均为可选"一致);band(lo,hi) 开,noBand() 显式关
             bool _hasBand = false; Stat _lo = Stat::Q1, _hi = Stat::Q3;
             int  _grid = 200;             // 网格越密越平滑,内存 O(网格 × run)
-            int  _format = 0;             // v2.2.3:0=Svg 1=Png
+            int  _format = 0;             // 0=Svg 1=Png
             FileOut::PngFontConfig _pngFont;
             int  _ox = 0, _oy = 1;        // Pareto:默认取前两个目标
             int  _run = -1;               // Pareto:-1 = 全部 run 叠加
@@ -148,7 +147,8 @@ namespace EvoFlow
         // internal unified quantity tag (Stat + Indicator), drives the machinery
         enum class _Q { mean, variance, std_, median, mode, smallest, largest,
                         q1, q3, iqr, range_, sem, cv, geo_mean, harm_mean, percentile,
-                        hyper_volume, gd, igd, peak_ratio, peak_distance, peak_inaccuracy, none };
+                        hyper_volume, gd, igd, peak_ratio, peak_distance, peak_inaccuracy, none,
+                        sample_variance, sample_std };
 
         // 跨算法统计(Compare)在 _analysis_buffer 每格 stat 列【之后】的【具名额外槽】——取代散落魔数偏移 `+N`。
         // 用法:_analysis_buffer[p][o][_analysis.size() + EX_XXX]。EX_COUNT = 额外槽总数(取代旧 `+15` 硬上限)。
@@ -172,6 +172,8 @@ namespace EvoFlow
             case Stat::Mean:     return _Q::mean;
             case Stat::Variance: return _Q::variance;
             case Stat::Std:      return _Q::std_;
+            case Stat::SampleVariance: return _Q::sample_variance;
+            case Stat::SampleStd: return _Q::sample_std;
             case Stat::Median:   return _Q::median;
             case Stat::Mode:     return _Q::mode;
             case Stat::Smallest: return _Q::smallest;
@@ -236,7 +238,7 @@ namespace EvoFlow
         std::vector<double> _reduce_params;              // ② 归约指标参数组(问题无关;如 percentile={p})
         bool _reduce_is_indicator = false;
         int _obj_index = 0;                              // objective column (descriptive reduce)
-        std::string _trace_swarm = "";                   // v2.5.3:收敛轨迹取源级别(空=种群级全局;非空=该子群级)
+        std::string _trace_swarm = "";                   // 收敛轨迹取源级别(空=种群级全局;非空=该子群级)
         std::vector<std::vector<double>> _ref;           // ① 逐问题参考数据(indicator;_ref[p])
 
         // --- stage 2: aggregation columns ---
@@ -245,6 +247,7 @@ namespace EvoFlow
 
         // --- stage 3: comparisons ---
         bool _significance_test = false;
+        SignificanceMethod _significance_method = SignificanceMethod::Auto;
         bool _rank_stat = false;   _Q _q_rank = _Q::none;  bool _min_rank = true;
         bool _wl_stat = false;     _Q _q_wl = _Q::none;    bool _min_wl = true;
         bool _best_stat = false;   _Q _q_best = _Q::none;  bool _min_best = true;
@@ -256,7 +259,7 @@ namespace EvoFlow
 
         // --- 图表(SVG)样式:设一次,本 analyzer 所有图共用 ⇒ 同批跨图色表一致、同算法同色 ---
         FileOut::ChartStyle _chart_style;
-        std::string _chart_ext = "svg";                                  // v2.2.3:本次出图的扩展名
+        std::string _chart_ext = "svg";                                  // 本次出图的扩展名
         FileOut::ChartFormat _chart_fmt = FileOut::ChartFormat::Svg;     //   与之配套的格式(显式透传给 draw*)
         std::string _log_root = "_log";                                  // 结果/过程日志根目录;默认兼容既有布局
 
@@ -294,7 +297,7 @@ namespace EvoFlow
                 + "(" + tag + ")_" + std::to_string(repeat_id) + "." + ext;
         }
 
-        // ===== 轨迹(.prcs)→ FES 网格,供收敛曲线用(v2.2.2.4) =====
+        // ===== 轨迹(.prcs)→ FES 网格,供收敛曲线用 =====
         //   【流式】两遍扫描:①只求 FES 上界,②边读边重采样。峰值内存 O(网格点 × run 数),
         //   与代数无关 —— 轨迹量 = 代数 × 种群规模,全量驻留会炸。
         //   【不做任何"修正"】不 cummin/cummax、不假定优化方向:best 的单调方向由问题的
@@ -311,7 +314,7 @@ namespace EvoFlow
             return _applyStat(_reduce, v.data(), (int)v.size());
         }
 
-        // v2.5.3 LOG-PRCS-MULTIPOP:收敛轨迹文件路径。_trace_swarm 空=种群级(全局 _<run>.prcs);
+        //  收敛轨迹文件路径。_trace_swarm 空=种群级(全局 _<run>.prcs);
         //   非空=子群级(_<run>_<id>.prcs,把 _<id> 插在 .prcs 前)。级别由收敛图 `.swarm(id)` 显式指定。
         std::string _tracePath(int p, int o, int r)
         {
@@ -461,6 +464,8 @@ namespace EvoFlow
             case _Q::mean:         return "mean";
             case _Q::variance:     return "variance";
             case _Q::std_:         return "std";
+            case _Q::sample_variance: return "sample_variance";
+            case _Q::sample_std: return "sample_std";
             case _Q::median:       return "median";
             case _Q::mode:         return "mode";
             case _Q::smallest:     return "smallest";
@@ -487,13 +492,14 @@ namespace EvoFlow
         std::string _number2string(double input)
         {
             std::stringstream ss;
+            if (!std::isfinite(input)) { ss << input; return ss.str(); }
             if (std::abs(input) >= 1000.0 || std::abs(input) <= 0.0001)
             {
                 ss << std::scientific << std::setprecision(4) << input;
                 return ss.str();
             }
-            int integerPart = static_cast<int>(std::abs(input));
-            int int_size = (input == 0) ? 1 : static_cast<int>(std::log10(integerPart)) + 1;
+            // Fractional values must not be truncated to zero before log10.
+            int int_size = static_cast<int>(std::floor(std::log10(std::abs(input)))) + 1;
             ss << std::fixed << std::setprecision(5 - int_size) << input;
             return ss.str();
         }
@@ -506,6 +512,8 @@ namespace EvoFlow
             case _Q::mean:     return MetricLib::mean(d, n);
             case _Q::variance: return MetricLib::variance(d, n);
             case _Q::std_:     return MetricLib::standardDeviation(d, n);
+            case _Q::sample_variance: return MetricLib::sampleVariance(d, n);
+            case _Q::sample_std: return MetricLib::sampleStandardDeviation(d, n);
             case _Q::median:   return MetricLib::median(d, n);
             case _Q::mode:     return MetricLib::mode(d, n);
             case _Q::smallest: return MetricLib::smallest(d, n);
@@ -705,7 +713,7 @@ namespace EvoFlow
                         _analysis_buffer[p][o][col] = NAN;
                     else
                         _analysis_buffer[p][o][col] = MetricLib::mann_whitney_u_test(
-                            a.data(), (int)a.size(), b.data(), (int)b.size()).second;
+                            a.data(), (int)a.size(), b.data(), (int)b.size(), true, true, true, _significance_method).second;
                 }
         }
 
@@ -941,7 +949,8 @@ namespace EvoFlow
                 subheader.push_back(_analysis[i] == _Q::percentile
                     ? ("P" + _number2string(_analysis_params[i][0] * 100.0))
                     : getMetricName(_analysis[i]));
-            if (_significance_test) subheader.push_back("p-value");
+            if (_significance_test) subheader.push_back(_significance_method == SignificanceMethod::Exact ? "p-value(exact)" :
+                _significance_method == SignificanceMethod::Asymptotic ? "p-value(asymptotic)" : "p-value");
             if (_kw_test)           subheader.push_back("KW_p");
             if (_dunn_test)         subheader.push_back("Dunn_p");
 
@@ -1389,7 +1398,7 @@ namespace EvoFlow
             else for (size_t i = 0; i < req.size(); i++) if (req[i] >= 0 && req[i] < P) sel.push_back(req[i]);
             if (sel.empty()) { sys_logger.error("ECAnalyzer::chart(Convergence): 问题选择为空或越界"); return; }
 
-            _trace_swarm = spec.getSwarm();   // v2.5.3:取源级别(空=种群级/全局;非空=子群级);_tracePath 据此拼路径
+            _trace_swarm = spec.getSwarm();   // 取源级别(空=种群级/全局;非空=子群级);_tracePath 据此拼路径
 
             FileOut::Lang lg = style.getLang();
             int G = spec.getGrid();
@@ -1580,12 +1589,17 @@ namespace EvoFlow
         // ---- stage 3: cross-optimizer comparison ----
         // `on` = which aggregation column to compare (ignored for Significance);
         // `dir` = objective sense.
-        ECAnalyzer& addComparison(Compare c, Stat on = Stat::Mean, Direction dir = Direction::MinIsBetter)
+        ECAnalyzer& addComparison(Compare c, Stat on = Stat::Mean, Direction dir = Direction::MinIsBetter,
+                                  SignificanceMethod method = SignificanceMethod::Auto)
         {
+            if (method != SignificanceMethod::Auto && method != SignificanceMethod::Exact && method != SignificanceMethod::Asymptotic)
+                throw std::invalid_argument("Unknown significance method");
+            if (c != Compare::Significance && method != SignificanceMethod::Auto)
+                throw std::invalid_argument("Method selection is only supported for Mann-Whitney significance");
             bool min_is_better = (dir == Direction::MinIsBetter);
             switch (c)
             {
-            case Compare::Significance: _significance_test = true; break;
+            case Compare::Significance: _significance_test = true; _significance_method = method; break;
             case Compare::Rank:       _rank_stat = true; _q_rank = _toQ(on); _min_rank = min_is_better; break;
             case Compare::WinTieLose: _wl_stat = true;   _q_wl = _toQ(on);   _min_wl = min_is_better;   break;
             case Compare::Best:       _best_stat = true; _q_best = _toQ(on); _min_best = min_is_better; break;
@@ -1622,7 +1636,7 @@ namespace EvoFlow
         //   ⇒ 同批结果跨图色表一致、相同算法同色(颜色按 optimizer 添加序取)。
         ECAnalyzer& chartStyle(const FileOut::ChartStyle& s) { _chart_style = s; return *this; }
 
-        // ===== 流式图表接口(v2.2.2.6)=====
+        // ===== 流式图表接口=====
         //   每图种自暴露方法,返回该图种【专属构建器】,只带对它有效的选项 ⇒ 传错参数编译不过:
         //     az.chart().boxPlot("box","分布").jitter(true).draw();
         //     az.chart().convergence("conv","收敛").grid(400).draw();
@@ -1657,7 +1671,7 @@ namespace EvoFlow
             default:                              spec.norm(Norm::None);        break;
             }
             spec.jitter(cs.jitter).grid(cs.grid).run(cs.run).connect(cs.connect)
-                .objectives(cs.objX, cs.objY).swarm(cs.swarm);   // v2.5.3:搬运收敛取源级别
+                .objectives(cs.objX, cs.objY).swarm(cs.swarm);   // 搬运收敛取源级别
             spec.format(cs.format).pngFont(cs.pngFont);
             if (!cs.problems.empty()) spec.problems(cs.problems);
             if (cs.hasStat) spec.statistic((Stat)cs.statQ);
@@ -1673,7 +1687,7 @@ namespace EvoFlow
             if (_analysis_buffer.empty() || _infos.empty())
             { sys_logger.error("ECAnalyzer::chart: 需先 run();无分析数据"); return *this; }
             _chart_scratch.clear();                       // 每次出图独立,画完即清
-            // v2.2.3:格式决定扩展名(ChartCanvas::save 按扩展名分派后端);字体经全局配置传入
+            // 格式决定扩展名(ChartCanvas::save 按扩展名分派后端);字体经全局配置传入
             _chart_fmt = (spec.getFormat() == 1) ? FileOut::ChartFormat::Png : FileOut::ChartFormat::Svg;
             _chart_ext = (spec.getFormat() == 1) ? "png" : "svg";
             if (spec.getFormat() == 1) FileOut::currentPngFont() = spec.getPngFont();
@@ -1775,7 +1789,7 @@ namespace EvoFlow
         }
     public:
 
-        // v2.3.1.5:**取出报告表格本身**(不渲染、不落盘)。供 `evoflow report` 与 UI 的统计分析页
+        // **取出报告表格本身**(不渲染、不落盘)。供 `evoflow report` 与 UI 的统计分析页
         //   自行渲染成 txt/csv/latex/json/界面 —— 与 report(Format) **同源**(同一个 _analysis_table),
         //   故两条出口的数值必然一致。纯追加,既有 report() 不受影响。
         ECAnalyzer& tableForReport(std::vector<std::string>& header, std::vector<std::string>& subheader,
@@ -1821,7 +1835,7 @@ namespace EvoFlow
         {
             _reduce = _Q::none; _reduce_params.clear(); _reduce_is_indicator = false; _obj_index = 0; _ref.clear();
             _analysis.clear(); _analysis_params.clear();
-            _significance_test = false;
+            _significance_test = false; _significance_method = SignificanceMethod::Auto;
             _rank_stat = false; _q_rank = _Q::none; _min_rank = true;
             _wl_stat = false;   _q_wl = _Q::none;   _min_wl = true;
             _best_stat = false; _q_best = _Q::none; _min_best = true;

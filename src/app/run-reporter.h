@@ -46,6 +46,7 @@ namespace EvoFlow
             std::string metric;
             std::string on = "median";
             bool minimize = true;
+            std::string method = "auto";           // significance only: auto / exact / asymptotic
         };
 
         struct ReportChartSpec

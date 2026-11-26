@@ -9,5 +9,6 @@ namespace EvoFlow
 {
     // 跨阶段标量算子(归约维:对解集;聚合维:对多次运行)
     enum class Stat { Mean, Variance, Std, Median, Mode, Smallest, Largest,
-                      Q1, Q3, IQR, Range, SEM, CV, GeometricMean, HarmonicMean };
+                      Q1, Q3, IQR, Range, SEM, CV, GeometricMean, HarmonicMean,
+                      SampleVariance, SampleStd };
 }

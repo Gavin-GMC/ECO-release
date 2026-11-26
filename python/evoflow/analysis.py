@@ -14,6 +14,7 @@ PathInput = Union[str, os.PathLike]
 Statistic = _core.Statistic
 Indicator = _core.Indicator
 Comparison = _core.Comparison
+SignificanceMethod = _core.SignificanceMethod
 Direction = _core.Direction
 ReportFormat = _core.ReportFormat
 ChartKind = _core.ChartKind
@@ -34,6 +35,8 @@ _STATISTIC_IDS = {
     Statistic.MEAN: "mean",
     Statistic.VARIANCE: "variance",
     Statistic.STD: "std",
+    Statistic.SAMPLE_VARIANCE: "sample_variance",
+    Statistic.SAMPLE_STD: "sample_std",
     Statistic.MEDIAN: "median",
     Statistic.MODE: "mode",
     Statistic.SMALLEST: "smallest",
@@ -55,6 +58,12 @@ _INDICATOR_IDS = {
     Indicator.PEAK_RATIO: "peak_ratio",
     Indicator.PEAK_DISTANCE: "peak_distance",
     Indicator.PEAK_INACCURACY: "peak_inaccuracy",
+}
+
+_METHOD_IDS = {
+    SignificanceMethod.AUTO: "auto",
+    SignificanceMethod.EXACT: "exact",
+    SignificanceMethod.ASYMPTOTIC: "asymptotic",
 }
 
 _COMPARISON_IDS = {
@@ -216,9 +225,13 @@ class ComparisonSpec:
     comparison: Comparison
     on: Statistic = Statistic.MEDIAN
     direction: Direction = Direction.MINIMIZE
+    method: SignificanceMethod = SignificanceMethod.AUTO
 
     def __post_init__(self) -> None:
         _enum_id(self.comparison, _COMPARISON_IDS, "comparison")
+        _enum_id(self.method, _METHOD_IDS, "method")
+        if self.comparison != Comparison.SIGNIFICANCE and self.method != SignificanceMethod.AUTO:
+            raise ValueError("method is only supported for Mann-Whitney significance")
         _enum_id(self.on, _STATISTIC_IDS, "on")
         if self.direction not in (Direction.MINIMIZE, Direction.MAXIMIZE):
             raise TypeError("direction has the wrong enum type")
@@ -349,6 +362,7 @@ def _native_comparison(value: Union[Comparison, ComparisonSpec]) -> Any:
     result.metric = _enum_id(value.comparison, _COMPARISON_IDS, "comparison")
     result.on = _enum_id(value.on, _STATISTIC_IDS, "comparison.on")
     result.minimize = value.direction == Direction.MINIMIZE
+    result.method = _enum_id(value.method, _METHOD_IDS, "method")
     return result
 
 
@@ -546,12 +560,14 @@ class Analyzer:
         *,
         on: Statistic = Statistic.MEDIAN,
         direction: Direction = Direction.MINIMIZE,
+        method: SignificanceMethod = SignificanceMethod.AUTO,
     ) -> "Analyzer":
         _enum_id(comparison, _COMPARISON_IDS, "comparison")
         _enum_id(on, _STATISTIC_IDS, "on")
         if direction not in (Direction.MINIMIZE, Direction.MAXIMIZE):
             raise TypeError("direction has the wrong enum type")
-        self._native.add_comparison(comparison, on, direction)
+        _enum_id(method, _METHOD_IDS, "method")
+        self._native.add_comparison(comparison, on, direction, method)
         return self
 
     def run(self) -> AnalysisTable:
@@ -695,6 +711,7 @@ __all__ = [
     "ChartStyle",
     "Comparison",
     "ComparisonSpec",
+    "SignificanceMethod",
     "Direction",
     "ExperimentBatch",
     "Indicator",

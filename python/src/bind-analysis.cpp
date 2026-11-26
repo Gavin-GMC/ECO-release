@@ -288,10 +288,11 @@ namespace
         }
 
         NativeAnalyzer& addComparison(
-            ECAnalyzer::Compare comparison, Stat on, ECAnalyzer::Direction direction)
+            ECAnalyzer::Compare comparison, Stat on, ECAnalyzer::Direction direction,
+            ECAnalyzer::SignificanceMethod method)
         {
             requireIdle();
-            if (!_comparisons.insert(comparison).second)
+            if (_comparisons.count(comparison))
                 throw py::value_error("duplicate comparison");
             if (comparison != ECAnalyzer::Compare::Significance
                 && comparison != ECAnalyzer::Compare::KruskalWallis
@@ -299,7 +300,8 @@ namespace
                 && _statistics.find(on) == _statistics.end())
                 throw py::value_error(
                     "comparison source must be an added named aggregation statistic");
-            _analyzer.addComparison(comparison, on, direction);
+            _analyzer.addComparison(comparison, on, direction, method);
+            _comparisons.insert(comparison);
             _ran = false;
             return *this;
         }
@@ -675,7 +677,14 @@ void bind_analysis(py::module_& module)
         .value("SEM", Stat::SEM)
         .value("CV", Stat::CV)
         .value("GEOMETRIC_MEAN", Stat::GeometricMean)
-        .value("HARMONIC_MEAN", Stat::HarmonicMean);
+        .value("HARMONIC_MEAN", Stat::HarmonicMean)
+        .value("SAMPLE_VARIANCE", Stat::SampleVariance)
+        .value("SAMPLE_STD", Stat::SampleStd);
+
+    py::enum_<ECAnalyzer::SignificanceMethod>(module, "SignificanceMethod")
+        .value("AUTO", ECAnalyzer::SignificanceMethod::Auto)
+        .value("EXACT", ECAnalyzer::SignificanceMethod::Exact)
+        .value("ASYMPTOTIC", ECAnalyzer::SignificanceMethod::Asymptotic);
 
     py::enum_<ECAnalyzer::Indicator>(module, "Indicator")
         .value("HYPERVOLUME", ECAnalyzer::Indicator::HyperVolume)
@@ -797,6 +806,8 @@ void bind_analysis(py::module_& module)
         .def("add_percentile", &NativeAnalyzer::addPercentile,
              py::return_value_policy::reference_internal)
         .def("add_comparison", &NativeAnalyzer::addComparison,
+             py::arg("comparison"), py::arg("on"), py::arg("direction"),
+             py::arg("method") = ECAnalyzer::SignificanceMethod::Auto,
              py::return_value_policy::reference_internal)
         .def("run", &NativeAnalyzer::run)
         .def("table", &NativeAnalyzer::table)
@@ -836,7 +847,8 @@ void bind_analysis(py::module_& module)
         .def(py::init<>())
         .def_readwrite("metric", &App::ReportComparisonSpec::metric)
         .def_readwrite("on", &App::ReportComparisonSpec::on)
-        .def_readwrite("minimize", &App::ReportComparisonSpec::minimize);
+        .def_readwrite("minimize", &App::ReportComparisonSpec::minimize)
+        .def_readwrite("method", &App::ReportComparisonSpec::method);
 
     py::class_<App::ReportChartSpec>(module, "_ReportChartSpec")
         .def(py::init<>())

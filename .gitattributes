@@ -1,0 +1,12 @@
+# Keep text files consistent across platforms.
+* text=auto eol=lf
+
+# Preserve binary artifacts.
+*.exe binary
+*.pyd binary
+*.dll binary
+*.lib binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.zip binary

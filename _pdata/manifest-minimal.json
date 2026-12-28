@@ -51,8 +51,8 @@
                   },
                   {
                       "path":  "sr/sample.sr",
-                      "bytes":  104,
-                      "sha256":  "572c96c3ca74c71b0904077299a63fccc9e21fc965fdc661964277320bc76eaf"
+                      "bytes":  103,
+                      "sha256":  "406797b41f582caf3cd20103ac2feaf96e1101d020e39d32c0e5aff974583fe8"
                   },
                   {
                       "path":  "stp/sample.stp",

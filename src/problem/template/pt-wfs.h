@@ -8,7 +8,8 @@
 
 #pragma once
 #include"problem-template-registry.h"
-#include "pt-instance-path.h"   // v1.4.9:load 路径自适应(短名/完整路径)
+#include "pt-index-decode.h"
+#include "pt-instance-path.h"   // load 路径自适应(短名/完整路径)
 #include "problem.h"
 #include <fstream>
 #include <sstream>
@@ -228,15 +229,23 @@ namespace EvoFlow
         // 映射启发式:最快机器(min w[i][m]),非负保序。
         struct mapFunc : eccalcul_functor
         {
-            int M; std::vector<double> w;
-            mapFunc(int m, std::vector<double> ww) : M(m), w(std::move(ww)) {}
+            int n, M; std::vector<double> w;
+            mapFunc(int nn, int m, std::vector<double> ww) : n(nn), M(m), w(std::move(ww)) {}
             double operator()(double** in) const
             {
-                int i = static_cast<int>(in[0][0] + 0.5), m = static_cast<int>(in[1][0] + 0.5);
-                return 1.0 / (1.0 + w[i * M + m]);
+                int i, m;
+                if (!pt_detail::tryDecodeIndex<pt_detail::IndexDecodeMode::Exact>(in[0][0], n, i) ||
+                    !makespanFunc::decodeBoundedIndex(in[1][0], M, m)) return 0.0;
+                return 1.0 / (1.0 + w[size_t(i) * M + m]);
             }
             eccalcul_functor* copy() { return new mapFunc(*this); }
         };
+
+        // 失败后保留的映射可能不是有效机器号,此时启发式返回相同的正分值。
+        static bool machineId(double v, int count, int& id)
+        {
+            return makespanFunc::decodeBoundedIndex(v, count, id) && v == id;
+        }
 
         // HEFT 实时 EFT 映射启发式:决定任务 i 时,把已映射任务 0..i-1 按构造序重放调度,
         //   候选机器 m 打分 1/(1+EFT),EFT=max(机器可用[m], max_前驱(finish+comm))+w[i][m]。
@@ -244,15 +253,17 @@ namespace EvoFlow
         struct eftFunc : eccalcul_functor
         {
             int n, M; std::vector<double> w, speed; std::vector<std::vector<Edge>> pred;
-            mutable std::vector<double> _fin; mutable std::vector<double> _avail; mutable int _lastDim = -1;
+            mutable std::vector<double> _fin; mutable std::vector<double> _avail; mutable int _lastDim = -1, _missing = -1;
+            mutable const double* _mapping = nullptr;
             eftFunc(int nn, int m, std::vector<double> ww, std::vector<double> sp, std::vector<std::vector<Edge>> pr)
                 : n(nn), M(m), w(std::move(ww)), speed(std::move(sp)), pred(std::move(pr)), _fin(n, 0), _avail(M, 0) {}
-            void reschedule(const double* x, int upto) const   // 重放 0..upto-1 的最早可行调度
+            int reschedule(const double* x, int upto) const   // 重放 0..upto-1 的最早可行调度
             {
                 std::fill(_avail.begin(), _avail.end(), 0.0);
                 for (int k = 0; k < upto; ++k)
                 {
-                    int m = static_cast<int>(x[k] + 0.5);
+                    int m;
+                    if (!machineId(x[k], M, m)) return k;
                     double st = _avail[m];
                     for (const Edge& e : pred[k])
                     {
@@ -262,16 +273,27 @@ namespace EvoFlow
                     }
                     _fin[k] = st + w[k * M + m]; _avail[m] = _fin[k];
                 }
+                return -1;
             }
             double operator()(double** in) const
             {
-                int i = static_cast<int>(in[0][0] + 0.5), m = static_cast<int>(in[1][0] + 0.5);
+                int i, m, ignored;
+                if (!pt_detail::tryDecodeIndex<pt_detail::IndexDecodeMode::Exact>(in[0][0], n, i) ||
+                    !machineId(in[1][0], M, m)) return 0.0;
                 const double* x = in[2];
-                if (i != _lastDim) { reschedule(x, i); _lastDim = i; }
+                if (!x && i > 0) return 1.0;
+                if (i != _lastDim || x != _mapping || (_missing >= 0 && machineId(x[_missing], M, ignored)))
+                {
+                    _missing = reschedule(x, i);
+                    _lastDim = i;
+                    _mapping = x;
+                }
+                if (_missing >= 0) return 1.0;
                 double st = _avail[m];
                 for (const Edge& e : pred[i])
                 {
-                    int p = e.first, mp = static_cast<int>(x[p] + 0.5);
+                    int p = e.first, mp;
+                    if (!machineId(x[p], M, mp)) return 1.0;
                     double c = (mp == m) ? 0.0 : e.second / speed[mp * M + m];
                     double r = _fin[p] + c; if (r > st) st = r;
                 }
@@ -285,16 +307,18 @@ namespace EvoFlow
         struct urankFunc : eccalcul_functor
         {
             int n, M; std::vector<double> w, speed; std::vector<std::vector<Edge>> succ; std::vector<int> topo;
-            mutable std::vector<int> _rank; mutable int _lastDim = -1;
+            mutable std::vector<int> _rank; mutable int _lastDim = -1, _missing = -1;
+            mutable const double* _mapping = nullptr;
             urankFunc(int nn, int m, std::vector<double> ww, std::vector<double> sp,
                       std::vector<std::vector<Edge>> sc, std::vector<int> tp)
                 : n(nn), M(m), w(std::move(ww)), speed(std::move(sp)), succ(std::move(sc)), topo(std::move(tp)) {}
-            void recomputeRank(const double* x) const
+            int recomputeRank(const double* x) const
             {
                 std::vector<double> ur(n, 0);
                 for (int t = n - 1; t >= 0; --t)                               // 逆拓扑:后继先算
                 {
-                    int i = topo[t], mi = static_cast<int>(x[i] + 0.5);
+                    int i = topo[t], mi;
+                    if (!machineId(x[i], M, mi)) return i;
                     double best = 0;
                     for (const Edge& e : succ[i])
                     {
@@ -307,12 +331,23 @@ namespace EvoFlow
                 std::vector<int> idx(n); for (int i = 0; i < n; ++i) idx[i] = i;
                 std::stable_sort(idx.begin(), idx.end(), [&](int a, int b) { return ur[a] > ur[b]; });
                 _rank.assign(n, 0); for (int r = 0; r < n; ++r) _rank[idx[r]] = r;
+                return -1;
             }
             double operator()(double** in) const
             {
-                int i = static_cast<int>(in[0][0] + 0.5); double v = in[1][0];
-                if (i < _lastDim || _lastDim < 0) recomputeRank(in[2]);
+                int i;
+                if (!pt_detail::tryDecodeIndex<pt_detail::IndexDecodeMode::Exact>(in[0][0], n, i)) return 0.0;
+                double v = in[1][0];
+                const double* x = in[2];
+                if (!x) return 1.0;
+                int ignored;
+                if (i < _lastDim || x != _mapping || (_missing >= 0 && machineId(x[_missing], M, ignored)))
+                {
+                    _missing = recomputeRank(x);
+                    _mapping = x;
+                }
                 _lastDim = i;
+                if (_missing >= 0) return 1.0;
                 return 1.0 / (1.0 + std::fabs(v - _rank[i]));
             }
             eccalcul_functor* copy() { return new urankFunc(*this); }
@@ -346,7 +381,7 @@ namespace EvoFlow
         // 截止期(可选):deadline[n]。空 = 不启用 deadline 惩罚。
         void setDeadline(std::vector<double> deadline) { _deadline = std::move(deadline); }
 
-        // v1.4.9(T-SAVE):回写 EvoFlow 格式 _pdata/wfs/<name>.wfs。矩阵/向量段带行首 1-based 索引,EDGE_SECTION 无索引;可选段/非默认运行参数按需写出。overwrite=false 不覆盖。
+        // 回写 EvoFlow 格式 _pdata/wfs/<name>.wfs。矩阵/向量段带行首 1-based 索引,EDGE_SECTION 无索引;可选段/非默认运行参数按需写出。overwrite=false 不覆盖。
         void save(bool overwrite = false) override
         {
             std::string path = "_pdata/wfs/" + _name + ".wfs";
@@ -457,7 +492,7 @@ namespace EvoFlow
             }
             else
             {
-                mapFunc mp(_M, w);
+                mapFunc mp(_n, _M, w);
                 back->addInspirationFunc("x", "", &mp);              // 最快机器(min w)
             }
             return back;
@@ -473,7 +508,7 @@ namespace EvoFlow
             MapHeur mapHeur = MapHeur::Fastest; ObjMode objMode = ObjMode::MaxMakespan;
             double penalty = 0;
             std::vector<double> w, ed, speed, mem, memCap, storCap, deadline; std::vector<int> eu, ev;
-            // 统一行号规范(v1.4.9):向量/矩阵段每逻辑行以 1-based 索引开头(读入即忽略);EDGE_SECTION 是边表、不加索引。
+            // 统一行号规范:向量/矩阵段每逻辑行以 1-based 索引开头(读入即忽略);EDGE_SECTION 是边表、不加索引。
             std::string idx;
             auto rdv = [&](std::vector<double>& v, int cnt) { v.assign(cnt, 0); for (int i = 0; i < cnt && ok; ++i) if (!(f >> idx >> v[i])) ok = false; };
             auto rdm = [&](std::vector<double>& v, int rows, int cols) { v.assign((size_t)rows * cols, 0); for (int r = 0; r < rows && ok; ++r) { if (!(f >> idx)) { ok = false; break; } for (int cc = 0; cc < cols && ok; ++cc) if (!(f >> v[(size_t)r * cols + cc])) ok = false; } };

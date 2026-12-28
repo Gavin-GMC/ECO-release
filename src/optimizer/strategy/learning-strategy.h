@@ -27,7 +27,7 @@ namespace EvoFlow
 
         virtual ~LearningStrategy() {}
 
-        // ---- INDIV-COMPOSE 特性感知(S2):声明特性需求 + 运行期按 role 取解析出的身份键 ----
+        // ---- 特性感知:声明特性需求 + 运行期按 role 取解析出的身份键 ----
         virtual std::vector<FeatureDemand> featureDemands() const { return {}; }  // 默认无需求;有状态算子覆盖
         void setFeatureKey(const std::string& role, const std::string& key) { _feature_keys[role] = key; }
         std::string featureKey(const std::string& role) const
@@ -75,6 +75,7 @@ namespace EvoFlow
             {
                 preparation_d(i, individual, learning_object, problem_handle, child);
                 child->solution.result[i] = nextDecision(i, individual, learning_object, problem_handle, child);
+                if (problem_handle) problem_handle->stageChoice(i, child->solution.result[i]);
                 update_d(child, i);
             }
         }

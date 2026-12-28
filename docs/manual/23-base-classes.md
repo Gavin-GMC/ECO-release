@@ -152,10 +152,13 @@ The Solution overload fills and optionally evaluates; otherwise an empty fitness
 The API retains this spelling. Registered category `T_Repair` repairs one invalid dimension:
 
 ```cpp
+RepairResult tryRepair(const Solution&, int dim, ProblemHandle*);
 virtual double repair(const Solution&, int dim, ProblemHandle*) = 0;
 ```
 
-Boundary clamps, Modular wraps, Random samples, Greedy uses heuristic priority, and No preserves the value. Generators invoke repair when `constrainCheck(dim,value)` fails.
+Checked generators request repair for non-finite or infeasible decisions. Use `tryRepair` for the domain check and `repair` for the algorithm. Boundary clamps, Modular wraps (sampling a feasible value for non-finite input), Random samples, and Greedy uses heuristic priority. With an empty domain, optional `failure_mode` keeps the original value (0, default) or returns `EMPTYVALUE` (1). No takes no parameter and keeps the input without checking the domain.
+
+`RepairResult.value` is the value to store. `repaired` only means the algorithm ran on a non-empty domain; it does not guarantee feasibility. Checked construction continues dimension by dimension without committing rejected values to constraint state. `GenerationNoCheck` skips repair.
 
 ## 10. Individual and features
 

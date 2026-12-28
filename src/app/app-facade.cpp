@@ -13,7 +13,7 @@ namespace EvoFlow
     {
         namespace
         {
-            // 与 main.cpp 原实现一致:把 "dir/name.cfg" 拆成 (dir, name)
+            // 把 "dir/name.cfg" 拆成 (dir, name)
             void splitConfigPath(const std::string& p, std::string& dir, std::string& name)
             {
                 size_t slash = p.find_last_of("/\\");
@@ -119,10 +119,15 @@ namespace EvoFlow
                 if (!optimizer || !optimizer->getBest(best, bestSize)
                     || !best || bestSize <= 0)
                     return round;
+                Solution* raw = nullptr;
+                int rawSize = 0;
+                optimizer->getBestRaw(raw, rawSize);
                 for (int i = 0; i < bestSize; i++)
                 {
                     RunSolution solution;
                     solution.fitness = best[i].fitness[0];
+                    if (raw && i < rawSize)
+                        solution.raw_values.assign(raw[i].result, raw[i].result + raw[i].getSolutionSize());
                     const int objectiveCount =
                         best[i].decoder_pointer->getObjectNumber();
                     for (int k = 0; k < objectiveCount; k++)
@@ -189,7 +194,7 @@ namespace EvoFlow
                 applyTerm(0, o.maxFES);
                 applyTerm(1, o.maxConv);
                 applyTerm(2, o.maxTime);
-                if (!o.tag.empty()) fc.optimizer.tag = o.tag;   // v2.3.1.5:实验批次标识(空则不覆盖)
+                if (!o.tag.empty()) fc.optimizer.tag = o.tag;   // 实验批次标识(空则不覆盖)
                 if (o.verbose) { fc.optimizer.logger_process = true; fc.optimizer.logger_console_echo = true; }
 
                 // 4) 装配 Optimizer

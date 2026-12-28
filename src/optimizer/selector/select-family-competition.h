@@ -37,11 +37,19 @@ public:
                 throw std::invalid_argument("Edge entropy mode requires one objective and a valid decision variable");
             for (int i=0;i<_variable;++i) offset+=decoder->getVariableSize(i);
             len=decoder->getVariableSize(_variable);
-            alphabet=labels(parent[0].solution.result+offset,len);
+            const auto& note=decoder->getNote(_variable);
+            std::vector<double> actual(len);
+            auto project=[&](Individual& ind) {
+                for(int d=0;d<len;++d)
+                    if(!ProblemHandle::tryInterpretChoice(note,ind.solution.result[offset+d],actual[d]))
+                        throw std::invalid_argument("Invalid permutation label for edge entropy");
+                return actual.data();
+            };
+            alphabet=labels(project(parent[0]),len);
             auto extract=[&](Individual& ind) {
                 if (ind.getObjectNumber()!=1 || ind.getSolutionSize()<offset+len || !std::isfinite(ind.solution.fitness[0]))
                     throw std::invalid_argument("Edge entropy mode requires finite scalar fitness and matching segments");
-                return edges(encode(ind.solution.result+offset,len,alphabet));
+                return edges(encode(project(ind),len,alphabet));
             };
             for (int i=0;i<n;++i) {pe[i]=extract(parent[i]); accumulate(freq,pe[i],1);}
             for (int i=0;i<offspring.getSize();++i) ce[i]=extract(offspring[i]);

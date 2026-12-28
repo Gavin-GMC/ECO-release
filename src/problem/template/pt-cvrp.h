@@ -9,7 +9,9 @@
 
 #pragma once
 #include"problem-template-registry.h"
-#include "pt-instance-path.h"   // v1.4.9:load 路径自适应(短名/完整路径)
+#include "pt-index-decode.h"
+#include <limits>
+#include "pt-instance-path.h"   // load 路径自适应(短名/完整路径)
 #include "problem.h"
 #include <fstream>
 #include <sstream>
@@ -38,7 +40,7 @@ namespace EvoFlow
         double              _penalty = 0;
         SplitMode           _split = SplitMode::Optimal;   // 默认最优拆分
         int                 _K = 0;                        // 车辆数上限(0=不限)
-        double              _maxdist = 0;                  // 单车最大路长(DISTANCE;0=不限,仅 Golden 系有,T-CVRP-DIST)
+        double              _maxdist = 0;                  // 单车最大路长(DISTANCE;0=不限,仅 Golden 系有)
 
         static double dist(double ax, double ay, double bx, double by)
         { double dx = ax - bx, dy = ay - by; return std::sqrt(dx * dx + dy * dy); }
@@ -60,7 +62,13 @@ namespace EvoFlow
             double operator()(double** a) const
             {
                 std::vector<int> nd(N);
-                for (int i = 0; i < N; ++i) nd[i] = static_cast<int>(a[0][i] + 0.5) + 1;   // 位置 i 的节点
+                for (int i = 0; i < N; ++i)
+                {
+                    int customer;
+                    if (!pt_detail::tryDecodeIndex<pt_detail::IndexDecodeMode::Nearest>(a[0][i], N, customer))
+                        return std::numeric_limits<double>::max() / 4.0;
+                    nd[i] = customer + 1;  // 0 留给车场
+                }
                 switch (mode)
                 {
                     case SplitMode::Greedy:  return greedy(nd);
@@ -74,7 +82,7 @@ namespace EvoFlow
             double greedy(const std::vector<int>& nd) const
             {
                 if (N == 0) return 0.0;
-                double total = 0, load = 0, rdist = 0; int prev = 0, routes = 1;   // rdist=当前路线 depot→...→prev 行程(T-CVRP-DIST)
+                double total = 0, load = 0, rdist = 0; int prev = 0, routes = 1;   // rdist=当前路线 depot→...→prev 行程
                 for (int i = 0; i < N; ++i)
                 {
                     int node = nd[i];
@@ -104,7 +112,7 @@ namespace EvoFlow
                             if (load > Q + 1e-9) break;
                             if (j == i + 1) cost = C(0, node) + C(node, 0);
                             else { int pm = nd[j - 2]; cost += C(pm, node) + C(node, 0) - C(pm, 0); }
-                            if (maxdist > 0 && cost > maxdist + 1e-9) break;   // 路线全程 cost 单调非减(三角不等式)→ 超即断(T-CVRP-DIST)
+                            if (maxdist > 0 && cost > maxdist + 1e-9) break;   // 路线全程 cost 单调非减(三角不等式)→ 超即断
                             if (d[i] + cost < d[j]) d[j] = d[i] + cost;
                         }
                     }
@@ -123,7 +131,7 @@ namespace EvoFlow
                             if (load > Q + 1e-9) break;
                             if (j == i + 1) cost = C(0, node) + C(node, 0);
                             else { int pm = nd[j - 2]; cost += C(pm, node) + C(node, 0) - C(pm, 0); }
-                            if (maxdist > 0 && cost > maxdist + 1e-9) break;   // 同上:路长超即断(T-CVRP-DIST)
+                            if (maxdist > 0 && cost > maxdist + 1e-9) break;   // 同上:路长超即断
                             if (d[k - 1][i] + cost < d[k][j]) d[k][j] = d[k - 1][i] + cost;
                         }
                     }
@@ -136,7 +144,7 @@ namespace EvoFlow
             //    K=0 单层 O(N);K>0 按路数分 K 层,每层对上一层做滑窗最小值,O(N·K)。
             double linear(const std::vector<int>& nd) const
             {
-                if (maxdist > 0) return optimal(nd);   // 距离窗口破坏 O(N) 滑窗单调性 → 回退最优拆分(T-CVRP-DIST)
+                if (maxdist > 0) return optimal(nd);   // 距离窗口破坏 O(N) 滑窗单调性 → 回退最优拆分
                 std::vector<double> pdem(N + 1, 0), ptour(N + 1, 0);
                 for (int i = 1; i <= N; ++i) pdem[i]  = pdem[i - 1]  + dem[nd[i - 1]];
                 for (int i = 2; i <= N; ++i) ptour[i] = ptour[i - 1] + C(nd[i - 2], nd[i - 1]);
@@ -191,9 +199,13 @@ namespace EvoFlow
             nnFunc(int n, std::vector<double> xs, std::vector<double> ys) : N(n), x(std::move(xs)), y(std::move(ys)) {}
             double operator()(double** in) const
             {
-                int pos = static_cast<int>(in[0][0] + 0.5);
-                int cand = static_cast<int>(in[1][0] + 0.5) + 1;
-                int prev = (pos == 0) ? 0 : static_cast<int>(in[2][pos - 1] + 0.5) + 1;
+                int pos, cand, prev = -1;
+                if (!pt_detail::tryDecodeIndex<pt_detail::IndexDecodeMode::Exact>(in[0][0], N, pos) ||
+                    !pt_detail::tryDecodeIndex<pt_detail::IndexDecodeMode::Nearest>(in[1][0], N, cand)) return 0.0;
+                if (pos > 0 && (!in[2] || !pt_detail::tryDecodeIndex<pt_detail::IndexDecodeMode::Nearest>(in[2][pos - 1], N, prev)))
+                    return 1.0;
+                ++cand;
+                ++prev;
                 return 1.0 / (1.0 + dist(x[prev], y[prev], x[cand], y[cand]));   // 越近分越高(非负,保序)
             }
             eccalcul_functor* copy() { return new nnFunc(*this); }
@@ -209,14 +221,14 @@ namespace EvoFlow
         SplitMode getSplitMode() const { return _split; }
         void setVehicles(int k) { _K = k; }                  // 车辆数上限(0=不限,默认)
         int  getVehicles() const { return _K; }
-        void setMaxRouteDistance(double d) { _maxdist = d; } // 单车最大路长(0=不限;DVRP,T-CVRP-DIST)
+        void setMaxRouteDistance(double d) { _maxdist = d; } // 单车最大路长(0=不限;DVRP)
         double getMaxRouteDistance() const { return _maxdist; }
 
         // 内存注入：N 客户;coords/dem 长度 N+1(下标 0=车场);容量 Q。
         void setData(int N, std::vector<double> xs, std::vector<double> ys, std::vector<double> dem, double Q)
         { _N = N; _x = std::move(xs); _y = std::move(ys); _dem = std::move(dem); _Q = Q; }
 
-        // v1.4.9(T-SAVE):回写 EvoFlow 格式 _pdata/cvrp/<name>.cvrp(坐标/需求段每行 `id ...`)。overwrite=false 不覆盖。
+        // 回写 EvoFlow 格式 _pdata/cvrp/<name>.cvrp(坐标/需求段每行 `id ...`)。overwrite=false 不覆盖。
         void save(bool overwrite = false) override
         {
             std::string path = "_pdata/cvrp/" + _name + ".cvrp";
@@ -225,7 +237,7 @@ namespace EvoFlow
             if (!out) { sys_logger.error("CVRP save: cannot write " + path); return; }
             out << "NAME: " << _name << "\nTYPE: CVRP\nDIMENSION: " << (_N + 1) << "\nCAPACITY: " << _Q << "\n";
             if (_K > 0) out << "VEHICLES: " << _K << "\n";
-            if (_maxdist > 0) out << "DISTANCE: " << _maxdist << "\n";   // 单车最大路长(T-CVRP-DIST)
+            if (_maxdist > 0) out << "DISTANCE: " << _maxdist << "\n";   // 单车最大路长
             out << "NODE_COORD_SECTION\n"; for (int i = 0; i <= _N; ++i) out << (i + 1) << " " << _x[i] << " " << _y[i] << "\n";  // 节点 1=车场
             out << "DEMAND_SECTION\n";     for (int i = 0; i <= _N; ++i) out << (i + 1) << " " << _dem[i] << "\n";
         }
@@ -256,7 +268,7 @@ namespace EvoFlow
                 if (tok == "DIMENSION:") f >> dim;
                 else if (tok == "CAPACITY:") f >> Q;
                 else if (tok == "VEHICLES:") f >> K;
-                else if (tok == "DISTANCE:") f >> D;             // 单车最大路长(DVRP,Golden 系;T-CVRP-DIST)
+                else if (tok == "DISTANCE:") f >> D;             // 单车最大路长(DVRP,Golden 系)
                 else if (tok == "NODE_COORD_SECTION")
                 { xs.assign(dim, 0); ys.assign(dim, 0); for (int i = 0; i < dim; ++i) { int id; double a, b; f >> id >> a >> b; xs[id - 1] = a; ys[id - 1] = b; } }
                 else if (tok == "DEMAND_SECTION")

@@ -13,6 +13,7 @@
 #include "individual.h"
 #include "individual-array.h"
 #include "problem-handle.h"
+#include "domain_view.h"
 #include "solution-decoder.h"
 #include "learning-strategy.h"
 #include "best-archive.h"
@@ -23,6 +24,7 @@ namespace EvoFlow
     struct Pheromone
     {
     private:
+        DecisionGrid _grid;
         double _low_bound;
         double _accuracy;
         double _threshold;
@@ -57,6 +59,7 @@ namespace EvoFlow
 
         void setVariable(const ElementNote& note, int variable_size)   // 只读 note → const&(适配 getNote 返回 const&)
         {
+            _grid = DecisionGrid(note._lowbound, note._upbound, note._accuracy);
             switch (note._type)
             {
             case VariableType::discrete:
@@ -66,7 +69,9 @@ namespace EvoFlow
                 pre_base = false;
                 bidiagraph = false;
                 demension = variable_size;
-                choice = int((note._upbound - note._lowbound) / note._accuracy) + 1;
+                choice = _grid.matrixSize();
+                if (demension > (std::numeric_limits<int>::max)() / choice)
+                    throw std::length_error("Decision matrix too large");
                 int size = demension * choice;
                 delete[] matrix;
                 matrix = new double[size];
@@ -80,8 +85,10 @@ namespace EvoFlow
                 name = note._name;
                 pre_base = true;
                 bidiagraph = false;
-                demension = int((note._upbound - note._lowbound) / note._accuracy) + 1;
-                choice = int((note._upbound - note._lowbound) / note._accuracy) + 1;
+                demension = _grid.matrixSize();
+                choice = _grid.matrixSize();
+                if (demension > (std::numeric_limits<int>::max)() / choice)
+                    throw std::length_error("Decision matrix too large");
                 int size = demension * choice;
                 delete[] matrix;
                 matrix = new double[size];
@@ -94,8 +101,10 @@ namespace EvoFlow
                 name = note._name;
                 pre_base = true;
                 bidiagraph = true;
-                demension = int((note._upbound - note._lowbound) / note._accuracy) + 1;
-                choice = int((note._upbound - note._lowbound) / note._accuracy) + 1;
+                demension = _grid.matrixSize();
+                choice = _grid.matrixSize();
+                if (demension > (std::numeric_limits<int>::max)() / choice)
+                    throw std::length_error("Decision matrix too large");
                 int size = demension * choice;
                 delete[] matrix;
                 matrix = new double[size];
@@ -117,25 +126,11 @@ namespace EvoFlow
             _threshold = value * 1e-100;
         }
 
-        double getChoice(int choiceid) { return _low_bound + choiceid * _accuracy; }   // id → 实际值
+        double getChoice(int choiceid) { return (std::min)(_grid.hi, _low_bound + choiceid * _accuracy); }   // id → 实际值
 
         bool tryGetCid(double choice_, int& cid) const   // 实际值 → 已验证 id
         {
-            cid = -1;
-            if (!std::isfinite(choice_) || !std::isfinite(_low_bound) ||
-                !std::isfinite(_accuracy) || _accuracy <= 0.0 || choice <= 0)
-                return false;
-
-            const double high = _low_bound + _accuracy * (choice - 1);
-            if (!std::isfinite(high) || choice_ < _low_bound || choice_ > high)
-                return false;
-
-            const double scaled = (choice_ - _low_bound) / _accuracy;
-            if (!std::isfinite(scaled) || scaled < 0.0 || scaled > static_cast<double>(choice - 1))
-                return false;
-
-            cid = static_cast<int>(scaled);
-            return cid >= 0 && cid < choice;
+            return _grid.index(choice_, choice, cid);
         }
 
         int getCid(double choice_)
@@ -219,7 +214,7 @@ namespace EvoFlow
         {
             variable_number = 0;
             _pheromones = nullptr;
-            setted_tao = !is_empty(tao_ini);   // 修复:原 tao_ini==EMPTYVALUE 恒假
+            setted_tao = !is_empty(tao_ini);
             _tao_ini = tao_ini;
             _alpha = alpha;
             _belta = belta;
@@ -327,7 +322,7 @@ namespace EvoFlow
             }
             if (total == 0)
             {
-                return feasible_list[EvoFlow::get_int(0, feasible_number - 1)];   // 修复:rand()%N
+                return feasible_list[EvoFlow::get_int(0, feasible_number - 1)];
             }
             else
             {
@@ -447,7 +442,7 @@ namespace EvoFlow
             variable_number = 0;
             _pheromones = nullptr;
             variable_length = nullptr;
-            setted_tao = !is_empty(tao_ini);   // 修复:原 equal(tao_ini,EMPTYVALUE) 恒假
+            setted_tao = !is_empty(tao_ini);
             _tao_ini = tao_ini;
             _alpha = alpha;
             _belta = belta;
@@ -570,7 +565,7 @@ namespace EvoFlow
                     total += _h_list[j];
                 if (total == 0)
                 {
-                    return feasible_list[EvoFlow::get_int(0, feasible_number - 1)];   // 修复:rand()%N
+                    return feasible_list[EvoFlow::get_int(0, feasible_number - 1)];
                 }
                 else
                 {

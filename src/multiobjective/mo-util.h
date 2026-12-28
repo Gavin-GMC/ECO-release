@@ -50,29 +50,65 @@ namespace EvoFlow
             }
         }
 
-        // 拥挤度距离:distance_back[i] 越大越稀疏(应优先保留);边界点(任一目标极值)得巨大值必留。
+        // 拥挤度距离:越大越稀疏,边界点获大值。局部缺失个体固定为 -1,只影响本前沿的截断。
         //   normalize=true 时按各目标量程归一(混合尺度目标更稳)。拥挤度须在**同一前沿内**计算(NSGA-II 语义)。
         static void crowdingDistance(Individual** swarm, int ss, double* distance_back, bool normalize = false)
         {
             for (int i = 0; i < ss; i++) distance_back[i] = 0.0;
             if (ss <= 0) return;
 
-            int obj_n = swarm[0]->getObjectNumber();
-            if (ss <= 2) { for (int i = 0; i < ss; i++) distance_back[i] = double(EVOFLOW_MAX); return; }  // 全为边界
+            const int obj_n = swarm[0]->getObjectNumber();
+            constexpr double excluded = -1.0;
+            int small[2];
+            std::vector<int> idx(ss > 2 ? ss : 0);
+            int* missing = ss > 2 ? idx.data() : small;
+            int valid = ss;
+            bool skipped = false;
+            // 按原前沿判空,不随剔除个体缩小范围。复用排序缓冲暂存本列缺失者。
+            for (int o = 0; o < obj_n; ++o)
+            {
+                int count = 0;
+                for (int i = 0; i < ss; ++i)
+                    if (is_empty(swarm[i]->solution.fitness[o])) missing[count++] = i;
+                if (count == ss) { skipped = true; continue; }
+                for (int j = 0; j < count; ++j)
+                {
+                    double& d = distance_back[missing[j]];
+                    if (d != excluded) { d = excluded; --valid; }
+                }
+            }
+            if (valid <= 2)
+            {
+                for (int i = 0; i < ss; ++i)
+                    if (distance_back[i] != excluded) distance_back[i] = double(EVOFLOW_MAX);
+                return;
+            }
 
-            std::vector<int> idx(ss);
+            // 有效个体的空列完全一致。每列仍按输入顺序建立索引,保持并列值的原有行为。
+            int first = 0;
+            while (distance_back[first] == excluded) ++first;
             for (int o = 0; o < obj_n; o++)
             {
-                for (int i = 0; i < ss; i++) idx[i] = i;
-                std::sort(idx.begin(), idx.end(),
+                if (skipped && is_empty(swarm[first]->solution.fitness[o])) continue;
+                if (valid == ss)
+                {
+                    for (int i = 0; i < ss; i++) idx[i] = i;
+                }
+                else
+                {
+                    int n = 0;
+                    for (int i = 0; i < ss; ++i)
+                        if (distance_back[i] != excluded) idx[n++] = i;
+                }
+                std::sort(idx.begin(), idx.begin() + valid,
                           [&swarm, o](int a, int b) { return swarm[a]->solution.fitness[o] < swarm[b]->solution.fitness[o]; });
 
-                double range = swarm[idx[ss - 1]]->solution.fitness[o] - swarm[idx[0]]->solution.fitness[o];
+                double range = swarm[idx[valid - 1]]->solution.fitness[o] - swarm[idx[0]]->solution.fitness[o];
                 distance_back[idx[0]]      += double(EVOFLOW_MAX);   // 该目标极小/极大 = 边界,必留
-                distance_back[idx[ss - 1]] += double(EVOFLOW_MAX);
+                distance_back[idx[valid - 1]] += double(EVOFLOW_MAX);
                 if (normalize && range <= 1e-12) continue;         // 该目标全等 → 内部不贡献(避免除零)
 
-                for (int i = 1; i < ss - 1; i++)
+                for (int i = 1; i < valid - 1; i++)
                 {
                     double gap = swarm[idx[i + 1]]->solution.fitness[o] - swarm[idx[i - 1]]->solution.fitness[o];
                     distance_back[idx[i]] += normalize ? gap / range : gap;

@@ -8,6 +8,8 @@
 #include <vector>
 #include <cmath>
 #include <cstdint>
+#include <limits>
+#include <stdexcept>
 #include "cp/core/interval_set.h"
 #include "evoflow-rand.h"      // EvoFlow::wide_rand, EvoFlow::rand01
 #include "evoflow-constant.h"  // EMPTYVALUE
@@ -31,6 +33,64 @@ inline ViewMode viewModeOf(VariableType t)
     return t == VariableType::continuous ? ViewMode::measure : ViewMode::grid;
 }
 
+// Immutable declared domain, independent of the changing feasible intervals.
+// Keep the ordinal and the value together: truncating a reconstructed decimal
+// (e.g. .3/.1) can address the preceding matrix column.
+struct DecisionGrid {
+    double lo = 0, hi = 0, step = 1;
+    bool unit = true;
+    bool finiteBounds = true;
+    DecisionGrid() = default;
+    DecisionGrid(double l, double h, double s)
+        : lo(l), hi(h), step(s), unit(l == 0 && s == 1), finiteBounds(std::isfinite(l) && std::isfinite(h)) {}
+
+    bool project(double x, double& value, double* ordinal = nullptr) const {
+        if (!(x >= lo && x <= hi) || (!finiteBounds && !std::isfinite(x))) return false;
+        double k;
+        if (unit) {
+            // x is nonnegative and finite. Compare the remainder, never add
+            // 0.5 to x: nextafter(0.5,0) + 0.5 can round up to exactly 1.
+            if (x < 0x1p31) {
+                k = static_cast<int>(x);
+                if (x - k >= 0.5) ++k;
+            } else k = std::round(x);
+            if (k > hi) --k;
+            value = k;
+        } else {
+            if (!(step > 0) || !std::isfinite(step) || !std::isfinite(lo)) return false;
+            double q = (x - lo) / step;
+            if (!std::isfinite(q) || q >= 0x1p63) return false;
+            k = std::round(q);
+            value = lo + k * step;
+            if (!std::isfinite(value)) return false;
+            if (value > hi) {
+                // Decimal upper endpoints may differ by a few representable units.
+                const double tol = (std::min)(step * 0.25,
+                    4 * std::numeric_limits<double>::epsilon() *
+                    (std::max)(std::fabs(lo), std::fabs(value)));
+                if (value - hi <= tol) value = hi;
+                else { --k; value = lo + k * step; }
+            }
+            if (!(value >= lo && value <= hi)) return false;
+        }
+        if (ordinal) *ordinal = k;
+        return true;
+    }
+    int matrixSize() const {
+        double value, k;
+        if (!project(hi, value, &k) || k >= (std::numeric_limits<int>::max)())
+            throw std::invalid_argument("Invalid decision matrix domain");
+        return static_cast<int>(k) + 1;
+    }
+    bool index(double x, int count, int& id) const {
+        double value, k;
+        id = -1;
+        if (!project(x, value, &k) || !(k >= 0 && k < count)) return false;
+        id = static_cast<int>(k);
+        return true;
+    }
+};
+
 // 非拥有视图：绑定到外部 interval_set + 该变量的网格/精度 (lowbound, accuracy) + 解释模式。
 // 必须保证 set 的生命周期长于本视图。
 struct domain_view {
@@ -53,40 +113,44 @@ struct domain_view {
     }
 
     // 把任意值落到该变量的合法取值上（不检查是否在域内）。**全平台唯一的"值→取值"落点**
-    //   (v1.4.7 收编:原 ProblemHandle::choiceDiscretized 自行实现了一份,与本函数并存且语义不同)。
-    //
-    // ★ measure(连续)→ **原值返回,不做任何离散化**。连续变量的合法取值就是实数本身,没有理由被量化。
-    //   accuracy 在此仅表达"多细算同一个值"(供 remove_point 界定"删掉一个值"的邻域、及输出/展示),
-    //   **不作用于存储值** —— 若在此量化,连续变量就又被压回网格,measure 模式也就白设了。
-    //
-    // ★ grid(离散)→ 吸附到**最近**的网格点 lowbound + k*accuracy(就近舍入)。
-    //   v1.4.7.1 由"截断向零 + 浮点噪声特判"改为就近,三条理由:
-    //   ⑴**去偏置**:商 `(v-lowbound)/accuracy` **恒非负** → 截断向零实为 **floor**。设提议值 = 格点 k + 噪声,
-    //      则 `+0.6·acc → trunc(k+0.6)=k`(移动 **0**)、`-0.6·acc → trunc(k-0.6)=k-1`(移动 **-1·acc**)
-    //      —— 正噪声被吃掉、负噪声被放大,每次离散化平均把值往**下界**拉 `0.5·acc`,
-    //      **打破 Gauss/PM/DE/PSO 等对称噪声算子的对称性**。就近则 `±0.6 → k±1`,无偏。
-    //   ⑵**误差减半**:max |v - snap(v)| 由 `1.0·acc` 降至 `0.5·acc`。
-    //   ⑶**去掉一个补丁**:原实现的浮点噪声特判(`isIntegerInPrecision(x) ? round(x) : trunc(x)`)
-    //      存在的唯一理由是让 `2.9999999999 → 3`(截断会给 2,差一格);而 llround **天然**给 3
-    //      —— 那个特判本就是截断的症状,改就近后随之消失。
-    //   注:llround 返回 long long(值域 9e18),细步长下的商(如 [-100,100]@1e-8 约 2e10)远未触及。
     double snap(double v) const {
         if (is_empty(v)) return EMPTYVALUE;
         if (is_measure()) return v;   // 连续:不离散化,原值返回
-        long long k = std::llround((v - lowbound) / accuracy);
-        return lowbound + static_cast<double>(k) * accuracy;
+        double actual;
+        return DecisionGrid(lowbound, (std::numeric_limits<double>::max)(), accuracy)
+            .project(v, actual) ? actual : v;
     }
 
     // 区间 [a,b] 内的网格下标范围 [k_lo, k_hi]（含端点；空则 k_lo > k_hi）。
     void grid_range(double a, double b, long long& k_lo, long long& k_hi) const {
-        k_lo = static_cast<long long>(std::ceil ((a - lowbound) / accuracy - 1e-9));
-        k_hi = static_cast<long long>(std::floor((b - lowbound) / accuracy + 1e-9));
+        k_lo = 0; k_hi = -1;
+        if (!(accuracy > 0) || !std::isfinite(accuracy) || !std::isfinite(lowbound)) return;
+        const double start = (a - lowbound) / accuracy, finish = (b - lowbound) / accuracy;
+        if (!(start >= -0x1p63 && start < 0x1p63 && finish >= -0x1p63 && finish < 0x1p63)) return;
+        k_lo = static_cast<long long>(std::ceil(start - 1e-9));
+        k_hi = static_cast<long long>(std::floor(finish + 1e-9));
+    }
+
+    // A generated decimal endpoint may exceed the interval by one ULP.
+    // Only adjust enumerated points, never a caller's out-of-range proposal.
+    double gridValue(long long k, double upper) const {
+        const double point = lowbound + static_cast<double>(k) * accuracy;
+        return point > upper && isGridValue(upper) ? upper : point;
+    }
+    bool isGridValue(double v) const {
+        if (is_measure()) return true;
+        if (!std::isfinite(v) || !(accuracy > 0)) return false;
+        double q = (v - lowbound) / accuracy;
+        if (!std::isfinite(q)) return false;
+        const double tol = (std::min)(0.25, 4 * std::numeric_limits<double>::epsilon() *
+                                      (std::max)(1.0, std::fabs(q)));
+        return std::fabs(q - std::round(q)) <= tol;
     }
 
     // 可行"选择"数。
     //   grid    : 可行网格点总数。
     //   measure : **点采样退化** —— 连续域无真实点数;返回与 enumerate() 一致的采样点数,
-    //             二者必须自洽(历史教训:ACS 曾用 getChoiceNumber 当 getFeasibleList 的长度 → 越界)。
+    //             二者必须自洽。
     int count() const {
         if (set.is_empty()) return 0;
         if (is_measure()) return measure() > 0 ? FEASIBLE_LIST_LIMIT : 0;
@@ -129,7 +193,7 @@ struct domain_view {
             if (iv.is_empty()) continue;
             long long klo, khi; grid_range(iv.lower(), iv.upper(), klo, khi);
             for (long long k = klo; k <= khi; ++k)
-                out.push_back(lowbound + static_cast<double>(k) * accuracy);
+                out.push_back(gridValue(k, iv.upper()));
         }
         return out;
     }
@@ -154,7 +218,7 @@ struct domain_view {
             if (iv.is_empty()) continue;
             long long klo, khi; grid_range(iv.lower(), iv.upper(), klo, khi);
             long long cnt = (khi >= klo) ? (khi - klo + 1) : 0;
-            if (gidx < cnt) return lowbound + static_cast<double>(klo + gidx) * accuracy;
+            if (gidx < cnt) return gridValue(klo + gidx, iv.upper());
             gidx -= cnt;
         }
         return EMPTYVALUE;
@@ -200,7 +264,7 @@ struct domain_view {
             if (iv.is_empty()) continue;
             long long klo, khi; grid_range(iv.lower(), iv.upper(), klo, khi);
             int cnt = (khi >= klo) ? static_cast<int>(khi - klo + 1) : 0;
-            if (target < cnt) return lowbound + static_cast<double>(klo + target) * accuracy;
+            if (target < cnt) return gridValue(klo + target, iv.upper());
             target -= cnt;
         }
         return EMPTYVALUE;
@@ -226,7 +290,7 @@ struct domain_view {
             for (const auto& iv : intervals) {
                 long long klo, khi; grid_range(iv.lower(), iv.upper(), klo, khi);
                 if (khi >= klo)
-                    return lowbound + static_cast<double>(klo) * accuracy;
+                    return gridValue(klo, iv.upper());
             }
         }
         else {
@@ -234,7 +298,7 @@ struct domain_view {
                 const auto& iv = intervals[i];
                 long long klo, khi; grid_range(iv.lower(), iv.upper(), klo, khi);
                 if (khi >= klo)
-                    return lowbound + static_cast<double>(khi) * accuracy;
+                    return gridValue(khi, iv.upper());
             }
         }
         return EMPTYVALUE;
@@ -254,13 +318,18 @@ struct domain_view {
             }
             return best;
         }
-        long long kv = static_cast<long long>(std::llround((v - lowbound) / accuracy));
+        if (!(accuracy > 0) || !std::isfinite(accuracy)) return EMPTYVALUE;
+        const double q = (v - lowbound) / accuracy;
+        if (q >= 0x1p63) return boundary(false);
+        if (q <= -0x1p63) return boundary(true);
+        if (!std::isfinite(q)) return EMPTYVALUE;
+        long long kv = std::llround(q);
         for (const auto& iv : set.intervals()) {
             if (iv.is_empty()) continue;
             long long klo, khi; grid_range(iv.lower(), iv.upper(), klo, khi);
             if (khi < klo) continue;
             long long kc = kv < klo ? klo : (kv > khi ? khi : kv);
-            double cand = lowbound + static_cast<double>(kc) * accuracy;
+            double cand = gridValue(kc, iv.upper());
             double d = std::fabs(cand - v);
             if (d < bestd) { bestd = d; best = cand; }
         }

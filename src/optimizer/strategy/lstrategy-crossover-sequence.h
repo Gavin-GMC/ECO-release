@@ -58,7 +58,7 @@ namespace EvoFlow
                     found = true;
                     break;
                 }
-                d = (d + EvoFlow::get_int(0, solution_size - 1)) % solution_size;   // 修复:rand()%N
+                d = (d + EvoFlow::get_int(0, solution_size - 1)) % solution_size;
             }
         }
         delete[] used;
@@ -100,7 +100,7 @@ namespace EvoFlow
                     found = true;
                     break;
                 }
-                d = (d + EvoFlow::get_int(0, solution_size - 1)) % solution_size;   // 修复:rand()%N
+                d = (d + EvoFlow::get_int(0, solution_size - 1)) % solution_size;
             }
         }
         delete[] used;
@@ -194,6 +194,10 @@ namespace EvoFlow
                     int solution_size = child->getSolutionSize();
                     memcpy(offspring1, s1->result, solution_size * sizeof(double));
                     memcpy(offspring2, s2[0]->result, solution_size * sizeof(double));
+                    if (problem_handle) {
+                        problem_handle->interpretValues(offspring1);
+                        problem_handle->interpretValues(offspring2);
+                    }
 
                     for (int i = begin_index; i < end_index; i++)
                         std::swap(offspring1[i], offspring2[i]);
@@ -296,6 +300,10 @@ namespace EvoFlow
                 {
                     memcpy(offspring1, s1->result, child->getSolutionSize() * sizeof(double));
                     memcpy(offspring2, s2[0]->result, child->getSolutionSize() * sizeof(double));
+                    if (problem_handle) {
+                        problem_handle->interpretValues(offspring1);
+                        problem_handle->interpretValues(offspring2);
+                    }
                     for (int i = 0; i < s1->getSolutionSize(); i++)
                         used[i] = false;
 
@@ -308,11 +316,11 @@ namespace EvoFlow
                         std::swap(offspring1[current_index], offspring2[current_index]);
 
                         found = false;
-                        corr = s2[0]->result[current_index];
+                        corr = offspring1[current_index];
                         for (int i = 0; i < s1->getSolutionSize(); i++)
                         {
                             if (used[i]) continue;
-                            if (equal(corr, s1->result[i])) { found = true; current_index = i; break; }
+                            if (equal(corr, offspring1[i])) { found = true; current_index = i; break; }
                         }
                         if (!found) break;
                     }
@@ -397,8 +405,12 @@ namespace EvoFlow
                     int solution_size = child->getSolutionSize();
                     memcpy(offspring1, s1->result, solution_size * sizeof(double));
                     memcpy(offspring2, s2[0]->result, solution_size * sizeof(double));
+                    if (problem_handle) {
+                        problem_handle->interpretValues(offspring1);
+                        problem_handle->interpretValues(offspring2);
+                    }
 
-                    buildMap(s1->result, s2[0]->result, solution_size, begin_index, end_index, matched);
+                    buildMap(offspring1, offspring2, solution_size, begin_index, end_index, matched);
                     int list_size = end_index - begin_index;
                     std::sort(matched, matched + list_size);
 
@@ -496,8 +508,12 @@ namespace EvoFlow
                     int solution_size = child->getSolutionSize();
                     memcpy(offspring1, s1->result, solution_size * sizeof(double));
                     memcpy(offspring2, s2[0]->result, solution_size * sizeof(double));
+                    if (problem_handle) {
+                        problem_handle->interpretValues(offspring1);
+                        problem_handle->interpretValues(offspring2);
+                    }
 
-                    buildMap(s1->result, s2[0]->result, solution_size, begin_index, end_index, matched);
+                    buildMap(offspring1, offspring2, solution_size, begin_index, end_index, matched);
                     int list_size = end_index - begin_index;
                     std::sort(matched, matched + list_size);
 
@@ -587,8 +603,12 @@ namespace EvoFlow
                     int solution_size = child->getSolutionSize();
                     memcpy(offspring1, s1->result, solution_size * sizeof(double));
                     memcpy(offspring2, s2[0]->result, solution_size * sizeof(double));
+                    if (problem_handle) {
+                        problem_handle->interpretValues(offspring1);
+                        problem_handle->interpretValues(offspring2);
+                    }
 
-                    buildMap(s1->result, s2[0]->result, solution_size, genes, matched, list_size);
+                    buildMap(offspring1, offspring2, solution_size, genes, matched, list_size);
                     std::sort(matched, matched + list_size);
 
                     int gene_index = 0;

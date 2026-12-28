@@ -9,7 +9,9 @@
 
 #pragma once
 #include"problem-template-registry.h"
-#include "pt-instance-path.h"   // v1.4.9:load 路径自适应(短名/完整路径)
+#include "pt-index-decode.h"
+#include <limits>
+#include "pt-instance-path.h"   // load 路径自适应(短名/完整路径)
 #include "problem.h"
 #include <fstream>
 #include <sstream>
@@ -60,8 +62,10 @@ namespace EvoFlow
                         double pr = var ? a[1][op] : cprio[op];
                         if (best < 0 || pr < bestp) { bestp = pr; best = op; }  // 升序;平局保留更小 op(严格<)
                     }
-                    int op = best, m = static_cast<int>(x[op] + 0.5);
-                    double pt = proc[op * M + m];
+                    int op = best, m;
+                    if (op < 0 || !pt_detail::tryDecodeIndex<pt_detail::IndexDecodeMode::Nearest>(x[op], M, m))
+                        return std::numeric_limits<double>::max() / 4.0;
+                    double pt = proc[size_t(op) * M + m];
                     if (pt >= INF * 0.5) pt = 0;                                // 禁用机器:置 0;违反惩罚由 eligible 约束提供
                     double ready = (prev[op] >= 0) ? end[prev[op]] : 0.0;
                     double st = std::max(ready, mach[m]);
@@ -74,12 +78,14 @@ namespace EvoFlow
         };
         struct sptFunc : eccalcul_functor     // 偏好处理时间最短的机器(非负保序;禁用机器≈0 最低)
         {
-            int M; std::vector<double> proc;
-            sptFunc(int m, std::vector<double> p) : M(m), proc(std::move(p)) {}
+            int ops, M; std::vector<double> proc;
+            sptFunc(int o, int m, std::vector<double> p) : ops(o), M(m), proc(std::move(p)) {}
             double operator()(double** in) const
             {
-                int op = static_cast<int>(in[0][0] + 0.5), m = static_cast<int>(in[1][0] + 0.5);
-                return 1.0 / (1.0 + proc[op * M + m]);   // proc 小→高;禁用(INF)→≈0
+                int op, m;
+                if (!pt_detail::tryDecodeIndex<pt_detail::IndexDecodeMode::Exact>(in[0][0], ops, op) ||
+                    !pt_detail::tryDecodeIndex<pt_detail::IndexDecodeMode::Nearest>(in[1][0], M, m)) return 0.0;
+                return 1.0 / (1.0 + proc[size_t(op) * M + m]);   // proc 小→高;禁用(INF)→≈0
             }
             eccalcul_functor* copy() { return new sptFunc(*this); }
         };
@@ -89,31 +95,44 @@ namespace EvoFlow
         struct mwkrFunc : eccalcul_functor
         {
             int ops, M; std::vector<double> proc; std::vector<int> nextop;
-            mutable std::vector<int> _rank; mutable int _lastDim = -1;
+            mutable std::vector<int> _rank; mutable int _lastDim = -1, _missing = -1;
+            mutable const double* _mapping = nullptr;
             mwkrFunc(int o, int m, std::vector<double> pr, const std::vector<int>& prev)
                 : ops(o), M(m), proc(std::move(pr)), nextop(o, -1)
             { for (int op = 0; op < o; ++op) if (prev[op] >= 0) nextop[prev[op]] = op; }
 
-            void recomputeRank(const double* x) const
+            int recomputeRank(const double* x) const
             {
                 std::vector<double> rem(ops, 0);
                 for (int op = ops - 1; op >= 0; --op)                       // 逆序:后继先算
                 {
-                    int m = static_cast<int>(x[op] + 0.5);
-                    double pt = proc[op * M + m]; if (pt >= INF * 0.5) pt = 0;
+                    int m;
+                    if (!pt_detail::tryDecodeIndex<pt_detail::IndexDecodeMode::Nearest>(x[op], M, m)) return op;
+                    double pt = proc[size_t(op) * M + m]; if (pt >= INF * 0.5) pt = 0;
                     rem[op] = pt + (nextop[op] >= 0 ? rem[nextop[op]] : 0.0);
                 }
                 std::vector<int> idx(ops); for (int i = 0; i < ops; ++i) idx[i] = i;
                 std::stable_sort(idx.begin(), idx.end(), [&](int a, int b) { return rem[a] > rem[b]; });
                 _rank.assign(ops, 0);
                 for (int r = 0; r < ops; ++r) _rank[idx[r]] = r;            // rank 0 = 剩余最多
+                return -1;
             }
             double operator()(double** in) const
             {
-                int op = static_cast<int>(in[0][0] + 0.5);
+                int op;
+                if (!pt_detail::tryDecodeIndex<pt_detail::IndexDecodeMode::Exact>(in[0][0], ops, op)) return 0.0;
                 double v = in[1][0];
-                if (op < _lastDim || _lastDim < 0) recomputeRank(in[2]);    // 新构造 pass → 重算 rank
+                const double* x = in[2];
+                if (!x) return 1.0;
+                // 同一轮缺失时只探测失败位置，不逐候选重扫或复用旧排名。
+                if (op < _lastDim || x != _mapping ||
+                    (_missing >= 0 && pt_detail::indexInRange(x[_missing], M)))
+                {
+                    _missing = recomputeRank(x);
+                    _mapping = x;
+                }
                 _lastDim = op;
+                if (_missing >= 0) return 1.0;
                 return 1.0 / (1.0 + std::fabs(v - _rank[op]));              // 偏好 v==rank[op],非负保序
             }
             eccalcul_functor* copy() { return new mwkrFunc(*this); }
@@ -134,7 +153,7 @@ namespace EvoFlow
         void setData(int ops, int M, std::vector<double> proc, std::vector<int> prev)
         { _ops = ops; _M = M; _proc = std::move(proc); _prev = std::move(prev); }
 
-        // v1.4.9(T-SAVE):回写 EvoFlow/Brandimarte 格式 _pdata/fjsp/<name>.fjsp。按 _prev==-1 边界把展平工序重组为作业,
+        // 回写 EvoFlow/Brandimarte 格式 _pdata/fjsp/<name>.fjsp。按 _prev==-1 边界把展平工序重组为作业,
         //   每作业一行 "nOps [nAlt (机器 时间)×nAlt]×nOps"(机器 1 基);禁用机器(proc==INF)不写入。overwrite=false 不覆盖。
         void save(bool overwrite = false) override
         {
@@ -189,7 +208,7 @@ namespace EvoFlow
                 for (int m = 0; m < _M; ++m)
                     if (_proc[op * _M + m] < INF * 0.5) allowed[op].push_back(m);
             back->addConstrainEligible("x", allowed, pen, "makespan");
-            sptFunc sf(_M, _proc);
+            sptFunc sf(_ops, _M, _proc);
             back->addInspirationFunc("x", "", &sf);                  // 路由启发式(排序启发式留待讨论)
             return back;
         }

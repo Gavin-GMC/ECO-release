@@ -29,20 +29,9 @@ namespace EvoFlow
         virtual ~Mutation() {}
     };
 
-    // ============================ 逐维变异族(v1.4.6.6 恢复分层)============================
+    // ============================ 逐维变异族(恢复分层)============================
     // **门控在基类、不在算子里** —— 子类只答"这一维**变成什么**"(mutatedValue),
     //   "这一维**变不变**"由本类统一裁决。本族的 `_mutation_rate` = **逐维选中概率**。
-    //
-    // 【为何如此:一次原语化回归的修复】
-    //   archive/ECFC稳定版本 的 `Mutation` 基类持有整解驱动 `apply(Solution*, ProblemHandle*)`:
-    //       for (i : 全维) if (rand01() < _mutation_rate) solution->result[i] = apply(solution, i, handle);
-    //   —— 门控在基类,统一施加于所有逐维算子;子类的 `apply(sol,dim,handle)` 无条件返回"变成什么"。
-    //   **ECFC原代码**把这层整解驱动拆掉、改由生成器逐维调 `nextDecision` 后,门控**掉到了各算子头上**,
-    //   而只有 `BitMutation` 补上了 → `BitFlip`/`PM`/`Gauss` 的 `mutation_rate` **成了死参数**
-    //   (声明了、能配、能存配置表、被 ParamMatcher 校验、被自动生成采样,却对行为零影响;
-    //    用户 `gaussMutation(0.5, 0.01)` 以为设了 1% 变异率,实际**每维必扰**)。v2 忠实移植 → 忠实继承该缺陷。
-    //   本族即把那层还给基类,与稳定版同构(开发纪律 5:有状态/整群策略以稳定版为准,原语化有回归)。
-    //   旁证:`PM` 的逐维门控**在文献上也是对的** —— 标准 NSGA-II 的多项式变异即"逐维以 pm 概率施加"(常取 1/n)。
     class PerDimMutation : public Mutation
     {
     protected:
@@ -80,9 +69,9 @@ namespace EvoFlow
     class BitFlipMutation : public PerDimMutation
     {
     protected:
-        double mutatedValue(const int decision_d, Individual* individual, ProblemHandle*, Individual*) override
+        double mutatedValue(const int decision_d, Individual* individual, ProblemHandle* h, Individual*) override
         {
-            return individual->solution.result[decision_d] ? 0 : 1;
+            return h->choiceDiscretized(decision_d, individual->solution.result[decision_d]) ? 0 : 1;
         }
     public:
         BitFlipMutation(double mutation_rate = 0.01) : PerDimMutation(mutation_rate) {}
@@ -160,8 +149,8 @@ namespace EvoFlow
         double _sigma;
 
     protected:
-        // v1.4.6.6:由 nextDecision 改为 mutatedValue —— 逐维门控收归 PerDimMutation 基类。
-        //   原实现无条件施加(mutation_rate 是死参数);现"选中才调本函数",与稳定版及 NSGA-II 原文的
+        // 逐维门控收归 PerDimMutation 基类。
+        //   仅对选中维调用本函数，与 NSGA-II 的
         //   "逐维以 pm 概率施加多项式变异"一致。
         double mutatedValue(const int decision_d, Individual* individual, ProblemHandle* problem_handle, Individual* child) override
         {
@@ -207,8 +196,8 @@ namespace EvoFlow
         }
 
     protected:
-        // v1.4.6.6:由 nextDecision 改为 mutatedValue —— 逐维门控收归 PerDimMutation 基类。
-        //   原实现无条件加噪(mutation_rate 是死参数,手册曾注"当前实现忽略,逐维必扰");现"选中才加噪"。
+        // 逐维门控收归 PerDimMutation 基类。
+        //   仅对选中维加噪。
         double mutatedValue(const int decision_d, Individual* individual, ProblemHandle*, Individual*) override
         {
             return individual->solution.result[decision_d] + guassion();
@@ -292,7 +281,7 @@ namespace EvoFlow
 
                 oid2++; // 打乱时索引小于该值
 
-                EvoFlow::shuffle(solution->result + oid1, oid2 - oid1);   // 修复:原 std::random_device → EvoFlow 引擎(可复现)
+                EvoFlow::shuffle(solution->result + oid1, oid2 - oid1);
             }
         }
     };
@@ -423,7 +412,7 @@ namespace EvoFlow
         }
         ~SetExchange() {}
 
-        void getNewIndividual(Individual* child_individual, Individual* individual, Solution** /*learning_object*/, ProblemHandle* /*problem_handle*/) override
+        void getNewIndividual(Individual* child_individual, Individual* individual, Solution** /*learning_object*/, ProblemHandle* problem_handle) override
         {
             Solution* solution = &child_individual->solution;
             solution->copy(individual->solution);
@@ -432,16 +421,19 @@ namespace EvoFlow
             if (n < 2) return;
 
             // 随机选两维,取其值 a、b
-            double a = solution->result[EvoFlow::get_int(0, n - 1)];
-            double b = solution->result[EvoFlow::get_int(0, n - 1)];
+            auto label = [&](int d) {
+                return problem_handle->choiceDiscretized(d, solution->result[d]);
+            };
+            double a = label(EvoFlow::get_int(0, n - 1));
+            double b = label(EvoFlow::get_int(0, n - 1));
             if (a == b) return;   // 同值 → 无可交换(按规格:不重挑)
 
             // 先收集两个值类的下标(必须先收集完再改写,否则改写会污染后续判定)
             std::vector<int> setA, setB;
             for (int d = 0; d < n; d++)
             {
-                if (solution->result[d] == a)      setA.push_back(d);
-                else if (solution->result[d] == b) setB.push_back(d);
+                if (label(d) == a)      setA.push_back(d);
+                else if (label(d) == b) setB.push_back(d);
             }
 
             // 免参模式:两侧**各自**随机抽一个概率(独立)→ 非对称迁移;否则两侧共用给定的 subset_rate
@@ -493,11 +485,14 @@ namespace EvoFlow
             if (n <= 0) return;
 
             // 随机选一维,取其值 a = 迁出类
-            double a = solution->result[EvoFlow::get_int(0, n - 1)];
+            auto label = [&](int d) {
+                return problem_handle->choiceDiscretized(d, solution->result[d]);
+            };
+            double a = label(EvoFlow::get_int(0, n - 1));
 
             // 先收集迁出类的下标,再取子集
             std::vector<int> setA;
-            for (int d = 0; d < n; d++) if (solution->result[d] == a) setA.push_back(d);
+            for (int d = 0; d < n; d++) if (label(d) == a) setA.push_back(d);
 
             double rate = _random_rate ? rand01() : _mutation_rate;
             std::vector<int> picked;
@@ -601,7 +596,7 @@ namespace EvoFlow
         explicit ClassMerge(double mutation_rate = 1) : Mutation(mutation_rate) {}
         ~ClassMerge() {}
 
-        void getNewIndividual(Individual* child_individual, Individual* individual, Solution** /*learning_object*/, ProblemHandle* /*problem_handle*/) override
+        void getNewIndividual(Individual* child_individual, Individual* individual, Solution** /*learning_object*/, ProblemHandle* problem_handle) override
         {
             Solution* solution = &child_individual->solution;
             solution->copy(individual->solution);
@@ -612,11 +607,14 @@ namespace EvoFlow
             if (n < 2) return;
 
             // 两维现值:a = 被合并掉的类、b = 承接类(取自现值 → **必被占用**,这是"确定减一"的来源)
-            double a = solution->result[EvoFlow::get_int(0, n - 1)];
-            double b = solution->result[EvoFlow::get_int(0, n - 1)];
+            auto label = [&](int d) {
+                return problem_handle->choiceDiscretized(d, solution->result[d]);
+            };
+            double a = label(EvoFlow::get_int(0, n - 1));
+            double b = label(EvoFlow::get_int(0, n - 1));
             if (a == b) return;   // 同值 → 无可合并(按规格:不重挑)
 
-            for (int d = 0; d < n; d++) if (solution->result[d] == a) solution->result[d] = b;
+            for (int d = 0; d < n; d++) if (label(d) == a) solution->result[d] = b;
         }
     };
 

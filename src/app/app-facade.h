@@ -74,7 +74,7 @@ namespace EvoFlow
             // declared by the configuration file.
             std::string optimizerName;
             // 实验批次标识。**空 = 保持既有行为**(用 .cfg 里的 tag;若那也是空,装配时回落到时间戳)。
-            //   v2.3.1.5 加此项的原因:`.cfg` 的 tag 普遍为空 → 每次 run 都得到一个**新的时间戳 tag**
+            //   `.cfg` 的 tag 普遍为空 → 每次 run 都得到一个**新的时间戳 tag**
             //   ⇒ 同一实验跑多次会散成多个批次,`report --tag` 根本聚合不起来。
             //   tag 即"实验批次":同批各次运行显式共用一个 tag,report 按它分组。
             std::string tag;
@@ -93,6 +93,7 @@ namespace EvoFlow
             double              fitness = 0;
             std::vector<double> objectives;
             std::string         text;      // decoder 格式化后的完整解
+            std::vector<double> raw_values; // Search coordinates, not the projected decisions.
         };
 
         struct RunRoundResult

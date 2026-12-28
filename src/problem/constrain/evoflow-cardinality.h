@@ -238,7 +238,7 @@ namespace EvoFlow
 
         void regionReduction(int, domain_view& region) override
         {
-            if (!is_empty(_prevalue))   // 仅在上一值已设置时才剔除(修复:原 != EMPTYVALUE 对 NaN 恒真 → 守卫永远放行,未设置时也 remove_point(NaN))
+            if (!is_empty(_prevalue))
             {
                 region.remove_point(_prevalue);
                 _prevalue = EMPTYVALUE;
@@ -273,8 +273,9 @@ namespace EvoFlow
     {
     private:
         int _p;
-        std::unordered_set<long long> _seen;
-        static long long key(double v) { return static_cast<long long>(std::llround(v)); }
+        // 仅统计量化后的不同值，不将有限的大数强制转换为整数索引。
+        std::unordered_set<double> _seen;
+        static double key(double v) { return std::round(v); }
     public:
         ConstrainDistinctCap(double penalty_w, int p) : Constrain(penalty_w), _p(p) {}
 
@@ -282,11 +283,15 @@ namespace EvoFlow
 
         bool meet(int, double value) override
         {
+            if (!std::isfinite(value)) return false;
             if (static_cast<int>(_seen.size()) < _p) return true;
             return _seen.count(key(value)) > 0;
         }
 
-        void update(int, double value) override { _seen.insert(key(value)); }
+        void update(int, double value) override
+        {
+            if (std::isfinite(value)) _seen.insert(key(value));
+        }
 
         void regionReduction(int, domain_view& region) override
         {
@@ -297,8 +302,9 @@ namespace EvoFlow
 
         double violation(double* variables, int size) override
         {
-            std::unordered_set<long long> s;
-            for (int i = 0; i < size; i++) s.insert(key(variables[i]));
+            std::unordered_set<double> s;
+            for (int i = 0; i < size; i++)
+                if (std::isfinite(variables[i])) s.insert(key(variables[i]));
             int diff = static_cast<int>(s.size()) - _p;
             return diff < 0 ? -diff : diff;
         }

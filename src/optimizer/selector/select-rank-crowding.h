@@ -1,6 +1,9 @@
 //------------------------Description------------------------
 // 环境选择 RankCrowding:合并亲代+子代,非支配排序后逐前沿保留,末层按前沿内拥挤度截断——NSGA-II 的环境选择。
 
+// 拥挤度按同一前沿计算：整列未评价的目标跳过，局部缺失的个体距离为 -1。
+// 完整评价的辅助目标仍参与拥挤度计算。
+
 //-------------------------Reference-------------------------
 // K. Deb et al., "A fast and elitist multiobjective genetic algorithm: NSGA-II,"
 // IEEE Trans. Evolutionary Computation, vol. 6, no. 2, pp. 182-197, 2002.

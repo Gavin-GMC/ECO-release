@@ -5,7 +5,9 @@
 
 #pragma once
 #include"problem-template-registry.h"
-#include "pt-instance-path.h"   // v1.4.9:load 路径自适应(短名/完整路径)
+#include "pt-index-decode.h"
+#include <limits>
+#include "pt-instance-path.h"   // load 路径自适应(短名/完整路径)
 #include"problem.h"
 #include<fstream>
 #include<sstream>
@@ -37,14 +39,14 @@ namespace EvoFlow
             evaluateFunc(int n, std::vector<std::vector<double>> f, std::vector<std::vector<double>> d)
             {
                 facilities_number = n;
-                
+
                 flow_matrix = f;
                 distance_matrix = d;
             }
 
             ~evaluateFunc()
             {
-               
+
             }
 
             double operator()(double** a) const
@@ -54,7 +56,7 @@ namespace EvoFlow
 
                 for (int i = 0; i < facilities_number; i++)
                 {
-                    if (allo[i] < 0)
+                    if (!pt_detail::indexInRange(allo[i], static_cast<int>(distance_matrix.size())))
                         return EVOFLOW_MAX;
                 }
 
@@ -115,12 +117,16 @@ namespace EvoFlow
 
             ~heuristicFunc()
             {
-                
+
             }
 
             double operator()(double** a) const
             {
-                return total_flow[int(*a[0])] * total_distance[int(*a[1])];
+                int i, j;
+                if (!pt_detail::tryDecodeIndex<pt_detail::IndexDecodeMode::Exact>(*a[0], static_cast<int>(total_flow.size()), i) ||
+                    !pt_detail::tryDecodeIndex<pt_detail::IndexDecodeMode::Truncate>(*a[1], static_cast<int>(total_distance.size()), j))
+                    return std::numeric_limits<double>::lowest();
+                return total_flow[i] * total_distance[j];
             }
 
             eccalcul_functor* copy()

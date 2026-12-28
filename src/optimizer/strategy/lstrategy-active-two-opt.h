@@ -119,7 +119,7 @@ class ActiveTwoOpt final : public LearningStrategy {
         if(pos+1>=_length) return;
         auto scratch=base;
         std::fill(scratch.begin()+_offset,scratch.begin()+_offset+_length,EMPTYVALUE);
-        _local->setResult(scratch.data());_local->constrainReset();
+        _local->prepareConstruction(scratch.data());_local->constrainReset();
         for(int d=0;d<_offset;++d) _local->constrainChange(d,scratch[d]);
         for(int k=0;k<=pos;++k) {
             scratch[_offset+k]=base[_offset+k];
@@ -153,7 +153,7 @@ class ActiveTwoOpt final : public LearningStrategy {
         oldPos=(oldPos+_length)%_length;
         auto scratch=base;
         std::fill(scratch.begin()+_offset,scratch.begin()+_offset+_length,EMPTYVALUE);
-        _local->setResult(scratch.data());_local->constrainReset();
+        _local->prepareConstruction(scratch.data());_local->constrainReset();
         for(int d=0;d<_offset;++d) _local->constrainChange(d,scratch[d]);
         for(int k=0;k<=pos;++k) {
             scratch[_offset+k]=base[_offset+k];
@@ -218,7 +218,9 @@ public:
         auto* kin=parent->feature<KinshipFeature>(_kin);
         if(!kin || kin->id<0 || kin->id>=_parentCount) throw std::invalid_argument("Invalid ActiveTwoOpt source ID");
         for(const auto& p:_pending) if(p.source==kin->id) throw std::invalid_argument("Duplicate ActiveTwoOpt source in batch");
-        auto base=decisions(*parent);
+        auto raw=decisions(*parent);
+        auto base=raw;
+        _local->interpretValues(base.data());
         for(double x:base) if(!std::isfinite(x)) throw std::invalid_argument("ActiveTwoOpt requires complete finite decisions");
         auto s=memory(*parent);
         if(!s.ready || s.epoch!=_epoch || s.baseline!=base) s=initial(base);
@@ -234,7 +236,7 @@ public:
         auto* ck=child->feature<KinshipFeature>(_kin);
         if(!ck) throw std::invalid_argument("Missing ActiveTwoOpt child kinship");
         ck->parent_id=kin->id;
-        _pending.push_back({int(kin->id),s.ticket,base,decisions(*child),std::move(s),move});
+        _pending.push_back({int(kin->id),s.ticket,std::move(raw),decisions(*child),std::move(s),move});
     }
     void update_s(IndividualArray& population,IndividualArray& offspring,BestArchive*) override {
         if(population.getSize()!=_parentCount || offspring.getSize()!=int(_pending.size()))
@@ -257,6 +259,7 @@ public:
                 throw std::logic_error("ActiveTwoOpt requires source-preserving selection feedback");
             auto s=p.state;s.ticket=0;
             if(accepted) {
+                _local->interpretValues(actual.data());
                 s.baseline=actual;
                 if(p.move.valid) {s.wake(p.move.endpoints);s.scan=get_int(0,int(s.active.size())-1);}
             }

@@ -28,8 +28,10 @@ The domain implementation uses sets of continuous intervals, interpreted accordi
 
 | Type | Domain interpretation | `accuracy` | Sampling and generated values |
 |---|---|---|---|
-| `discrete` (default), `allocation`, `sequence_direction`, `sequence_bidiagraph`, `sub_module` | Grid `{low + k·accuracy}` | Grid spacing | Uniform over grid points; values snap to the grid |
+| `discrete` (default), `allocation`, `sequence_direction`, `sequence_bidiagraph`, `sub_module` | Grid `{low + k·accuracy}` | Grid spacing | Uniform over grid points; search coordinates may be fractional; the problem reads grid values |
 | `continuous` | Real interval `[low, up]` | Resolution for removing a neighborhood and for display | Uniform by interval length; values remain unquantized |
+
+**3.0.3.1 — Search coordinates and interpreted decisions.** For an in-range discrete proposal, `choiceDiscretized(dim, raw)` returns the nearest declared grid point relative to the lower bound. Half steps choose the higher ordinal; a nonaligned upper bound cannot produce a point beyond the range. This operation does not consult the reduced feasible set or repair an overshoot. Use `tryInterpretChoice(dim, raw, actual)` to check conversion. Fractions alone incur no violation. On a unit grid starting at zero, 0.6 and 1.2 both select 1 and therefore collide under Unique. Objectives, penalties, legality, violation and callbacks see interpreted decisions. A full evaluation shares one view across objectives and retains raw search coordinates.
 
 Continuous accuracy does not change decision values. It defines a neighborhood when removing a value (a singleton has zero measure in a continuous domain) and output precision.
 
@@ -131,9 +133,18 @@ double violation = h->constraintViolation(s);
 bool legal = h->solutionLegality(s);
 ```
 
-**Empty decisions:** `EMPTYVALUE` marks an unfinished dimension and is a valid intermediate state. Since v3.0.0.3, if any decision is empty, evaluation does not invoke user objectives or objective constraint penalties. Participating objectives receive finite worst values: large positive for minimization, large negative for maximization. Nonparticipating objectives in partial evaluation remain empty. This path neither throws nor warns nor stops optimization; valid solutions can replace it through the normal comparator. Discretization preserves empty values, and `constrainChange` does not propagate them.
+**Non-finite decisions :** `EMPTYVALUE` (NaN) still marks an unfinished dimension during construction. Discretization preserves it and `constrainChange` skips it. If any decision is NaN or infinite, the following calls neither bind the input nor invoke objectives or constraints. Let `V = std::numeric_limits<double>::max() / 4.0`.
 
-**Two constraint paths:** `constraintViolation` sums raw violations of all registered constraints without weights; it is a user API, not the optimizer's evaluation path. Objective penalties multiply violations by weights and include only constraints attached to that objective. Consequently their numeric totals need not match. `solutionLegality` checks the same constraint set as `constraintViolation` but short-circuits on the first violation; legal means total raw violation is zero.
+- `solutionEvaluate` assigns `+V` for minimization and `-V` for maximization. Excluded objectives in partial evaluation remain `EMPTYVALUE`.
+- `solutionLegality` returns `false`. `constraintViolation` returns `+V` once per invalid solution, independent of weights and the number of invalid dimensions. Python's `evaluate`, `is_legal` and `constraint_violation` follow the same rules.
+
+This marker is neither a measured violation nor a strict upper bound. Filter out samples with non-finite decisions before aggregating violations to avoid distorted results or overflow.
+
+**Non-finite objective results :** With finite decisions, `solutionEvaluate` and Python's `evaluate` check each result after applying its penalty. A NaN or infinity, including overflow in the sum, replaces only that objective with `+V` for minimization or `-V` for maximization. Other objectives still run, finite values are not clipped, and callback exceptions still propagate.
+
+Full evaluation includes negative-priority objectives. Partial evaluation skips their callbacks and penalties and leaves them at `EMPTYVALUE`. For three minimized objectives with priorities `[1, 0, -1]`, raw results `[5, NaN, 7]` become `[5, +V, 7]` in full mode or `[5, +V, EMPTYVALUE]` in partial mode. Priority zero participates in comparison. Existing priority and Pareto rules still apply, so an isolated failure does not automatically rank the entire solution last. Legality and raw violation queries are unchanged.
+
+**Two constraint paths for finite decisions (including out-of-range values):** `constraintViolation` sums raw violations of all registered constraints without weights; it is a user API, not the optimizer's evaluation path. Objective penalties multiply violations by weights and include only constraints attached to that objective. Consequently their numeric totals need not match. `solutionLegality` checks the same constraint set as `constraintViolation` but short-circuits on the first violation.
 
 Compilation normally adds an automatic range constraint for each declared variable domain. It participates in feasibility/violation, but has weight zero and no target objective, so it contributes no fitness penalty. An explicit `addConstrainRange` takes over that variable's domain: the automatic one is omitted to prevent double counting. If the explicit range is wider, the original variable bounds are no longer enforced by that automatic constraint. Intersect ranges yourself when both should apply. `EVOFLOW_DISABLE_AUTO_DOMAIN_CONSTRAIN` in [problem.h](../../src/problem/core/problem.h) disables this mechanism globally.
 
@@ -155,6 +166,8 @@ for (int d = 0; d < PS; ++d) {
 }
 ```
 
+Start a fresh row with `constrainReset()` and `beginConstruction(s.result)`. Use `prepareConstruction(s.result)` for initialized partial rows with explicit EMPTYVALUE slots. This prepares heuristic inputs only; check and commit the existing choices in order to rebuild constraint state. Direct array writes require explicit synchronization. Low-level `setResult` aliases an already interpreted buffer. Use a separate C++ handle when evaluating during construction, since violation replay can reset resource tracks. Python uses separate handles; `construction_values` retains raw values and invalid or infeasible commits raise ValueError.
+
 The raw candidate array must be freed with `delete[]`. The overload `getFeasibleList(int dim, double*& buf, int& size)` supports buffer reuse and reports its actual size; do not assume the separate count equals the array length. Other helpers include `getBoundaryChoice`, `getRandomChoice`, `getRandomChoiceInspace`, `getCloseChoice`, and `choiceDiscretized`.
 
 ## 6. Problem templates
@@ -175,6 +188,10 @@ Templates expose setters and `getProblem()`, returning a caller-owned `Problem*`
 | `PT_SR` | `pt-sr.h` | Symbolic regression with GEP encoding |
 
 ### 6.1 Template construction APIs
+
+**Decisions used as indices.** WFS, FJSP, CFLP, CPMP, CVRP, TSP and QAP check the raw ID against `[0, count - 1]` before indexing. Out-of-range IDs yield a finite fallback objective before normal penalties, without rewriting the solution. Existing in-range rounding rules still apply. SR keeps symbol clamping and constant-pool wrapping. Safe decoding does not replace eligibility, capacity or uniqueness checks.
+
+When required assignments are missing, dependent heuristics tie valid candidates instead of using incomplete ranks or capacity state. When driving construction directly, call `constrainReset()` at the start of each pass, then commit valid decisions in order. Custom templates may use `pt-index-decode.h` or implement their own safe conversion and indexing.
 
 All support optional `setName`; many graph/penalty models expose `setPenalty`. Exact `setData` overloads are in the headers.
 
@@ -204,7 +221,7 @@ Standard HEFT rank uses average processing time on available machines and averag
 
 Optional WFS fields `SEQ_MODE`, `SEQ_HEUR`, `MAP_HEUR`, `OBJ_MODE`, and `PENALTY` default to `CONST`, `UPWARD_RANK`, `FASTEST`, `MAX_MAKESPAN`, and automatic penalty (effective `1e6`). Setters called after `load()` override file settings; see [WFS format](../../_pdata/wfs/README.md).
 
-Machine mappings must be in `[0,machines-1]`; Variable priorities in `[0,tasks-1]`. Nonfinite/out-of-range values yield a finite large penalty instead of indexing machine/speed/bandwidth/capacity arrays. With storage constraints, an invalid machine also counts as a capacity violation. This safety guard does not add repair to `GenerationNoCheck`; normal WFS configurations should prefer `Generation` with discretization/repair.
+Machine mappings must be in `[0,machines-1]`; Variable priorities in `[0,tasks-1]`. Nonfinite/out-of-range values yield a finite large penalty instead of indexing machine/speed/bandwidth/capacity arrays. With storage constraints, an invalid machine also counts as a capacity violation. This safety guard does not add repair to `GenerationNoCheck`; normal WFS configurations should prefer `Generation` with interpreted checks and repair.
 
 ### 6.2 External benchmarks
 

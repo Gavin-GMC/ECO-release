@@ -40,31 +40,29 @@ namespace EvoFlow
 
         ProblemHandle* _handle;   // 内部持副本:优化器内可用问题、与外部输入解耦,更稳
 
+        std::vector<Solution> _actualBest;
+
         void ini()
         {
-            // ★ 次序要紧(v1.4.8):**先 reset 再 ini**。`_population->ini()` 现在要**读全局剩余**给初始种群设限
-            //   (见 SubpopulationManager::ini 的 cappedBy);若仍是原来的 `ini(); reset();`,exe(n) 的第 2 次运行
-            //   会读到上一次的残账 → 剩余算作 0 → **一个个体都不初始化**。
-            //   注:改动前二者次序确实无关紧要(ini 的 FES 计在**子群**终止器上,而 reset 清的是**全局**,
-            //   两个不同对象,抹不着;曾据"计了又被抹"的错误模型改过次序,实测数字纹丝不动)——
-            //   是本轮"初始种群按全局剩余设限"的引入,才使这个次序变成承重的。
+            // 先 reset 再 ini：初始种群的预算上限取决于全局剩余量。
             _terminator->reset();
             _population->ini();
 
-            // v2.5.3 LOG-PRCS-MULTIPOP:主 Logger 的 .prcs = 【全局级】(逐 epoch,全局 best+统一 FES),
+            // 主 Logger 的 .prcs = 【全局级】(逐 epoch,全局 best+统一 FES),
             //   **所有配置一律产出**(去 single 特殊化,格式统一);子群级各子群自持另写。.rslt 照开。
             const std::string gextra = "\tLevel:\tglobal\tSwarmNumber:\t" + std::to_string(_population->getSwarmNumber());
             _logger->newOptimization(exe_counter, gextra);
             _population->newProcessLog(exe_counter);   // 各子群开自己的子群级 .prcs
         }
 
-        // v2.5.3:写一条【全局级】过程记录(逐 epoch)——复用 9-token #rec 格式(swarm=global,npop=0),
+        // 写一条【全局级】过程记录(逐 epoch)——复用 9-token #rec 格式(swarm=global,npop=0),
         //   使既有 PrcsReader 原样可解析;收敛曲线读的正是这条(经统一 FES,单调)。
         void _logGlobalProcess()
         {
             _population->globalOptimumCollection();   // 刷新全局 best 到全局档案
             Solution* best = nullptr; int bs = 0;
-            getBest(best, bs);
+            if (_logger->full_process_print()) getBest(best, bs);
+            else getBestRaw(best, bs);
             _logger->logProcessMeta("#rec\tfes\t" + std::to_string(_terminator->getFESTimes())
                 + "\tswarm\tglobal\tnbest\t" + std::to_string(bs) + "\tnpop\t0");
             const bool full = _logger->full_process_print();
@@ -80,7 +78,7 @@ namespace EvoFlow
             exe_counter = -1;
         }
 
-        // 单次运行(不重置随机种子;供 exe/exe(n) 复用)。LOG-DETAIL:info 生命周期 + 异常落盘(记录后 re-throw,不吞)
+        // 单次运行(不重置随机种子;供 exe/exe(n) 复用)。info 生命周期 + 异常落盘(记录后 re-throw,不吞)
         void _run(const std::function<bool()>& cancelled = std::function<bool()>())
         {
             exe_counter++;
@@ -90,11 +88,11 @@ namespace EvoFlow
             {
                 if (cancelled && cancelled()) throw OptimizationCancelled();
                 ini();
-                // v2.5.3:全局级过程日志 —— 开进程记录时每 epoch 写一条(所有配置一律,不再按管理器分支)。
+                // 全局级过程日志 —— 开进程记录时每 epoch 写一条(所有配置一律,不再按管理器分支)。
                 const bool glog = _logger->process_print();
                 while (!_terminator->termination())
                 {
-                    _population->nextIteration();   // = manager.runEpoch():配额/并账由框架包办(v1.4.8 删 updateTerminator 兜底并账)
+                    _population->nextIteration();   // = manager.runEpoch():配额/并账由框架包办
                     if (glog) _logGlobalProcess();
                 }
                 if (cancelled && cancelled()) throw OptimizationCancelled();
@@ -118,7 +116,7 @@ namespace EvoFlow
             _exe_time = time(NULL) - _exe_time;
 
             Solution* best = nullptr; int bs = 0;
-            getBest(best, bs);
+            getBestRaw(best, bs);
             _logger->info("run " + std::to_string(exe_counter) + " done: exe_time=" + std::to_string(_exe_time)
                 + "s FES=" + std::to_string(_terminator->getFESTimes())
                 + " best=" + ((best && bs > 0) ? std::to_string(best->fitness[0]) : std::string("n/a")));
@@ -181,7 +179,24 @@ namespace EvoFlow
 
         int getRunIndex() const { return exe_counter; }
 
+        // Borrowed output, valid until the next getBest call or optimizer destruction.
         bool getBest(Solution*& best_pointer, int& best_size)
+        {
+            Solution* raw = nullptr;
+            const bool ok = getBestRaw(raw, best_size);
+            best_pointer = nullptr;
+            if (!ok || !raw || best_size <= 0) return ok;
+            _actualBest.resize(best_size);
+            for (int i = 0; i < best_size; ++i) {
+                _actualBest[i].copy(raw[i]);
+                _handle->interpretValues(_actualBest[i].result);
+            }
+            best_pointer = _actualBest.data();
+            return true;
+        }
+
+        // Borrowed archive data. Callers must not mutate or free this array.
+        bool getBestRaw(Solution*& best_pointer, int& best_size)
         {
             return _population->getBest(best_pointer, best_size);
         }
@@ -276,7 +291,7 @@ namespace EvoFlow
         {
             delete _terminator;
             _terminator = new_terminator;
-            _population->setTerminator(_terminator);   // 迁移补:让 Population/manager 指向新终止器(原缺,SingleSwarm.update 会用旧指针)
+            _population->setTerminator(_terminator);   // 让 Population/manager 指向新终止器
 
             _exe_time = time(NULL);
             while (!_terminator->termination())

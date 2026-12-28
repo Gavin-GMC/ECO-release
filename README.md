@@ -2,7 +2,7 @@
   <img src="figs/Logo-readme.png" alt="EvoFlow" width="560">
 </p>
 
-> Version 3.0.2.3 candidate: Windows full regression has passed; this candidate has not been published.
+> Version 3.0.3.1 candidate: Windows x64, not yet published.
 
 # EvoFlow
 
@@ -10,9 +10,9 @@
 
 EvoFlow is a C++17 evolutionary computation platform for combinatorial and continuous optimization. It separates problem modeling, optimizer assembly, execution and evaluation, and statistical analysis. A registry-based component catalog lets you combine topologies, strategies, generators, evaluators, and selectors.
 
-The current release candidate version is **3.0.2.3**. Configuration versions `v3.1/v3.2` and the format versions of result and execution-history files are independent protocol versions; they do not change with the product version.
+The current release candidate version is **3.0.3.1**. Configuration versions `v3.1/v3.2` and the format versions of result and execution-history files are independent protocol versions; they do not change with the product version.
 
-Version 3.0.2.3 adds ActiveTwoOpt search with per-individual memory, local wake-up and optional review, plus selectable statistical conventions and Mann-Whitney methods and corrected tied ranks. The Windows x64 executable and five CPython 3.8-3.12 modules are version 3.0.2.3 and have passed full Windows regression and three-seed workflow checks. This candidate has not been published; previously published 3.0.1.5 download archives remain unchanged.
+Version 3.0.3.1 distinguishes raw search values from grid decisions, improves repair and constraint handling, and isolates invalid values in evaluation and crowding distance. The Windows x64 executable and five CPython 3.8–3.12 modules are version 3.0.3.1. This candidate has not been published; previously published 3.0.1.5 download archives remain unchanged.
 
 ## Platform Support
 
@@ -79,7 +79,7 @@ The user and developer manuals are available in English. Data-package, build, re
 - [Optimizer Configuration](docs/manual/11-optimizer-configuration.md)
 - [Result Analysis](docs/manual/12-analysis.md)
 - [Data Packages and External Data](docs/数据包与外部数据.md)
-- [EvoFlow 3.0.2.3 Release Notes](发布日志.md)
+- [EvoFlow 3.0.3.1 Release Notes](发布日志.md)
 - [Roadmap](未来更新计划.md)
 - [Building from Source](build/README.md)
 - [Development Architecture and Workflow](docs/manual/20-architecture.md)

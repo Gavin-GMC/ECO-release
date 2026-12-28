@@ -5,6 +5,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 #pragma once
+#include <cmath>
 #include"evoflow-basicfunc.h"
 #include"objective.h"
 
@@ -83,7 +84,7 @@ namespace EvoFlow
 				{
 					object_id = _priority[counter++];
 
-					if (is_empty(f1[object_id]))   // 修复:原 == EMPTYVALUE 对 NaN 恒假 → "未评估目标视为差"从未生效
+					if (is_empty(f1[object_id]))
 						return false; // f1����δ����Ŀ�꣬�ǲ��
 					if (is_empty(f2[object_id]))   // 同上
 						return true; // f2����δ����Ŀ�꣬�ǲ��
@@ -125,13 +126,13 @@ namespace EvoFlow
 		virtual double diff_max_priori(const double f1[], const double f2[])
 		{
 			int o_id = _priority[0];
-			double result = abs(f1[o_id] - f2[o_id]);
+			double result = std::fabs(f1[o_id] - f2[o_id]);
 
 			double buffer;
 			for (int i = 1; i < _object_number[0]; i++)
 			{
 				o_id = _priority[i];
-				buffer = abs(f1[o_id] - f2[o_id]);
+				buffer = std::fabs(f1[o_id] - f2[o_id]);
 				if (buffer > result)
 					result = buffer;
 			}

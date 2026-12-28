@@ -79,7 +79,7 @@ namespace EvoFlow
 
         void ini_solution(double* solution, const int size) override
         {
-            _problem_handle->setResult(solution);
+            _problem_handle->beginConstruction(solution);
             _problem_handle->constrainReset();
             for (int i = 0; i < size; i++)
             {
@@ -89,9 +89,7 @@ namespace EvoFlow
         }
     };
 
-    // 按概率的随机-贪心混合初始化
-    // [已修复 v3.2]:完成原代码未写完的 WIP —— ① 构造入参 int→double(概率);② 循环前补 setResult
-    //   (贪心分支 getPrioriChoice 需读部分解,同 GreedyInitializer);③ 恢复被注释的贪心分支。
+    // 按概率混合随机与贪心初始化；贪心分支需要访问部分解。
     class R_GInitializer final : public SolutionInitializer
     {
     private:
@@ -105,7 +103,7 @@ namespace EvoFlow
 
         void ini_solution(double* solution, const int size) override
         {
-            _problem_handle->setResult(solution);      // 绑定解:贪心分支 getPrioriChoice 需读部分解
+            _problem_handle->beginConstruction(solution);      // 绑定解:贪心分支 getPrioriChoice 需读部分解
             _problem_handle->constrainReset();
             for (int i = 0; i < size; i++)
             {
@@ -135,8 +133,7 @@ namespace EvoFlow
         }
 
     public:
-        // [迁移适配 v3.4.c]:构造只存分布型;problem_size 由问题决定(builder 装配期尚无问题),
-        //   故模型数组分配**延到 setProblem**(那时 getProblemSize 才可用)。原构造签名 (type, size) 遂废。
+        // 问题规模在 setProblem 时确定，届时分配模型数组。
         DistributionInitializer(DistributionType model_type)
             : SolutionInitializer(true)
         {
@@ -170,9 +167,15 @@ namespace EvoFlow
             for (int i = 0; i < size; i++)
             {
                 solution[i] = _models[i]->getValue();
-                if (_problem_handle->constrainCheck(i, solution[i]))
+                double actual;
+                if (!_problem_handle->tryInterpretChoice(i, solution[i], actual) ||
+                    !_problem_handle->checkInterpretedChoice(i, actual)) {
+                    if (!std::isfinite(solution[i])) continue;
                     solution[i] = _problem_handle->getCloseChoice(i, solution[i]);
-                _problem_handle->constrainChange(i, solution[i]);
+                    if (!_problem_handle->tryInterpretChoice(i, solution[i], actual) ||
+                        !_problem_handle->checkInterpretedChoice(i, actual)) continue;
+                }
+                _problem_handle->commitInterpretedChoice(i, actual);
             }
         }
     };

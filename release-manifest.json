@@ -1,11 +1,11 @@
 {
   "schema": "evoflow-release-manifest-v1",
-  "product_version": "3.0.2.3",
+  "product_version": "3.0.3.1",
   "status": "prepared-incremental-candidate-validated-not-synchronized-not-published",
-  "binary_product_version": "3.0.2.3",
+  "binary_product_version": "3.0.3.1",
   "platform": "windows-x64",
   "self_excluded": true,
-  "file_count": 1245,
+  "file_count": 1246,
   "files": [
     {
       "path": "CMakeLists.txt",
@@ -19,18 +19,18 @@
     },
     {
       "path": "README.en.md",
-      "bytes": 6334,
-      "sha256": "4c577c98377e8938ca970ba8a533a389ddf13cc5f9bef165c813bb61da7d848e"
+      "bytes": 6202,
+      "sha256": "98635ac06a6b1b1b1a638b37605d54d2bf81681b1248e0b25bbe48adc3cf1dfc"
     },
     {
       "path": "README.md",
-      "bytes": 6334,
-      "sha256": "4c577c98377e8938ca970ba8a533a389ddf13cc5f9bef165c813bb61da7d848e"
+      "bytes": 6202,
+      "sha256": "98635ac06a6b1b1b1a638b37605d54d2bf81681b1248e0b25bbe48adc3cf1dfc"
     },
     {
       "path": "README.zh-CN.md",
-      "bytes": 5245,
-      "sha256": "13cb6ecb223a6bada4966bdeecb5d46420e46f358a0b7d1f770ef0c0c016d062"
+      "bytes": 5117,
+      "sha256": "f25d805b6429501fe8ce2b7ad08287f67256f7c9ed1c975dad16727df25b3b4a"
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",
@@ -704,18 +704,18 @@
     },
     {
       "path": "docs/manual/00-overview.md",
-      "bytes": 9305,
-      "sha256": "1f2574e787a576a9b1a086dc495191733c8754e9d0213eb71e3c228514a8b0a3"
+      "bytes": 9216,
+      "sha256": "0e01a808a6e4404f6d5eca199f7fb04f1773d0783c543cb5f8bfef0f5e0e95d5"
     },
     {
       "path": "docs/manual/10-problems.md",
-      "bytes": 21520,
-      "sha256": "f66aac51ccedb812806ad8424d74b6d0d77f1e7665b7a6458c1d90d255d16fef"
+      "bytes": 24940,
+      "sha256": "0968e1b5b8d21bdb33e4f4a2f296c244de5404b61dd07db2132903c0e1a4afa6"
     },
     {
       "path": "docs/manual/11-optimizer-configuration.md",
-      "bytes": 34502,
-      "sha256": "46ebe95be69a86837497739038f523aba94913d4981a194a4956e0413b1014b2"
+      "bytes": 36573,
+      "sha256": "e50ae2d28bbf438c9b77e0670db0b076808f58625c052275441593a2cdc205df"
     },
     {
       "path": "docs/manual/12-analysis.md",
@@ -749,13 +749,13 @@
     },
     {
       "path": "docs/manual/23-base-classes.md",
-      "bytes": 14649,
-      "sha256": "515339274d87e81f973e65548feefad8e1aaddd9d8f602774d7eb7f844f46153"
+      "bytes": 15289,
+      "sha256": "31295822532918fed18d6b42bdc4495e241dbc0db9e276a13ff78a6ab219faeb"
     },
     {
       "path": "docs/manual/24-catalog.md",
-      "bytes": 28632,
-      "sha256": "357a3f8431517a42e3260eb847b094c1d39a7e80589ed99bce8d8c8f46e1ea3d"
+      "bytes": 28949,
+      "sha256": "4bd6a13acaf4ca416245635da4ddf6f6c7706546277920f3cee6fc3ff903143b"
     },
     {
       "path": "docs/manual/25-extending-problems.md",
@@ -774,28 +774,28 @@
     },
     {
       "path": "docs/manual/README.md",
-      "bytes": 6132,
-      "sha256": "bdddb1e6852b7648a742a0e46d7add672c6512443665c4b96f599cd9ac006778"
+      "bytes": 6043,
+      "sha256": "7a7012fa94a73f980215fb245dfbe26523d4fb37aed48c374dedffcc4b4cb198"
     },
     {
       "path": "docs/发布说明.md",
-      "bytes": 2954,
-      "sha256": "4e21a0064321c3e64230c445508cffd86a413eace97842b737bdd2d42f492089"
+      "bytes": 2826,
+      "sha256": "dc85458c0ba086f41d5b81b96c3e32adac78ea8b3f481b698504af32386cafd5"
     },
     {
       "path": "docs/手册/00-总览.md",
-      "bytes": 11589,
-      "sha256": "1e573bd15a4202215ddc098232697d74e7c37b8c156978ea3642702318ad5d6b"
+      "bytes": 11481,
+      "sha256": "a926ec3208a82a2e9a6a7d3b235d9955a88150361b392b3867a34e214624d415"
     },
     {
       "path": "docs/手册/10-使用-问题模块.md",
-      "bytes": 28113,
-      "sha256": "dacd5129b904d6ca52ee03ef64c3fb3f7473af2844276e0934d57a09f1dc9e71"
+      "bytes": 32162,
+      "sha256": "19570544fe019c59bf95b925830f30634ef6c04d6bc48e53a62510e7b815d22b"
     },
     {
       "path": "docs/手册/11-使用-优化器配置.md",
-      "bytes": 45893,
-      "sha256": "518c23ece963e1303e816681d9916e355996bf6ce89020f615a816317634b91b"
+      "bytes": 47745,
+      "sha256": "79a0ffcdb4744a862d98033869221a86abf7232f50f0275c4ce1e4f759e94312"
     },
     {
       "path": "docs/手册/12-使用-结果分析.md",
@@ -829,13 +829,13 @@
     },
     {
       "path": "docs/手册/23-开发-组件基类参考.md",
-      "bytes": 19368,
-      "sha256": "78d7864ca61ecf2b05b701e9833332199a6d0dbd34a5fff640e50b1bf8459468"
+      "bytes": 19815,
+      "sha256": "2711cb24d8228e847cf69d3e37722263eb22c56bf6c5cb88756f2592d4b61ccb"
     },
     {
       "path": "docs/手册/24-开发-组件清单.md",
-      "bytes": 38634,
-      "sha256": "5bb669772db91a1d562caaf32b0a8decdc985a7be0bd0e8fc135d0a90f40efb4"
+      "bytes": 39020,
+      "sha256": "3d0245f5918c053556f800f8f342b76b60ba1e75527c46a49e8bc98fda572a37"
     },
     {
       "path": "docs/手册/25-开发-扩展问题模块.md",
@@ -854,8 +854,8 @@
     },
     {
       "path": "docs/手册/README.md",
-      "bytes": 6983,
-      "sha256": "34e0f65dae8159ba9ec21b16cb2e0a92e9ec46061f5c4d2e56cb76324c050a13"
+      "bytes": 6875,
+      "sha256": "23a62f844cc71409e4f144529167ac4428adeb38b5578f86cdb5968ad5e5d816"
     },
     {
       "path": "docs/数据包与外部数据.md",
@@ -864,8 +864,8 @@
     },
     {
       "path": "evoflow.exe",
-      "bytes": 3250688,
-      "sha256": "a258e0cea8d774034dffefa65285e59d37d0c2a5a8efd0fe26ef85cb2fd34da7"
+      "bytes": 3270144,
+      "sha256": "dff2ed310af0dc640b6590164572a0a5145c72e1486e40b12b792ca5a02cf860"
     },
     {
       "path": "figs/Logo-readme.png",
@@ -904,33 +904,33 @@
     },
     {
       "path": "python/evoflow/_core.cp310-win_amd64.pyd",
-      "bytes": 3505664,
-      "sha256": "b9419885f69f3e50be492093264701047cff340ac579639113842076ad7e6a49"
+      "bytes": 3527168,
+      "sha256": "3c7e2395f5de3fa77549668a8b5c7433c72457028c4626d3df27549427696bf3"
     },
     {
       "path": "python/evoflow/_core.cp311-win_amd64.pyd",
-      "bytes": 3509760,
-      "sha256": "3553008d169e00241278da6ab03850d43f808e41a8ce0d3415badb6541e2a7ea"
+      "bytes": 3530752,
+      "sha256": "7f943a83ef2a941c7e1d5b3732fc0033b3bfa5e2248d0b92ca47095715f9aa48"
     },
     {
       "path": "python/evoflow/_core.cp312-win_amd64.pyd",
-      "bytes": 3518464,
-      "sha256": "efc51c0cdf13ffdf33e63d161c08065a6daf88df4cd92b957b8a94bccbe92a70"
+      "bytes": 3540480,
+      "sha256": "daa0c10820b9c67880170f803b3b688d3907b6a6b15ee46d6429a11a283e28a6"
     },
     {
       "path": "python/evoflow/_core.cp38-win_amd64.pyd",
-      "bytes": 3497984,
-      "sha256": "ca285b6de0bee1ab5df8bead553bb58ebd760662ac255163a9e9405be45d5e3e"
+      "bytes": 3519488,
+      "sha256": "0649cc779b105b7514e39745169964224ac81952469ce31854e5d900669e50c8"
     },
     {
       "path": "python/evoflow/_core.cp39-win_amd64.pyd",
-      "bytes": 3506688,
-      "sha256": "d880860c098aa787dd05574e1738e63973b3803f73d9309763a4e60d87b84dde"
+      "bytes": 3527680,
+      "sha256": "06630891262426afcb916059429a20b637c76e6a9b3cdb4d283b324d80629eb3"
     },
     {
       "path": "python/evoflow/_core.pyi",
-      "bytes": 49164,
-      "sha256": "ce94d314c9993e271a3817aa64d823651fe6dc8e9aab9240af1b7e1f7aa2e4ba"
+      "bytes": 49223,
+      "sha256": "c7835bfd13c8a43390d329e4c386c9016dc4fdce4818dfcec27c9e4dbf40f09a"
     },
     {
       "path": "python/evoflow/analysis.py",
@@ -1034,8 +1034,8 @@
     },
     {
       "path": "python/src/bind-app.cpp",
-      "bytes": 5646,
-      "sha256": "db7144229dc3f3310f411ea30aace9d0a7837c24da0b7a931976253aaacaabad"
+      "bytes": 5713,
+      "sha256": "cec02f7175da53f713e34413b4ebe8d329f9b7f9b5bbbba5be217309ce74b167"
     },
     {
       "path": "python/src/bind-config.cpp",
@@ -1044,13 +1044,13 @@
     },
     {
       "path": "python/src/bind-problem.cpp",
-      "bytes": 50556,
-      "sha256": "244ee32d2cd916f4358e73463f7928ae2703c6cafd5069d9f9b4d8cf04b03954"
+      "bytes": 50591,
+      "sha256": "048ab50eec11ce033147924efdf980424b1609276ce7658cb107195faf776468"
     },
     {
       "path": "python/src/bind-run.cpp",
-      "bytes": 19410,
-      "sha256": "91f6be90e663b772e02b47ca6398e786559bf87a18162d738f064642e04a1c90"
+      "bytes": 19651,
+      "sha256": "8498a373d40c109659a3a9b14f6dee57a1329186db9f4a93eae0efacda78aeb0"
     },
     {
       "path": "python/src/bind-template.cpp",
@@ -1134,13 +1134,13 @@
     },
     {
       "path": "src/app/app-facade.cpp",
-      "bytes": 10788,
-      "sha256": "a49e6c8922bc54aa1590ccc14d239d087f0bedb5e4f50cdb4e17c5ad83ad99f8"
+      "bytes": 11030,
+      "sha256": "35908d31f1bd57cc6e994744f0e5015ee4f3ef3c7adbd8097ce8cca9a706cbe9"
     },
     {
       "path": "src/app/app-facade.h",
-      "bytes": 5500,
-      "sha256": "8cd895aeabbf21e750af158bc493f0aee2703eb1660e70baec88a0cadae5d7a7"
+      "bytes": 5568,
+      "sha256": "a4d133b676b490722b2ab1cae13e6373d8032db84ebdf569a7699c122c1eaa84"
     },
     {
       "path": "src/app/component-catalog.cpp",
@@ -1400,7 +1400,7 @@
     {
       "path": "src/evoflow-version.h",
       "bytes": 741,
-      "sha256": "70f05adb4cfdab515636fb678d9ff00fd01092c850b3af0d6c8cd74724dffbe5"
+      "sha256": "f3f8a2ae5715b94e4a66b15cf650456e95343784e6f40827f06a8fd235bc7a30"
     },
     {
       "path": "src/evoflow.h",
@@ -1434,8 +1434,8 @@
     },
     {
       "path": "src/multiobjective/mo-util.h",
-      "bytes": 7001,
-      "sha256": "248ec5710087c14d42dee5c67959e37670c0ac3b6c932c78fa403967d976942b"
+      "bytes": 8519,
+      "sha256": "24ae970b9cb6e45bc85cbb5635092d187c2963c7667a7fb5f4bfdf0209a97429"
     },
     {
       "path": "src/optimizer/archive/best-archive.h",
@@ -1459,8 +1459,8 @@
     },
     {
       "path": "src/optimizer/config/config-setter.h",
-      "bytes": 31394,
-      "sha256": "f49588a4c9803bdbe7dc7d50611fb89d67c0a29633b75640b7366ea195ec8156"
+      "bytes": 31551,
+      "sha256": "ed17d5124ad725fe22102cc95c916e133d9c233fa340c17068eb1e7d87374d12"
     },
     {
       "path": "src/optimizer/config/configure-list.h",
@@ -1509,8 +1509,8 @@
     },
     {
       "path": "src/optimizer/generator/generator.h",
-      "bytes": 19367,
-      "sha256": "440798dfcd07f1b77268a89f8fd26f3b70cefaba4db4056ebdb8c8b20e469bfd"
+      "bytes": 22091,
+      "sha256": "ac7e303c00943a160a4cf6a7294562b3ed3754a9a29844e17cc62cc12f5c83a7"
     },
     {
       "path": "src/optimizer/individual/feature-setvelocity.h",
@@ -1539,8 +1539,8 @@
     },
     {
       "path": "src/optimizer/individual/set-velocity.h",
-      "bytes": 8445,
-      "sha256": "9a6f6e61feff34d08999a852cd83fcc0214f3bb914dc4e118c8f39c61b766cbf"
+      "bytes": 8190,
+      "sha256": "ea3936f5117a37eb33624f5682e4d4671ea1fe8c523637bc31088abe67b2a560"
     },
     {
       "path": "src/optimizer/orchestrate/component-wrappers.h",
@@ -1569,8 +1569,8 @@
     },
     {
       "path": "src/optimizer/orchestrate/optimizer.h",
-      "bytes": 12376,
-      "sha256": "8c1c071dc3b124527c033a7fd0ca9b1c4337c592c0f588187b71d346902a148e"
+      "bytes": 12437,
+      "sha256": "487747c63625fdc8c2790d63e18bfbb73f802e6ce013bb389737b23a47c5a32c"
     },
     {
       "path": "src/optimizer/population/individual-array.h",
@@ -1584,8 +1584,8 @@
     },
     {
       "path": "src/optimizer/population/subpopulation.h",
-      "bytes": 16423,
-      "sha256": "3e1f3fc6fafbd139ada7364a0c03605c28e670b506ec3f57cf097ec75233fb51"
+      "bytes": 15381,
+      "sha256": "697a3837c8153392031ea499bdff957e6119b2b424c72d4907a2c21a87e410c7"
     },
     {
       "path": "src/optimizer/selector/select-basic.h",
@@ -1594,8 +1594,8 @@
     },
     {
       "path": "src/optimizer/selector/select-family-competition.h",
-      "bytes": 4237,
-      "sha256": "4c4a093c9d5406294d19ae889995d7ad4705e6013f5adb9e01b3cb5f2267b98b"
+      "bytes": 4656,
+      "sha256": "c5dbb70b0132e9ad2b3a2d1ee743512f976f809d550989f2d7cd75c2d9df06ca"
     },
     {
       "path": "src/optimizer/selector/select-firework.h",
@@ -1614,8 +1614,8 @@
     },
     {
       "path": "src/optimizer/selector/select-rank-crowding.h",
-      "bytes": 4109,
-      "sha256": "43eea6209396dc6b85bd44533ef6e1f6202eba6876038e675886be40a17e4394"
+      "bytes": 4274,
+      "sha256": "8626442d3fe85667fe0ac7142f8661ce6d369338774d83244e71e4e223578cbe"
     },
     {
       "path": "src/optimizer/selector/select-scalar-replace.h",
@@ -1634,13 +1634,13 @@
     },
     {
       "path": "src/optimizer/solution-op/solution-initializer.h",
-      "bytes": 6726,
-      "sha256": "a5ddd764b17d8495e5633eb7f929dcb43a2f63bc70920b95ff35fcbc61e536a8"
+      "bytes": 6748,
+      "sha256": "2aeddd74c7b89dd03f0e041f25574f53070557059e8eabe624c3c8fa3eabd482"
     },
     {
       "path": "src/optimizer/solution-op/solution-repairman.h",
-      "bytes": 6126,
-      "sha256": "bdbb37b674da54899233605d4bb64abc5626834ea44a5fedac6cc567ed496b3f"
+      "bytes": 8226,
+      "sha256": "afe62f4606d45e8a8d83b93b0b7a48cebbce88eb8e3b5423206560e065492cda"
     },
     {
       "path": "src/optimizer/strategy/learning-strategies.h",
@@ -1649,8 +1649,8 @@
     },
     {
       "path": "src/optimizer/strategy/learning-strategy.h",
-      "bytes": 3768,
-      "sha256": "4735d2a19c73b5744b0ea2bb6f2ee2d7ace8a19edb6cb4f91f123317fd105b72"
+      "bytes": 3845,
+      "sha256": "1bfa6269aff113eda728608d36122a102d235363a948fb7e2beee29ec1196f9d"
     },
     {
       "path": "src/optimizer/strategy/lstrategy-abc.h",
@@ -1659,13 +1659,13 @@
     },
     {
       "path": "src/optimizer/strategy/lstrategy-aco.h",
-      "bytes": 34574,
-      "sha256": "adb1d5c0ee606d0bd8b3eff525f993373a8d048e91c96eee8d93d5f6aa2b1bee"
+      "bytes": 34219,
+      "sha256": "d0f8ed38bf1a1d08a4fdf0fc6dc7122a83d0524dee3b42f36fdfb19f79ce21ef"
     },
     {
       "path": "src/optimizer/strategy/lstrategy-active-two-opt.h",
-      "bytes": 15309,
-      "sha256": "fc2ce5bb934d52f1737be81d033c92e7738c43b0a5f25ee40ef5c1cdb3a9252a"
+      "bytes": 15463,
+      "sha256": "53b29d3ad858bd604d1e4055215f04cab44adf9f22d02a0e930ba87e2c9f148e"
     },
     {
       "path": "src/optimizer/strategy/lstrategy-alns.h",
@@ -1689,8 +1689,8 @@
     },
     {
       "path": "src/optimizer/strategy/lstrategy-bpso.h",
-      "bytes": 9214,
-      "sha256": "ca0c9a80a5125e7c36a16b4c648acfda5a7b2c73fb971a3bc0c51f8c6cfaf432"
+      "bytes": 9336,
+      "sha256": "4357dac8b81e16cfb409e0d03cf8ac81646e1123306f32e8fafaa375efb96d54"
     },
     {
       "path": "src/optimizer/strategy/lstrategy-bwo.h",
@@ -1709,8 +1709,8 @@
     },
     {
       "path": "src/optimizer/strategy/lstrategy-crossover-sequence.h",
-      "bytes": 27998,
-      "sha256": "a4eda443be3db96fb0551ec810a12c84b3b2db6af44442a252a6e2a0963f34e6"
+      "bytes": 28954,
+      "sha256": "1feabe585a3d2e95eae8d16464eff439b345d6f4a649aa752f9fa119e12f6c10"
     },
     {
       "path": "src/optimizer/strategy/lstrategy-crossover.h",
@@ -1759,8 +1759,8 @@
     },
     {
       "path": "src/optimizer/strategy/lstrategy-heuristic-edge-assembly.h",
-      "bytes": 13889,
-      "sha256": "af6bdd716d52728adb65c82f2bdce330a23c97ac1d4e71e8263f5952043e7356"
+      "bytes": 13799,
+      "sha256": "dfc0e62d79aeb3d09ea1501bd4c6ba526ad92c32fabccafb8506ae7e609d11e9"
     },
     {
       "path": "src/optimizer/strategy/lstrategy-ig.h",
@@ -1774,8 +1774,8 @@
     },
     {
       "path": "src/optimizer/strategy/lstrategy-info.h",
-      "bytes": 7784,
-      "sha256": "2007f153e899c469ecaefc417a32d7cc3a7923df2175f047f3c9e128a945c598"
+      "bytes": 8073,
+      "sha256": "4b5d33c1011ddc85edebe4c1961bf4328d7aa1ad59fef453e5fc480c7441c5e1"
     },
     {
       "path": "src/optimizer/strategy/lstrategy-jaya.h",
@@ -1789,8 +1789,8 @@
     },
     {
       "path": "src/optimizer/strategy/lstrategy-mutation.h",
-      "bytes": 40880,
-      "sha256": "78888f58b49b89b500edc52605ef921fb479651e9ce94e84f1d56fb9693550b1"
+      "bytes": 39657,
+      "sha256": "2ded53f16bc39aaec6562c8e15641144ee835bdaa732c5f5f8fb49182ec4afae"
     },
     {
       "path": "src/optimizer/strategy/lstrategy-pathrelink.h",
@@ -1809,8 +1809,8 @@
     },
     {
       "path": "src/optimizer/strategy/lstrategy-setpso.h",
-      "bytes": 14390,
-      "sha256": "7a3149b5c0c8ffb78c6567d1bd4d423471e7ba827815a282e45a37fbbca42d7f"
+      "bytes": 12846,
+      "sha256": "dc65289a65ee3349f977895d2828096e8d8de0b5a53b7f628b3397ea812a4146"
     },
     {
       "path": "src/optimizer/strategy/lstrategy-sinecosine.h",
@@ -1829,8 +1829,8 @@
     },
     {
       "path": "src/optimizer/strategy/lstrategy-tabu.h",
-      "bytes": 8186,
-      "sha256": "48b3f953b7b77fdee940d68a3402ad2bbf64c25cf72d60d2bcb1857e56b89cb8"
+      "bytes": 8278,
+      "sha256": "422fa850f4f381ab17ee8c9cfa5c91a396bdd9ca55d4afd1a05607f8832ac511"
     },
     {
       "path": "src/optimizer/strategy/lstrategy-tunicate.h",
@@ -2024,18 +2024,18 @@
     },
     {
       "path": "src/problem/constrain/domain_view.h",
-      "bytes": 14311,
-      "sha256": "d41f9f9ad7ddd2c7417511f2fcfd26bd8550bb312f23759fb632fb04c23ead58"
+      "bytes": 16296,
+      "sha256": "fdb87498f049ae71b99229dbe79358cc3a49b25b600ee7bf1ed800a4a01105e3"
     },
     {
       "path": "src/problem/constrain/evoflow-accumulate.h",
-      "bytes": 17822,
-      "sha256": "8e77bc76805c7c20b0ae932b702b77de072e3a3c37ab370b9af3a9b0736e7dc2"
+      "bytes": 18678,
+      "sha256": "0ed51cb776c56ddc9ebab6db5ad6926e72f5d54665fc9b5e59cf535cbb5c3146"
     },
     {
       "path": "src/problem/constrain/evoflow-cardinality.h",
-      "bytes": 10859,
-      "sha256": "0f2ed958036ce58194ffd1f503cff12b5cfd37b6629255e850aa5d3c20d68c10"
+      "bytes": 10936,
+      "sha256": "b3cd96d83bd8efade879b026278dcbf60679ea472a83b4b75c7c8d7730e3062a"
     },
     {
       "path": "src/problem/constrain/evoflow-constrain.h",
@@ -2054,8 +2054,8 @@
     },
     {
       "path": "src/problem/core/problem-handle.h",
-      "bytes": 12264,
-      "sha256": "e020fa55ef4156de0e8ae26dd422d561cd4aac41c2ab97c505d52f2a80de5873"
+      "bytes": 21055,
+      "sha256": "b1b6dc0a8d8ba91a12340cf96c24e751f96c3b80f88667ec4c19488eff34ba62"
     },
     {
       "path": "src/problem/core/problem-info.h",
@@ -2094,8 +2094,8 @@
     },
     {
       "path": "src/problem/heuristic/evoflow-inspiration.h",
-      "bytes": 17944,
-      "sha256": "c7ca9e57c3e77cf55de3896d10790b16b452aae869f29274ec74ea7b7705122b"
+      "bytes": 18132,
+      "sha256": "a83541a36b9b8a26a19fd10f547b92b3224e154d33d68f742f676854c3f1c8b1"
     },
     {
       "path": "src/problem/manager/constraint-manager.h",
@@ -2119,8 +2119,8 @@
     },
     {
       "path": "src/problem/objective/comparer.hpp",
-      "bytes": 4931,
-      "sha256": "403d4444dff4d509e042cbcdb54c808286c0182ab5ff1d9a65786017064d50b2"
+      "bytes": 4873,
+      "sha256": "ea5fc450f5ba20148ac89d6ebec880c1dbf87611239c97f71f90a01334904d53"
     },
     {
       "path": "src/problem/objective/objective.cpp",
@@ -2154,23 +2154,28 @@
     },
     {
       "path": "src/problem/template/pt-cflp.h",
-      "bytes": 7208,
-      "sha256": "b42e45b9c48c3b9714992db4fde20f5b1dfb216c7783609c24dee2a18df8ae44"
+      "bytes": 7694,
+      "sha256": "c18362b8ab9295957a21454830976162ccac2ffdb2f23a90931c2a4aad87eabb"
     },
     {
       "path": "src/problem/template/pt-cpmp.h",
-      "bytes": 19363,
-      "sha256": "6841471401cf2dbb0f676b05edd1ee4b7c328782108a36b7f014a13c890497dc"
+      "bytes": 20516,
+      "sha256": "07b15b3b10b0ece53711ebad427294384b8cd5987e78e34f1d1c178bbe109aff"
     },
     {
       "path": "src/problem/template/pt-cvrp.h",
-      "bytes": 15411,
-      "sha256": "70330f7fa27eabf1e3e1d18950801592d4f008dd718bcf7bb014e756904a8f04"
+      "bytes": 15842,
+      "sha256": "9ae2ddd5e62d15f20e6d93b02e941712c12a32decd295144ccd0e7d04f08ec9a"
     },
     {
       "path": "src/problem/template/pt-fjsp.h",
-      "bytes": 12930,
-      "sha256": "7bca17ed66444cb086e6a29db82b9df2f02003c8a394033e9e5fcf2f4af65a2f"
+      "bytes": 13928,
+      "sha256": "432fced4748d788a984ffe87df9362017683d0882b49413c5cf8263a658433bb"
+    },
+    {
+      "path": "src/problem/template/pt-index-decode.h",
+      "bytes": 1043,
+      "sha256": "d849fdd9b9225ae7657808afde302804d168f3017c5123431465eae80789732a"
     },
     {
       "path": "src/problem/template/pt-instance-path.h",
@@ -2194,13 +2199,13 @@
     },
     {
       "path": "src/problem/template/pt-qap.h",
-      "bytes": 15423,
-      "sha256": "af8181bb376f4ebd6e04a5692d00d4544699cde0d1c10564c8e3c7cae51750e0"
+      "bytes": 15823,
+      "sha256": "ea63218407983163e219d943f9bf419f69a8effaabb4cbae7b2de682b472e5e4"
     },
     {
       "path": "src/problem/template/pt-sr.h",
-      "bytes": 17919,
-      "sha256": "6dde831a2cb4b79cb70b4e51a261367a32da68de52f2d824f3ae2024d831cf32"
+      "bytes": 18469,
+      "sha256": "9a0c56f3a645735b02c21c71277c2a7dda96b97660dd77db3707f276619f06fb"
     },
     {
       "path": "src/problem/template/pt-stp.h",
@@ -2209,13 +2214,13 @@
     },
     {
       "path": "src/problem/template/pt-tsp.h",
-      "bytes": 15770,
-      "sha256": "f10d59d68bb34e712853a9f2fc7e97c3767fbbad9925321cae03bd9cab595581"
+      "bytes": 15952,
+      "sha256": "d6bdc220ced5b6e649082083a51b8cf7da8d53d34ad9e5aee3ca22cb2baa2428"
     },
     {
       "path": "src/problem/template/pt-wfs.h",
-      "bytes": 32390,
-      "sha256": "de568eaa8ee8f97f5067d9cbc0043fac72fc44b1ff0190918fa826f3751a983b"
+      "bytes": 33856,
+      "sha256": "b88d8ea371180d6c31c0c03d5b84fc968a8ad437d422651845a9ef5db2b15294"
     },
     {
       "path": "src/problem/variable/variable.cpp",
@@ -6224,8 +6229,8 @@
     },
     {
       "path": "发布日志.md",
-      "bytes": 6458,
-      "sha256": "b51a5745fd1c3962dafbd7485da5256750c8fb8f138784a0f5d9926328cb6b0a"
+      "bytes": 6842,
+      "sha256": "a7c6c129d88fc0913cfea2fc2c03410ab2c759f40ed959349ee76fed20fa50db"
     },
     {
       "path": "未来更新计划.md",
@@ -6234,31 +6239,28 @@
     }
   ],
   "binaries_included": true,
-  "build_source_manifest_sha256": "f8b69337f2cfb14df2283d7b78eec28ebf1cd7045e2216795c1539e2e16d8d91",
-  "published_source_snapshot_sha256": "06d1c0673718bbfa79519848d6d7d51b7363eff75d123ee8b10c1a5694c5988a",
+  "build_source_manifest_sha256": "23b57ff4e3aee657fdf2a21bf203cdb7de88977244f36ac810106c8dc5177bd7",
+  "published_source_snapshot_sha256": "6e9e391cd8138d421f5c9da0299ce84332a3d98453b586cdc18d28e213046a89",
   "binary_provenance": {
-    "origin": "Verified 3.0.2.3 development-source build; reused without rebuilding after comment-only preparation.",
+    "origin": "Verified 3.0.3.1 development-source build; reused without rebuilding after comment-only preparation.",
     "rebuilt_after_comment_cleanup": false,
-    "validated_binary_inventory_sha256": "1d8fb6f09df50dc66992faaeb3db44dc3ae44215946f86e02db2e6baacd48d07",
-    "first_party_token_equivalence_files": 247,
-    "preprocessor_directive_equivalence_files": 247,
+    "validated_binary_inventory_sha256": "deb7eee1dc117a06f46f2718c4d1505d8d410c494f8f5f720017950330808085",
+    "first_party_token_equivalence_files": 248,
+    "preprocessor_directive_equivalence_files": 248,
     "python_ast_equivalence_files": 22,
-    "compiler_preprocessing_pairs": 12,
-    "normalization": "Only source-root prefixes in compiler-expanded file-path string literals were normalized; all other tokens and line numbers were compared exactly."
+    "compiler_preprocessing_pairs": 18,
+    "normalization": "MSVC /EP; normalize escaped source-root paths, omit blank lines and strip trailing horizontal whitespace. Compare the remaining output byte for byte."
   },
   "validation": {
-    "development_windows_cpp": {
-      "passed": 188,
-      "failed": 0,
-      "flaky_retried": 0
-    },
+    "development_cli_checks": 6,
+    "development_in_place_checks": 11,
     "development_python_abi_test_runs": {
-      "passed": 95,
+      "passed": 100,
       "failed": 0
     },
     "candidate_cli_checks": 12,
     "candidate_python_test_runs": 20,
-    "candidate_python_checks": 525,
+    "candidate_python_checks": 555,
     "candidate_cli_three_seed_runs": 9,
     "candidate_python_three_seed_workflows": 60,
     "public_cmake_entry_configure": true,
@@ -6275,9 +6277,9 @@
     "historical_download_archives_replaced": false
   },
   "preparation_provenance": {
-    "date": "2026-11-26",
-    "target_head_at_read_only_snapshot": "04af85ecf26d5bc4c44c61ded8988bc746e1e266",
-    "previous_manifest_sha256": "b766679d932202d8c7b18208512e168a95e8f0ea78c89730aebff9f013506b53",
+    "date": "2026-12-28",
+    "target_head_at_read_only_snapshot": "693741b1648cca446d64e72d59cad9db93d60585",
+    "previous_manifest_sha256": "7eacff8692e5542fbde273e9650eb425f59a0a7cf5a7cd5985ef3a45eb809774",
     "target_written": false,
     "published": false
   }

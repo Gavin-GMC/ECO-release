@@ -35,12 +35,12 @@ namespace EvoFlow
         std::deque<std::vector<int>> _tabu;        // 全局禁忌表:最近移动的变化位置集
         static const int MAX_RETRY = 20;
 
-        static std::vector<int> moveFeature(Individual* parent, Individual* child)
+        static std::vector<int> moveFeature(Individual* parent, Individual* child, ProblemHandle* h)
         {
             std::vector<int> feat;                 // 变化位置集(升序)
             int n = child->getSolutionSize();
             for (int d = 0; d < n; d++)
-                if (parent->solution.result[d] != child->solution.result[d]) feat.push_back(d);
+                if (h->choiceDiscretized(d, parent->solution.result[d]) != h->choiceDiscretized(d, child->solution.result[d])) feat.push_back(d);
             return feat;
         }
         bool isTabu(const std::vector<int>& feat) const
@@ -66,10 +66,10 @@ namespace EvoFlow
             for (int attempt = 0; attempt < MAX_RETRY; attempt++)
             {
                 _inner->getNewIndividual(child, parent, lo, h);       // 黑盒变异产候选(整体)
-                std::vector<int> feat = moveFeature(parent, child);
+                std::vector<int> feat = moveFeature(parent, child, h);
                 if (feat.empty() || !isTabu(feat)) { pushTabu(feat); return; }   // 非禁忌 → 采纳 + 记忆
             }
-            pushTabu(moveFeature(parent, child));   // 重试超限:接受最后一个(兜底,防死循环)
+            pushTabu(moveFeature(parent, child, h));   // 重试超限:接受最后一个(兜底,防死循环)
         }
     };
 
@@ -104,7 +104,7 @@ namespace EvoFlow
             if (pos < 0) pos = EvoFlow::get_int(0, n - 1);   // 全禁忌:兜底随机
 
             // 点变异:该维取值域内随机值(循环确保 ≠ 原值 → 构成移动;二元域下即翻转)
-            double old_v = child->solution.result[pos], v = old_v;
+            double old_v = h->choiceDiscretized(pos, child->solution.result[pos]), v = old_v;
             for (int t = 0; t < 10 && v == old_v; t++) v = h->getRandomChoiceInspace(pos);
             child->solution.result[pos] = v;
             _tabu_pos.push_back(pos);
@@ -120,7 +120,7 @@ namespace EvoFlow
                                  {"tenure", ParamKind::Int,  1, 10000, false, 7, 7} },
                                // next:下一级 = **内层算子自己的完整模板**(schema 由本级 `inner` 的取值决定,指向另一个组件)。
                                //   与本 Entry 的 pre/post **同形** —— 它们也按 inner 委托内层(create/preAssert/postAssert 均 p+2)。
-                               //   v1.4.6.7:模板自包含后,此处原样返回内层模板即**连同其自身的 next 一并带入** →
+                               //   模板自包含后,此处原样返回内层模板即**连同其自身的 next 一并带入** →
                                //   内层若也有 next(如内层为 ALNS),会被解析方继续逐级展开,**无需在此手写递归**。
                                //   my_para 为本级切片 → inner 在 my_para[0];内层参数从本级偏移 2 起(与 create 的 p+2 一致)。
                                [](const double* my_para, size_t n) -> ParameterTemplate {

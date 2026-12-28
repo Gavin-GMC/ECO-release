@@ -267,6 +267,7 @@ namespace
         {
             for (std::size_t i = 0; i < _description.variables.size(); ++i)
                 _variable_ids[_description.variables[i].name] = static_cast<int>(i);
+            _builder = std::make_unique<ProblemHandle>(*_handle);
             _construction.setDecoder(_handle->getSolutionDecoder());
             reset_construction(py::none());
         }
@@ -280,7 +281,6 @@ namespace
                 try { _handle->solutionEvaluate(solution); }
                 catch (...) { failure = std::current_exception(); }
             }
-            _handle->setResult(_construction);
             if (failure) std::rethrow_exception(failure);
             return std::vector<double>(solution.fitness,
                                        solution.fitness + _handle->getObjectNumber());
@@ -301,6 +301,7 @@ namespace
             require_objectives(objectives);
             Solution solution = make_solution(values);
             std::copy(objectives.begin(), objectives.end(), solution.fitness);
+            _handle->interpretValues(solution.result);
             return _handle->getSolutionDecoder()->toString(
                 solution.result, solution.fitness, full);
         }
@@ -308,21 +309,13 @@ namespace
         double constraint_violation(const std::vector<double>& values)
         {
             Solution solution = make_solution(values);
-            double result;
-            try { result = _handle->constraintViolation(solution); }
-            catch (...) { _handle->setResult(_construction); throw; }
-            _handle->setResult(_construction);
-            return result;
+            return _handle->constraintViolation(solution);
         }
 
         bool is_legal(const std::vector<double>& values)
         {
             Solution solution = make_solution(values);
-            bool result;
-            try { result = _handle->solutionLegality(solution); }
-            catch (...) { _handle->setResult(_construction); throw; }
-            _handle->setResult(_construction);
-            return result;
+            return _handle->solutionLegality(solution);
         }
 
         void set_environment(const py::object& variable, const std::vector<double>& values)
@@ -332,6 +325,7 @@ namespace
             if (static_cast<int>(values.size()) != length)
                 throw py::value_error("environment value count does not match variable length");
             _handle->changeEnv(values.data(), id);
+            _builder->changeEnv(values.data(), id);
         }
 
         void reset_construction(const py::object& initial)
@@ -341,8 +335,8 @@ namespace
             else values = py::cast<std::vector<double>>(initial);
             require_values(values);
             std::copy(values.begin(), values.end(), _construction.result);
-            _handle->setResult(_construction);
-            _handle->constrainReset();
+            _builder->prepareConstruction(_construction.result);
+            _builder->constrainReset();
         }
 
         std::vector<double> construction_values()
@@ -354,14 +348,18 @@ namespace
         bool check_choice(int dimension_id, double value)
         {
             require_dimension(dimension_id);
-            return _handle->constrainCheck(dimension_id, value);
+            return _builder->constrainCheck(dimension_id, value);
         }
 
         void commit_choice(int dimension_id, double value)
         {
             require_dimension(dimension_id);
+            double actual;
+            if (!_builder->tryInterpretChoice(dimension_id, value, actual) ||
+                !_builder->checkInterpretedChoice(dimension_id, actual))
+                throw py::value_error("Cannot commit an invalid or infeasible decision");
             _construction[dimension_id] = value;
-            _handle->constrainChange(dimension_id, value);
+            _builder->commitInterpretedChoice(dimension_id, actual);
         }
 
         std::vector<double> feasible_choices(int dimension_id)
@@ -369,7 +367,7 @@ namespace
             require_dimension(dimension_id);
             double* raw = nullptr;
             int size = 0;
-            _handle->getFeasibleList(dimension_id, raw, size);
+            _builder->getFeasibleList(dimension_id, raw, size);
             std::unique_ptr<double[]> values(raw);
             if (size <= 0) return {};
             return std::vector<double>(values.get(), values.get() + size);
@@ -383,7 +381,7 @@ namespace
             if (size)
             {
                 py::gil_scoped_release release;
-                _handle->getPrioriChoice(dimension_id, size, result.data());
+                _builder->getPrioriChoice(dimension_id, size, result.data());
             }
             return result;
         }
@@ -392,14 +390,14 @@ namespace
         {
             require_dimension(dimension_id);
             py::gil_scoped_release release;
-            return _handle->getChoiceHeuristic(dimension_id, choice);
+            return _builder->getChoiceHeuristic(dimension_id, choice);
         }
 
         double priori_choice(int dimension_id)
         {
             require_dimension(dimension_id);
             py::gil_scoped_release release;
-            return _handle->getPrioriChoice(dimension_id);
+            return _builder->getPrioriChoice(dimension_id);
         }
 
         std::vector<double> greedy_solution()
@@ -413,7 +411,6 @@ namespace
                 try { _handle->getGreedyResult(result); }
                 catch (...) { failure = std::current_exception(); }
             }
-            _handle->setResult(_construction);
             if (failure) std::rethrow_exception(failure);
             return std::vector<double>(result.result, result.result + dimension());
         }
@@ -500,15 +497,15 @@ namespace
         int choice_count(int dimension_id)
         {
             require_dimension(dimension_id);
-            return _handle->getChoiceNumber(dimension_id);
+            return _builder->getChoiceNumber(dimension_id);
         }
         double close_choice(int dimension_id, double value)
         {
-            require_dimension(dimension_id); return _handle->getCloseChoice(dimension_id, value);
+            require_dimension(dimension_id); return _builder->getCloseChoice(dimension_id, value);
         }
         double boundary_choice(int dimension_id, bool left)
         {
-            require_dimension(dimension_id); return _handle->getBoundaryChoice(dimension_id, left);
+            require_dimension(dimension_id); return _builder->getBoundaryChoice(dimension_id, left);
         }
         double random_choice(int dimension_id)
         {
@@ -516,7 +513,7 @@ namespace
         }
         double random_choice_inspace(int dimension_id)
         {
-            require_dimension(dimension_id); return _handle->getRandomChoiceInspace(dimension_id);
+            require_dimension(dimension_id); return _builder->getRandomChoiceInspace(dimension_id);
         }
         double snap_choice(int dimension_id, double value)
         {
@@ -550,7 +547,7 @@ namespace
             return result;
         }
 
-        std::unique_ptr<ProblemHandle> _handle;
+        std::unique_ptr<ProblemHandle> _handle, _builder;
         App::ProblemDescription _description;
         std::unordered_map<std::string, int> _variable_ids;
         Solution _construction;

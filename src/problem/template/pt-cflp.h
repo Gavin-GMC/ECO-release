@@ -8,7 +8,9 @@
 
 #pragma once
 #include"problem-template-registry.h"
-#include "pt-instance-path.h"   // v1.4.9:load 路径自适应(短名/完整路径)
+#include "pt-index-decode.h"
+#include <limits>
+#include "pt-instance-path.h"   // load 路径自适应(短名/完整路径)
 #include "problem.h"
 #include <fstream>
 #include <sstream>
@@ -36,7 +38,14 @@ namespace EvoFlow
             {
                 std::vector<char> open(F, 0);
                 double cost = 0;
-                for (int i = 0; i < M; ++i) { int j = static_cast<int>(a[0][i] + 0.5); cost += c[i * F + j]; open[j] = 1; }
+                for (int i = 0; i < M; ++i)
+                {
+                    int j;
+                    if (!pt_detail::tryDecodeIndex<pt_detail::IndexDecodeMode::Nearest>(a[0][i], F, j))
+                        return std::numeric_limits<double>::max() / 4.0;
+                    cost += c[size_t(i) * F + j];
+                    open[j] = 1;
+                }
                 for (int j = 0; j < F; ++j) if (open[j]) cost += fcost[j];   // 已开设施的开设成本
                 return cost;
             }
@@ -44,12 +53,15 @@ namespace EvoFlow
         };
         struct nearestFunc : eccalcul_functor   // 偏好分配成本最低的设施
         {
-            int F; std::vector<double> c;
-            nearestFunc(int f, std::vector<double> cc) : F(f), c(std::move(cc)) {}
+            int F, M; std::vector<double> c;
+            nearestFunc(int f, int m, std::vector<double> cc) : F(f), M(m), c(std::move(cc)) {}
             double operator()(double** in) const
             {
-                int i = static_cast<int>(in[0][0] + 0.5), j = static_cast<int>(in[1][0] + 0.5);
-                return -c[i * F + j];
+                int i, j;
+                if (!pt_detail::tryDecodeIndex<pt_detail::IndexDecodeMode::Exact>(in[0][0], M, i) ||
+                    !pt_detail::tryDecodeIndex<pt_detail::IndexDecodeMode::Nearest>(in[1][0], F, j))
+                    return std::numeric_limits<double>::lowest();
+                return -c[size_t(i) * F + j];
             }
             eccalcul_functor* copy() { return new nearestFunc(*this); }
         };
@@ -65,7 +77,7 @@ namespace EvoFlow
                      std::vector<double> dem, std::vector<double> c)
         { _F = F; _M = M; _cap = std::move(cap); _fcost = std::move(fcost); _dem = std::move(dem); _c = std::move(c); }
 
-        // v1.4.9(T-SAVE):回写 EvoFlow 格式 _pdata/cflp/<name>.cflp,含统一行号规范(每行前导 1-based 索引)。overwrite=false 不覆盖。
+        // 回写 EvoFlow 格式 _pdata/cflp/<name>.cflp,含统一行号规范(每行前导 1-based 索引)。overwrite=false 不覆盖。
         void save(bool overwrite = false) override
         {
             std::string path = "_pdata/cflp/" + _name + ".cflp";
@@ -89,7 +101,7 @@ namespace EvoFlow
             costFunc cf(_F, _M, _fcost, _c);
             back->addObjective("cost", 1, true, "x", &cf);                           // 最小化 分配+开设 成本
             back->addConstrainCapacity("x", _cap.data(), _F, _dem.data(), _M, pen, "cost");  // 设施容量(硬:构造期缩减+violation 兜底)
-            nearestFunc nf(_F, _c);
+            nearestFunc nf(_F, _M, _c);
             back->addInspirationFunc("x", "x", &nf);
             return back;
         }
@@ -103,7 +115,7 @@ namespace EvoFlow
             std::vector<double> cap, fcost, dem, c;
             auto need = [&](bool needM) -> bool   // 段必须在 FACILITIES/CUSTOMERS 计数之后
             { if (F <= 0 || (needM && M <= 0)) { sys_logger.error("CFLP '" + name + "': section before FACILITIES/CUSTOMERS"); return false; } return true; };
-            // 统一行号规范(v1.4.9):每逻辑行以 1-based 索引开头(读入即忽略)。向量=每元素一行 `idx val`;矩阵=每行 `idx v0..v_{cols-1}`。
+            // 统一行号规范:每逻辑行以 1-based 索引开头(读入即忽略)。向量=每元素一行 `idx val`;矩阵=每行 `idx v0..v_{cols-1}`。
             std::string idx;
             auto rdv = [&](std::vector<double>& v, int n) { v.assign(n, 0); for (int i = 0; i < n && ok; ++i) if (!(f >> idx >> v[i])) ok = false; };
             auto rdm = [&](std::vector<double>& v, int rows, int cols) { v.assign((size_t)rows * cols, 0); for (int r = 0; r < rows && ok; ++r) { if (!(f >> idx)) { ok = false; break; } for (int cc = 0; cc < cols && ok; ++cc) if (!(f >> v[(size_t)r * cols + cc])) ok = false; } };

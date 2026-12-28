@@ -8,6 +8,7 @@
 #include <vector>
 #include <cstring>
 #include <string>
+#include "domain_view.h"
 #include "solution-decoder.h"   // ElementNote / VariableType
 #include "evoflow-rand.h"          // EvoFlow::get_int(消费方 ini 用)
 
@@ -18,6 +19,7 @@ namespace EvoFlow
     {
     private:
         static constexpr double threshold = 1e-3;
+        DecisionGrid _grid;
         double _low_bound;
         double _accuracy;
 
@@ -54,6 +56,7 @@ namespace EvoFlow
 
         SetVelocity(const ElementNote& note, int variable_size)
         {
+            _grid = DecisionGrid(note._lowbound, note._upbound, note._accuracy);
             switch (note._type)
             {
             case VariableType::discrete:
@@ -63,11 +66,13 @@ namespace EvoFlow
                 pre_base = false;
                 bidiagraph = false;
                 demension = variable_size;
-                choice = (note._upbound - note._lowbound) / note._accuracy + 1;
+                choice = _grid.matrixSize();
+                if (demension > (std::numeric_limits<int>::max)() / choice)
+                    throw std::length_error("Decision matrix too large");
                 int size = demension * choice;
                 velocity = new double[size];
                 velocityIndex = new int[size];
-                velocityIndex_Size = new int[demension]();   // 零初始化(修复:原未清零,damping 先于 velocityIndexUpdate 时读 garbage → OOB,SetPSO 暴露)
+                velocityIndex_Size = new int[demension]();   // 零初始化
                 for (int j = 0; j < size; j++) velocity[j] = 0;
                 _low_bound = note._lowbound;
                 _accuracy = note._accuracy;
@@ -79,8 +84,10 @@ namespace EvoFlow
                 name = note._name;
                 pre_base = true;
                 bidiagraph = false;
-                demension = (note._upbound - note._lowbound) / note._accuracy + 1;
-                choice = (note._upbound - note._lowbound) / note._accuracy + 1;
+                demension = _grid.matrixSize();
+                choice = _grid.matrixSize();
+                if (demension > (std::numeric_limits<int>::max)() / choice)
+                    throw std::length_error("Decision matrix too large");
                 int size = demension * choice;
                 velocity = new double[size];
                 velocityIndex = new int[size];
@@ -95,8 +102,10 @@ namespace EvoFlow
                 name = note._name;
                 pre_base = true;
                 bidiagraph = true;
-                demension = (note._upbound - note._lowbound) / note._accuracy + 1;
-                choice = (note._upbound - note._lowbound) / note._accuracy + 1;
+                demension = _grid.matrixSize();
+                choice = _grid.matrixSize();
+                if (demension > (std::numeric_limits<int>::max)() / choice)
+                    throw std::length_error("Decision matrix too large");
                 int size = demension * choice;
                 velocity = new double[size];
                 velocityIndex = new int[size];
@@ -130,21 +139,7 @@ namespace EvoFlow
 
         bool tryChoice2Cid(double choice_, int& cid) const
         {
-            cid = -1;
-            if (!std::isfinite(choice_) || !std::isfinite(_low_bound) ||
-                !std::isfinite(_accuracy) || _accuracy <= 0.0 || choice <= 0)
-                return false;
-
-            const double high = _low_bound + _accuracy * (choice - 1);
-            if (!std::isfinite(high) || choice_ < _low_bound || choice_ > high)
-                return false;
-
-            const double scaled = (choice_ - _low_bound) / _accuracy;
-            if (!std::isfinite(scaled) || scaled < 0.0 || scaled > static_cast<double>(choice - 1))
-                return false;
-
-            cid = static_cast<int>(scaled);
-            return cid >= 0 && cid < choice;
+            return _grid.index(choice_, choice, cid);
         }
 
         int choice2Cid(double choice_)
@@ -152,7 +147,7 @@ namespace EvoFlow
             int cid;
             return tryChoice2Cid(choice_, cid) ? cid : -1;
         }
-        double cid2Choice(int cid)         { return _low_bound + _accuracy * cid; }
+        double cid2Choice(int cid)         { return (std::min)(_grid.hi, _low_bound + _accuracy * cid); }
 
         int trans2Did(int demension_, double prechoice)
         {
@@ -211,6 +206,7 @@ namespace EvoFlow
         SetVelocity* copy()
         {
             SetVelocity* back = new SetVelocity();
+            back->_grid = _grid;
             back->_low_bound = _low_bound;
             back->_accuracy = _accuracy;
             back->name = name;

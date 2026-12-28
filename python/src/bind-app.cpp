@@ -99,7 +99,8 @@ void bind_app(py::module_& module)
     py::class_<App::RunSolution>(module, "RunSolution")
         .def_readonly("fitness", &App::RunSolution::fitness)
         .def_readonly("objectives", &App::RunSolution::objectives)
-        .def_readonly("text", &App::RunSolution::text);
+        .def_readonly("text", &App::RunSolution::text)
+        .def_readonly("raw_values", &App::RunSolution::raw_values);
 
     py::class_<App::RunRoundResult>(module, "RunRoundResult")
         .def_readonly("run", &App::RunRoundResult::run)

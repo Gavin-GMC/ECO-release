@@ -144,6 +144,11 @@ namespace EvoFlow
     // Resource-track kernel (full version)
     // ===============================================================
 
+    inline bool accumulate_id(double v, size_t count)
+    {
+        return v >= 0.0 && v < double(count) && v == std::trunc(v);
+    }
+
     // Abstract track: { state, update rule, bounds }, evolving along the sequence.
     // Protocol: reset() -> commit(k,v) in ascending k (returns step excess);
     //           probe(k,v) const = read-only trial excess given prior commits.
@@ -152,6 +157,9 @@ namespace EvoFlow
     public:
         virtual ~ResourceTrack() {}
         virtual void reset() = 0;
+        virtual bool ready(int) const { return true; }
+        virtual bool accepts(double) const { return true; }
+        virtual bool prepare(int k, double v) { return probe(k, v) <= 0.0; }
         virtual double commit(int k, double v) = 0;        // advance state, return step excess
         virtual double probe(int k, double v) const = 0;   // read-only trial step excess
         virtual ResourceTrack* clone() const = 0;
@@ -164,19 +172,25 @@ namespace EvoFlow
         std::vector<double> _delta;     // [node] increment (may be ±)
         double _L, _U, _init;
         double _run;                    // fixed-prefix accumulated level
+        int _next = 0;
     public:
         CapacityTrack(std::vector<double> delta_by_value, double L, double U, double init)
             : _delta(std::move(delta_by_value)), _L(L), _U(U), _init(init), _run(init) {}
 
-        void reset() override { _run = _init; }
+        void reset() override { _run = _init; _next = 0; }
+        bool ready(int k) const override { return k == _next; }
+        bool accepts(double v) const override { return accumulate_id(v, _delta.size()); }
 
-        double commit(int, double v) override
+        double commit(int k, double v) override
         {
+            if (!ready(k) || !accepts(v)) return 1.0;
+            ++_next;
             _run += _delta[static_cast<int>(v)];
             return accumulate_excess(_run, _L, _U);
         }
-        double probe(int, double v) const override
+        double probe(int k, double v) const override
         {
+            if (!ready(k) || !accepts(v)) return 1.0;
             return accumulate_excess(_run + _delta[static_cast<int>(v)], _L, _U);
         }
         ResourceTrack* clone() const override { return new CapacityTrack(*this); }
@@ -195,12 +209,22 @@ namespace EvoFlow
         std::vector<int>    _node;
         std::vector<double> _avail;
 
-        double finish_at(int i, int ni) const
+        // 仅复用本轨道同一状态下的最近一次试算。probe 仍只读，reset/commit 使试算失效。
+        int _trialTask = -1;
+        double _trialNode = 0, _trialFinish = 0;
+
+        bool finish_at(int i, double v, double& f) const
         {
-            double ready = 0.0;
+            if (i < 0 || i >= _n || !accepts(v)) return false;
+            const int ni = static_cast<int>(v);
+            double start = 0.0;
             for (int p : _pred[i])
-                ready = std::max(ready, _finish[p] + _comm.of(p, i, _node[p], ni));
-            return std::max(ready, _avail[ni]) + _exec[i][ni];
+            {
+                if (p < 0 || p >= i || _node[p] < 0) return false;
+                start = std::max(start, _finish[p] + _comm.of(p, i, _node[p], ni));
+            }
+            f = std::max(start, _avail[ni]) + _exec[i][ni];
+            return true;
         }
     public:
         TimeTrack(int node_count,
@@ -215,28 +239,54 @@ namespace EvoFlow
 
         void reset() override
         {
+            _trialTask = -1;
             std::fill(_finish.begin(), _finish.end(), 0.0);
             std::fill(_node.begin(),   _node.end(),   -1);
             std::fill(_avail.begin(),  _avail.end(),  0.0);
         }
 
+        bool ready(int i) const override
+        {
+            if (i < 0 || i >= _n) return false;
+            if (i == _trialTask) return true;
+            for (int p : _pred[i])
+                if (p < 0 || p >= i || _node[p] < 0) return false;
+            return true;
+        }
+        bool accepts(double v) const override { return accumulate_id(v, _node_count); }
+
+        bool prepare(int i, double v) override
+        {
+            _trialTask = -1;
+            if (!finish_at(i, v, _trialFinish)) return false;
+            _trialTask = i;
+            _trialNode = v;
+            return _trialFinish <= _deadline[i];
+        }
+
         double commit(int i, double v) override
         {
+            double f;
+            if (_trialTask >= 0 && _trialTask == i && _trialNode == v)
+                f = _trialFinish;
+            else if (!finish_at(i, v, f)) return 1.0;
+            _trialTask = -1;
             const int ni = static_cast<int>(v);
-            const double f = finish_at(i, ni);
             _finish[i] = f; _node[i] = ni; _avail[ni] = f;
             return accumulate_excess(f, -std::numeric_limits<double>::infinity(), _deadline[i]);
         }
         double probe(int i, double v) const override
         {
-            return accumulate_excess(finish_at(i, static_cast<int>(v)),
+            double f;
+            if (!finish_at(i, v, f)) return 1.0;
+            return accumulate_excess(f,
                                      -std::numeric_limits<double>::infinity(), _deadline[i]);
         }
         ResourceTrack* clone() const override { return new TimeTrack(*this); }
     };
 
     // ===============================================================
-    // Simplified single-scenario constraints (independent of the kernel)
+    // Single-scenario constraints
     // ===============================================================
 
     // VRP load / inventory: capacity-type, ⊕ = +.
@@ -248,29 +298,33 @@ namespace EvoFlow
         std::vector<double> _delta;   // [node] per-value increment (may be ±)
         double _L, _U, _init;
         double _run;                  // accumulated level of the fixed prefix
+        int _next = 0;
     public:
         ConstrainSequenceAccumulate(double penalty_w, std::vector<double> delta_by_value,
                                     double lower, double upper, double init = 0.0)
             : Constrain(penalty_w), _delta(std::move(delta_by_value)),
               _L(lower), _U(upper), _init(init), _run(init) {}
 
-        void ini() override { _run = _init; }
+        void ini() override { _run = _init; _next = 0; }
 
-        bool meet(int, double v) override
+        bool meet(int k, double v) override
         {
+            if (k != _next || !accumulate_id(v, _delta.size())) return false;
             return accumulate_excess(_run + _delta[static_cast<int>(v)], _L, _U) <= 0.0;
         }
 
-        void update(int, double v) override
+        void update(int k, double v) override
         {
+            if (k != _next || !accumulate_id(v, _delta.size())) return;
+            ++_next;
             _run += _delta[static_cast<int>(v)];     // advance prefix (relies on in-order update)
         }
 
-        void regionReduction(int, domain_view& region) override
+        void regionReduction(int k, domain_view& region) override
         {
+            if (k != _next) { region.set.clear(); return; }
             for (double v : region.enumerate())
-                if (accumulate_excess(_run + _delta[static_cast<int>(v)], _L, _U) > 0.0)
-                    region.remove_point(v);
+                if (!meet(k, v)) region.remove_point(v);
         }
 
         double violation(double* x, int n) override
@@ -278,6 +332,7 @@ namespace EvoFlow
             double level = _init, tot = 0.0;
             for (int k = 0; k < n; ++k)
             {
+                if (!accumulate_id(x[k], _delta.size())) return tot + (n - k);
                 level += _delta[static_cast<int>(x[k])];
                 tot   += accumulate_excess(level, _L, _U);
             }
@@ -295,23 +350,7 @@ namespace EvoFlow
     class ConstrainScheduleAccumulate final : public Constrain
     {
     private:
-        int _n, _node_count;
-        std::vector<std::vector<int>>    _pred;
-        std::vector<std::vector<double>> _exec;      // [i][node]
-        CommModel                        _comm;
-        std::vector<double>              _deadline;
-
-        std::vector<double> _finish;   // [i]
-        std::vector<int>    _node;      // [i], -1 = unassigned
-        std::vector<double> _avail;     // [node]
-
-        double finish_at(int i, int ni) const
-        {
-            double ready = 0.0;
-            for (int p : _pred[i])
-                ready = std::max(ready, _finish[p] + _comm.of(p, i, _node[p], ni));
-            return std::max(ready, _avail[ni]) + _exec[i][ni];
-        }
+        TimeTrack _time;
 
     public:
         ConstrainScheduleAccumulate(double penalty_w, int node_count,
@@ -320,35 +359,17 @@ namespace EvoFlow
                                     CommModel                        comm,
                                     std::vector<double>              deadline)
             : Constrain(penalty_w),
-              _n(static_cast<int>(exec.size())), _node_count(node_count),
-              _pred(std::move(pred)), _exec(std::move(exec)), _comm(std::move(comm)),
-              _deadline(std::move(deadline)),
-              _finish(_n, 0.0), _node(_n, -1), _avail(node_count, 0.0) {}
+              _time(node_count, std::move(pred), std::move(exec), std::move(comm), std::move(deadline)) {}
 
-        void ini() override
-        {
-            std::fill(_finish.begin(), _finish.end(), 0.0);
-            std::fill(_node.begin(),   _node.end(),   -1);
-            std::fill(_avail.begin(),  _avail.end(),  0.0);
-        }
-
-        bool meet(int i, double v) override
-        {
-            return finish_at(i, static_cast<int>(v)) <= _deadline[i];
-        }
-
-        void update(int i, double v) override
-        {
-            const int ni = static_cast<int>(v);
-            const double f = finish_at(i, ni);
-            _finish[i] = f; _node[i] = ni; _avail[ni] = f;
-        }
+        void ini() override { _time.reset(); }
+        bool meet(int i, double v) override { return _time.prepare(i, v); }
+        void update(int i, double v) override { _time.commit(i, v); }
 
         void regionReduction(int i, domain_view& region) override
         {
+            if (!_time.ready(i)) { region.set.clear(); return; }
             for (double v : region.enumerate())
-                if (finish_at(i, static_cast<int>(v)) > _deadline[i])
-                    region.remove_point(v);
+                if (!meet(i, v)) region.remove_point(v);
         }
 
         double violation(double* x, int n) override
@@ -356,12 +377,7 @@ namespace EvoFlow
             ini();
             double tot = 0.0;
             for (int i = 0; i < n; ++i)
-            {
-                const int ni = static_cast<int>(x[i]);
-                const double f = finish_at(i, ni);
-                _finish[i] = f; _node[i] = ni; _avail[ni] = f;
-                tot += accumulate_excess(f, -std::numeric_limits<double>::infinity(), _deadline[i]);
-            }
+                tot += _time.commit(i, x[i]);
             return tot;
         }
 
@@ -409,12 +425,15 @@ namespace EvoFlow
         bool meet(int k, double v) override
         {
             for (const auto& t : _tracks)
-                if (t->probe(k, v) > 0.0) return false;
+                if (!t->prepare(k, v)) return false;
             return true;
         }
 
         void update(int k, double v) override
         {
+            // 先确认每条轨道都能推进,避免只提交部分轨道。超限量仍由 violation 独立重放。
+            for (const auto& t : _tracks)
+                if (!t->accepts(v) || !t->ready(k)) return;
             for (auto& t : _tracks) t->commit(k, v);
         }
 
@@ -430,13 +449,10 @@ namespace EvoFlow
 
         void regionReduction(int k, domain_view& region) override
         {
+            for (const auto& t : _tracks)
+                if (!t->ready(k)) { region.set.clear(); return; }
             for (double v : region.enumerate())
-            {
-                bool infeasible = false;
-                for (const auto& t : _tracks)
-                    if (t->probe(k, v) > 0.0) { infeasible = true; break; }
-                if (infeasible) region.remove_point(v);
-            }
+                if (!meet(k, v)) region.remove_point(v);
         }
 
         ConstrianLevel getConstrainLevel() override { return constraints_discrete; }

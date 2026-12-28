@@ -1,5 +1,5 @@
 //------------------------Description------------------------
-// SETTER-API:fluent 配置构建。分类 setter(Strategy/Topology/Generator/Selector/Evaluator/Repair)
+// fluent 配置构建。分类 setter(Strategy/Topology/Generator/Selector/Evaluator/Repair)
 //   = 通用 `set(tag,para)` + 核心带参算子的**具名方法**(具名参数给语义提醒);上层 WorkflowSetter/
 //   SubpopulationSetter/ConfigBuilder 装配 WorkflowConfig/SubpopulationConfig/OptimizerConfig。
 
@@ -73,7 +73,7 @@ namespace EvoFlow
         // inner_para **无默认值,必须显式给** —— 5 个内层算子(Overturn/Insert/Exchange/SegmentRelocate/Reorder)
         //   全为 {times, mutation_rate} 两参,**没有零参的** → 缺省空 vector 永远是错的:工厂把 `p + 2` 交给内层
         //   算子,para 只有 2 个时内层读的是**越界内存**。原 `= {}` 使 tabuDecorator(0,7) 看着合法却必错,
-        //   v1.4.6.4 去掉默认值 → 编译期即拦下(早于装配期的 ParamMatcher)。
+        //   去掉默认值 → 编译期即拦下(早于装配期的 ParamMatcher)。
         void tabuDecorator(int inner, int tenure, std::vector<double> inner_para) { std::vector<double> v{ (double)inner, (double)tenure }; for (double x : inner_para) v.push_back(x); set("TabuDecorator", std::move(v)); }
         void tabuBit(int tenure) { set("TabuBit", { (double)tenure }); }   // 自带点变异邻域禁忌(主动选非禁忌维、取域内随机值,通用编码)
         void antSystem(std::vector<double> para) { set("AntSystem", std::move(para)); }              // alpha,belta,rho,tao_ini,...
@@ -200,9 +200,13 @@ namespace EvoFlow
     {
         using CategorySetter::CategorySetter;
         void boundary() { set("Boundary"); }
+        void boundary(int failure_mode) { set("Boundary", {double(failure_mode)}); }
         void modular() { set("Modular"); }   // 模映射:越界绕回域内(FWA 原文,x=L+|x| mod (U-L))
+        void modular(int failure_mode) { set("Modular", {double(failure_mode)}); }
         void greedy() { set("Greedy"); }
+        void greedy(int failure_mode) { set("Greedy", {double(failure_mode)}); }
         void random() { set("Random"); }
+        void random(int failure_mode) { set("Random", {double(failure_mode)}); }
         void no() { set("No"); }
     };
 
@@ -238,7 +242,7 @@ namespace EvoFlow
     public:
         SubpopulationSetter(SubpopulationConfig* pc) : _pc(pc) {}
         SubpopulationSetter& tag(const std::string& t) { _pc->tag = t; return *this; }
-        // v1.4.8:**删除 individualType()** —— 个体只剩基类、行为由装配期推断的特性决定,无类型可指定。
+
         SubpopulationSetter& size(int n) { _pc->size = n; return *this; }
         SubpopulationSetter& workflow(const std::string& t) { _pc->workflow_tag = t; return *this; }
         SubpopulationSetter& archive(const std::string& t, std::vector<double> para = {}) { _pc->archive_tag = t; _pc->archive_para = std::move(para); return *this; }
@@ -293,7 +297,7 @@ namespace EvoFlow
             return _builder.buildOptimizer(_cfg);
         }
 
-        // ======== 配置文件 save/load(CONFIG-IO,v1.4.5)========
+        // ======== 配置文件 save/load========
         //   统一后缀 **.cfg**(纯文本);不同版本均 .cfg,**仅由首行版本分派**(不用后缀区分)。
         //   参考原 evoflow-builder 的 saveConfigure/loadConfigure 流程(格式/codec 已弃,仅流程)。
         //   静态、以 FullConfig 为界面 → ConfigBuilder(fluent) 与 config-generate(直填 FullConfig) 共用。

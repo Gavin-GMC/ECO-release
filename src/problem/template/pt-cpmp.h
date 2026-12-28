@@ -9,9 +9,11 @@
 
 #pragma once
 #include"problem-template-registry.h"
-#include "pt-instance-path.h"   // v1.4.9:load 路径自适应(短名/完整路径)
+#include "pt-index-decode.h"
+#include <limits>
+#include "pt-instance-path.h"   // load 路径自适应(短名/完整路径)
 #include "problem.h"
-#include "evoflow-math.h"       // T-DIST-UNIFY:共享 DistanceType/RoundType + metricDistance/applyRound
+#include "evoflow-math.h"       // 共享 DistanceType/RoundType + metricDistance/applyRound
 #include <fstream>
 #include <sstream>
 #include <string>
@@ -26,7 +28,7 @@ namespace EvoFlow
     {
     public:
         enum class Heuristic { GreedySeed, Composite };
-        // 距离/取整类型已上移至 evoflow-math.h(全库唯一,T-DIST-UNIFY);本类直接引用 EvoFlow::DistanceType/RoundType。
+        // 距离/取整类型由 evoflow-math.h 统一定义;本类直接引用 EvoFlow::DistanceType/RoundType。
     private:
         static constexpr int KNN_LIMIT = 5000;   // N 超此值则 Composite 关闭 k-近邻(密度/覆盖项)
         std::string         _name = "cpmp";
@@ -46,7 +48,13 @@ namespace EvoFlow
             double operator()(double** a) const
             {
                 double s = 0;
-                for (int i = 0; i < N; ++i) { int j = static_cast<int>(a[0][i] + 0.5); s += d[i * N + j]; }
+                for (int i = 0; i < N; ++i)
+                {
+                    int j;
+                    if (!pt_detail::tryDecodeIndex<pt_detail::IndexDecodeMode::Nearest>(a[0][i], N, j))
+                        return std::numeric_limits<double>::max() / 4.0;
+                    s += d[size_t(i) * N + j];
+                }
                 return s;
             }
             eccalcul_functor* copy() { return new distFunc(*this); }
@@ -59,8 +67,10 @@ namespace EvoFlow
             seedFunc(int n, std::vector<double> dd, std::vector<char> m) : N(n), d(std::move(dd)), Mg(std::move(m)) {}
             double operator()(double** in) const
             {
-                int i = static_cast<int>(in[0][0] + 0.5), j = static_cast<int>(in[1][0] + 0.5);
-                double base = 1.0 / (1.0 + d[i * N + j]);
+                int i, j;
+                if (!pt_detail::tryDecodeIndex<pt_detail::IndexDecodeMode::Exact>(in[0][0], N, i) ||
+                    !pt_detail::tryDecodeIndex<pt_detail::IndexDecodeMode::Nearest>(in[1][0], N, j)) return 0.0;
+                double base = 1.0 / (1.0 + d[size_t(i) * N + j]);
                 return Mg[j] ? (1.0 + base) : base;
             }
             eccalcul_functor* copy() { return new seedFunc(*this); }
@@ -77,7 +87,8 @@ namespace EvoFlow
             double wd_s = 1.0, wc_s = 0.5, wn_s = 1.0, wm_s = 0.5;
             double wd_a = 1.0, wc_a = 0.5;
             // 按维度缓存的运行态(同一维的所有候选共用,避免每候选重扫 in[2])
-            mutable int                _cachedDim = -1;
+            mutable int                _cachedDim = -1, _missing = -1;
+            mutable const double*      _mapping = nullptr;
             mutable std::vector<double> _resid;
             mutable std::vector<char>   _open;
             mutable int                _nOpen = 0;
@@ -89,20 +100,36 @@ namespace EvoFlow
                   neighDem(std::move(nd)), nbrOff(std::move(off)), nbr(std::move(nb)), capMax(cm), ndMax(ndm),
                   _resid(N, 0), _open(N, 0) {}
 
-            void refresh(int dim, const double* x) const
+            int refresh(int dim, const double* x) const
             {
                 for (int j = 0; j < N; ++j) { _resid[j] = cap[j]; _open[j] = 0; }
                 _nOpen = 0;
                 for (int k = 0; k < dim; ++k)
-                { int v = static_cast<int>(x[k] + 0.5); _resid[v] -= dem[k]; if (!_open[v]) { _open[v] = 1; ++_nOpen; } }
-                _cachedDim = dim;
+                {
+                    int v;
+                    if (!pt_detail::tryDecodeIndex<pt_detail::IndexDecodeMode::Nearest>(x[k], N, v)) return k;
+                    _resid[v] -= dem[k];
+                    if (!_open[v]) { _open[v] = 1; ++_nOpen; }
+                }
+                return -1;
             }
             double operator()(double** in) const
             {
-                int i = static_cast<int>(in[0][0] + 0.5), j = static_cast<int>(in[1][0] + 0.5);
+                int i, j;
+                if (!pt_detail::tryDecodeIndex<pt_detail::IndexDecodeMode::Exact>(in[0][0], N, i) ||
+                    !pt_detail::tryDecodeIndex<pt_detail::IndexDecodeMode::Nearest>(in[1][0], N, j))
+                    return std::numeric_limits<double>::lowest();
                 const double* x = in[2];
-                if (_cachedDim != i) refresh(i, x);
-                double nd = 1.0 / (1.0 + d[i * N + j]);
+                if (i > 0 && !x) return 1.0;
+                if (_cachedDim != i || x != _mapping ||
+                    (_missing >= 0 && pt_detail::indexInRange(x[_missing], N)))
+                {
+                    _missing = refresh(i, x);
+                    _cachedDim = i;
+                    _mapping = x;
+                }
+                if (_missing >= 0) return 1.0;  // 未完成的前缀不能决定选址/分配相位
+                double nd = 1.0 / (1.0 + d[size_t(i) * N + j]);
                 if (_nOpen < p)            // 选址相位:已开中位按距离+余量复用;开新中位另加密度−覆盖+名额奖励
                 {
                     double s = wd_s * nd + wc_s * (_resid[j] / capMax);
@@ -177,7 +204,7 @@ namespace EvoFlow
             for (int i = 0; i < _N; ++i)
                 for (int j = 0; j < i; ++j)
                 {
-                    double dd = applyRound(_rtype, metricDistance(_dtype, &_coord[2 * i], &_coord[2 * j], 2));   // T-DIST-UNIFY 共享分派+取整
+                    double dd = applyRound(_rtype, metricDistance(_dtype, &_coord[2 * i], &_coord[2 * j], 2));   // 共享分派+取整
                     _d[(size_t)i * _N + j] = _d[(size_t)j * _N + i] = dd;
                 }
         }
@@ -199,7 +226,7 @@ namespace EvoFlow
         { _N = N; _p = p; _cap = std::move(cap); _dem = std::move(dem); _coord = std::move(coord); _d.clear(); }
         void setEdgeWeightType(DistanceType dtype, RoundType rtype = RoundType::None) { _dtype = dtype; _rtype = rtype; }
 
-        // v1.4.9(T-SAVE):回写 EvoFlow 格式 _pdata/cpmp/<name>.cpmp,含统一行号规范。overwrite=false 不覆盖。
+        // 回写 EvoFlow 格式 _pdata/cpmp/<name>.cpmp,含统一行号规范。overwrite=false 不覆盖。
         void save(bool overwrite = false) override
         {
             std::string path = "_pdata/cpmp/" + _name + ".cpmp";
@@ -284,7 +311,7 @@ namespace EvoFlow
             DistanceType dt = DistanceType::Euclidean; RoundType rt = RoundType::None;
             auto need = [&]() -> bool   // 段必须在 NODES 计数之后
             { if (N <= 0) { sys_logger.error("CPMP '" + name + "': section before NODES"); return false; } return true; };
-            // 统一行号规范(v1.4.9):每逻辑行以 1-based 索引开头(读入即忽略)。向量=每元素一行 `idx val`;矩阵=每行 `idx v0..v_{N-1}`。
+            // 统一行号规范:每逻辑行以 1-based 索引开头(读入即忽略)。向量=每元素一行 `idx val`;矩阵=每行 `idx v0..v_{N-1}`。
             std::string idx;
             auto rdv = [&](std::vector<double>& v, int n) { v.assign(n, 0); for (int i = 0; i < n && ok; ++i) if (!(f >> idx >> v[i])) ok = false; };
             auto rdm = [&](std::vector<double>& v, int rows, int cols) { v.assign((size_t)rows * cols, 0); for (int r = 0; r < rows && ok; ++r) { if (!(f >> idx)) { ok = false; break; } for (int cc = 0; cc < cols && ok; ++cc) if (!(f >> v[(size_t)r * cols + cc])) ok = false; } };

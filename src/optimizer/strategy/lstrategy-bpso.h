@@ -22,7 +22,7 @@ namespace EvoFlow
         double _c1, _c2;
         double _w_ini, _w, _r1, _r2;
         double _w_final;
-        std::string _vel_key;   // INDIV-COMPOSE:velocity 特性身份键(装配期解析,ini 缓存)
+        std::string _vel_key;   // velocity 特性身份键(装配期解析,ini 缓存)
 
     public:
         // velocity = 每实例私有的按维向量(Private/vector,零初值);读写亲代速度
@@ -47,7 +47,7 @@ namespace EvoFlow
         static void preAssert(AssertList& list, double* paras)
         {
             list.add(new Assert(ModuleType::T_learntopology, "objects", 2, MatchType::notLessButNotice)); // 需要 2 个学习目标
-            // velocity 需求已移入 featureDemands()(INDIV-COMPOSE),不再经个体断言
+            // velocity 需求由 featureDemands() 声明
         }
         static void postAssert(AssertList& list, double* paras) { list.add(new Assert(ModuleType::T_learnstrategy, "constructive", 1, MatchType::postAssert)); }
 
@@ -69,12 +69,12 @@ namespace EvoFlow
         double nextDecision(const int decision_d, Individual* individual, Solution** learning_object, ProblemHandle* problem_handle, Individual* child) override
         {
             std::vector<double>& vel = individual->feature<VectorFeature>(_vel_key)->data;   // 亲代速度(逐维读写)
-            double x = (*individual)[decision_d];
+            double x = problem_handle->choiceDiscretized(decision_d, (*individual)[decision_d]);
 
             // 速度更新(作用于亲代 velocity,忠实保留)
             vel[decision_d] = _w * vel[decision_d] +
-                _c1 * _r1 * ((*learning_object[0])[decision_d] - x) +
-                _c2 * _r2 * ((*learning_object[1])[decision_d] - x);
+                _c1 * _r1 * (problem_handle->choiceDiscretized(decision_d, (*learning_object[0])[decision_d]) - x) +
+                _c2 * _r2 * (problem_handle->choiceDiscretized(decision_d, (*learning_object[1])[decision_d]) - x);
 
             // 位置更新(sigmoid 概率取 0/1)
             if (rand01() < sigmoid(vel[decision_d]))
@@ -103,7 +103,7 @@ namespace EvoFlow
     // Nguyen/Xue/Andreae/Zhang(张孟杰) IEEE TEVC 2020;参照用户实现(参考资料/sbpso/sched_sdl_hpso.h)提炼。3-term 通用版。
     //   翻转概率 = i_s·(1-s) + i_p·|lo0-x| + i_g·|lo1-x|;**i_s=c/N**(规模自适应)、i_p:i_g 按整数比例分 (1-i_s);
     //   粘性翻转→置 1、否则每代线性衰减 1/ustkS。**复用 Particle.velocity 存每维 stickiness**(初值 0);2 学习目标(objects=2)。
-    //   ustkS 直接作参数(论文 8·maxfes/pop/100 手算;策略拿不到 terminator → STICKY-USTKS)。用户原版为 4-term(调度专用 hub 项)。
+    //   ustkS 作为参数传入，可按论文公式 8·maxfes/pop/100 计算。
     class StickyBinary : public LearningStrategy
     {
     private:
@@ -111,7 +111,7 @@ namespace EvoFlow
         int    _rp, _rg;        // i_p:i_g 的整数比例
         double _ustkS;          // 粘性衰减步数(不翻则每代 s -= 1/ustkS)
         double _is, _ip, _ig;   // setProblem 时按 N 与比例算定
-        std::string _vel_key;   // INDIV-COMPOSE:velocity 特性身份键(复用存 stickiness)
+        std::string _vel_key;   // velocity 特性身份键(复用存 stickiness)
 
     public:
         // velocity = 每实例私有的按维向量(Private/vector,零初值);复用存每维 stickiness
@@ -138,20 +138,20 @@ namespace EvoFlow
         static void preAssert(AssertList& list, double*)
         {
             list.add(new Assert(ModuleType::T_learntopology, "objects", 2, MatchType::notLessButNotice)); // pbest+gbest(或 SDL 对)
-            // velocity(存 stickiness)需求已移入 featureDemands()(INDIV-COMPOSE),不再经个体断言
+            // velocity(存 stickiness)需求由 featureDemands() 声明
         }
         static void postAssert(AssertList& list, double*)
         {
             list.add(new Assert(ModuleType::T_learnstrategy, "constructive", 1, MatchType::postAssert));   // 逐维构造
         }
 
-        double nextDecision(const int decision_d, Individual* individual, Solution** learning_object, ProblemHandle*, Individual*) override
+        double nextDecision(const int decision_d, Individual* individual, Solution** learning_object, ProblemHandle* problem_handle, Individual*) override
         {
             std::vector<double>& vel = individual->feature<VectorFeature>(_vel_key)->data;   // 复用 velocity 存 stickiness
-            double x = (*individual)[decision_d];
+            double x = problem_handle->choiceDiscretized(decision_d, (*individual)[decision_d]);
             double s = vel[decision_d];
-            double lo0 = (*learning_object[0])[decision_d];
-            double lo1 = (*learning_object[1])[decision_d];
+            double lo0 = problem_handle->choiceDiscretized(decision_d, (*learning_object[0])[decision_d]);
+            double lo1 = problem_handle->choiceDiscretized(decision_d, (*learning_object[1])[decision_d]);
 
             // 翻转概率 = i_s·(1-s) + i_p·|lo0-x| + i_g·|lo1-x|
             double flip = _is * (1.0 - s) + _ip * std::fabs(lo0 - x) + _ig * std::fabs(lo1 - x);

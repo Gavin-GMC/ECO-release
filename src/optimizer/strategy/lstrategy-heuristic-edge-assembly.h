@@ -142,7 +142,7 @@ class HeuristicEdgeAssembly final : public LearningStrategy {
     void replay(const Individual& parent,const std::vector<int>& prefix,const std::vector<double>& alphabet) {
         _scratch.assign(parent.solution.result,parent.solution.result+_local->getProblemSize());
         std::fill(_scratch.begin()+_offset,_scratch.begin()+_offset+_length,EMPTYVALUE);
-        _local->setResult(_scratch.data());_local->constrainReset();
+        _local->prepareConstruction(_scratch.data());_local->constrainReset();
         for(int d=0;d<_offset;++d) _local->constrainChange(d,_scratch[d]);
         for(int i=0;i<int(prefix.size());++i) {
             _scratch[_offset+i]=alphabet[prefix[i]];
@@ -222,17 +222,17 @@ public:
         if(!objects || !objects[0] || child->getSolutionSize()!=parent->getSolutionSize() ||
            parent->getSolutionSize()!=_local->getProblemSize() || objects[0]->getSolutionSize()!=parent->getSolutionSize())
             throw std::invalid_argument("HeuristicEdgeAssembly requires compatible parents and child");
-        auto alphabet=labels(parent->solution.result+_offset,_length);
-        auto a=encode(parent->solution.result+_offset,_length,alphabet);
-        auto b=encode(objects[0]->result+_offset,_length,alphabet);
-        // Verify the declared grid, independent of transient constraint state.
-        const auto& note=_local->getSolutionDecoder()->getNote(_variable);
-        for(double x:alphabet) {
-            double grid=(x-note._lowbound)/note._accuracy;
-            if(x<note._lowbound || x>note._upbound || std::fabs(grid-std::round(grid))>1e-7)
+        std::vector<double> result(parent->solution.result,parent->solution.result+parent->getSolutionSize());
+        std::vector<double> guide(_length);
+        for(int i=0;i<_length;++i) {
+            int d=_offset+i;
+            if(!_local->tryInterpretChoice(d,parent->solution.result[d],result[d]) ||
+               !_local->tryInterpretChoice(d,objects[0]->result[d],guide[i]))
                 throw std::invalid_argument("Permutation value outside declared grid");
         }
-        std::vector<double> result(parent->solution.result,parent->solution.result+parent->getSolutionSize());
+        auto alphabet=labels(result.data()+_offset,_length);
+        auto a=encode(result.data()+_offset,_length,alphabet);
+        auto b=encode(guide.data(),_length,alphabet);
         if(_length>=3) {
             auto ae=edges(a),be=edges(b);auto ab=decompose(_length,ae,be);
             if(!ab.empty()) {

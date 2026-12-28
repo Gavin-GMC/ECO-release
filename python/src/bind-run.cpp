@@ -273,10 +273,16 @@ namespace
             || !best || bestSize <= 0)
             return round;
 
+        Solution* raw = nullptr;
+        int rawSize = 0;
+        optimizer->getBestRaw(raw, rawSize);
+
         for (int i = 0; i < bestSize; ++i)
         {
             App::RunSolution solution;
             solution.fitness = best[i].fitness[0];
+            if (raw && i < rawSize)
+                solution.raw_values.assign(raw[i].result, raw[i].result + raw[i].getSolutionSize());
             const int objectiveCount = best[i].decoder_pointer->getObjectNumber();
             for (int k = 0; k < objectiveCount; ++k)
                 solution.objectives.push_back(best[i].fitness[k]);

@@ -14,7 +14,7 @@
 #include "optimize-workflow.h"
 #include "problem-handle.h"
 #include "evoflow-rand.h"
-#include "logger.hpp"   // v3.6 LOG:接通每优化器 Logger(共用件 src/logger/)
+#include "logger.hpp"   // 接通每优化器 Logger(共用件 src/logger/)
 
 namespace EvoFlow
 {
@@ -30,13 +30,13 @@ namespace EvoFlow
         Terminator*  _terminator;
         std::unique_ptr<O_Workflow> workflow;
 
-        Comparer* _comparer_pointer;   // 见头注:原代码设而未用
+        Comparer* _comparer_pointer;   // 预留比较器指针
 
         IndividualArray** _parent_buffer;
         BestArchive**     _archives_buffer;
         int _buffers_size;
 
-        // v2.5.3 LOG-PRCS-MULTIPOP:子群级过程日志 sink,**本子群自持**(process-only Logger,
+        // 子群级过程日志 sink,**本子群自持**(process-only Logger,
         //   进程记录关时为 nullptr → 不写)。每子群各写自己的 .prcs → 天然并行安全(2.5.4 前置)。
         //   _epoch:本地 epoch 计数,run() 每次入口 +1 并落 #epoch 边界,使逐 epoch 终止器重置致的
         //   fes 锯齿在拼接的子群 trace 中可切段(用户决策3)。
@@ -71,12 +71,12 @@ namespace EvoFlow
             _archives_buffer = nullptr;
             _buffers_size = 0;
 
-            _own_logger = logger;   // v2.5.3:自持 process-only Logger(builder 造;进程记录关时为 nullptr)
+            _own_logger = logger;   // 自持 process-only Logger(builder 造;进程记录关时为 nullptr)
             _epoch = 0;
 
             _index = 0;   // 引擎默认构造,种子由 seedEngine 于 exe 时派下(见 SubpopulationManager::seedEngines)
 
-            _own_handle = nullptr;   // v2.5.4.2:setProblem 时深拷主句柄
+            _own_handle = nullptr;   // setProblem 时深拷主句柄
         }
 
         ~Subpopulation()
@@ -87,13 +87,13 @@ namespace EvoFlow
             delete _terminator;
             delete[] _parent_buffer;
             delete[] _archives_buffer;
-            delete _own_logger;   // v2.5.3:自持子群级 sink
-            delete _own_handle;   // v2.5.4.2:自持句柄副本(在 arrays/workflow 之后删——它们只持指针、不删句柄)
+            delete _own_logger;   // 自持子群级 sink
+            delete _own_handle;   // 自持句柄副本(在 arrays/workflow 之后删——它们只持指针、不删句柄)
         }
 
         void setProblem(ProblemHandle* problem_hanlde)
         {
-            // v2.5.4.2:深拷一份主句柄,本子群自持;评估热路径全走这份副本 → per-子群评估独立。
+            // 深拷一份主句柄,本子群自持;评估热路径全走这份副本 → per-子群评估独立。
             //   (可重入:再次 setProblem 先删旧副本。深拷=同问题、确定性,故串行结果与共享一份逐位一致。)
             delete _own_handle;
             _own_handle = new ProblemHandle(*problem_hanlde);
@@ -103,11 +103,11 @@ namespace EvoFlow
             _best_archive->setProblem(_own_handle);
             workflow->setProblem(_own_handle);
             _comparer_pointer = _own_handle->getSolutionComparer();
-            // v2.5.3:子群级 sink 的 .prcs 需落到 _log/<opt>/<prob>/ → 同步问题名
+            // 子群级 sink 的 .prcs 需落到 _log/<opt>/<prob>/ → 同步问题名
             if (_own_logger) _own_logger->setProblem(_own_handle->getName());
         }
 
-        // v2.5.3 LOG-PRCS-MULTIPOP:开本子群本轮的过程文件(优化器 ini 时逐子群扇出调用)。
+        // 开本子群当前周期的过程文件(优化器 ini 时逐子群扇出调用)。
         //   header extra 声明这是【子群级】文件 + 本群 id/规模,供读取端/人区分两级。
         void newProcessLog(int exe_counter)
         {
@@ -173,18 +173,11 @@ namespace EvoFlow
             // offspring 是每迭代 scratch:workflow 在迭代末清空,但开跑前也须为空。
             //   若不清,首迭代 generator 的 extend 会从初始 size 之上追加 → 混入未初始化个体(评估垃圾解致崩溃)。
             //   此时 setProblem 已把 buffer 内个体配置好,clear 仅压 size→0,后续 extend 复用已配置个体
-            //   (兼避 IARR size-0 extend 的"未配置模板"深层崩溃)。[迁移修复:原代码首迭代处理垃圾 offspring 的潜在 bug]
+            //   (兼避 IARR size-0 extend 的"未配置模板"深层崩溃)。
             _offspring->clear();
 
             // 初始种群:**逐个体**初始化(含评估)→ 更新档案 → 计 FES,且**每个体前查终止**。
-            //   v1.4.8 修:原为 `_parent->ini()` 一次性评估**全部**个体、事后再补计 N 次 FES ——
-            //   期间不看预算 → **先花后记**:种群 400 而剩余预算 200 时,400 次评估已实际发生,
-            //   `termination()` 直到 ini 结束才可能为真 → **超额 100%**。
-            //   (对照:Evaluator/workflow 早已逐个体、逐段查终止,唯独 ini 走的是**独立于 Evaluator 的
-            //    评估路径**——自己调 Individual::ini(evaluate=true)——于是没有那道检查。)
-            //   预算不足时种群**部分初始化**是可接受的:用户取的是**档案中的最优**,未初始化的尾部个体
-            //   不参与结果;且此时预算已尽、本就不会再迭代。
-            //   注:`_terminator->update(true)` 的硬编码 true 是**有意设计**(初始种群不计入收敛停滞),非 bug,保留。
+            //   预算不足时仅初始化可评估的个体，未初始化的尾部不参与结果。
             for (int i = 0; i < _parent->getSize(); i++)
             {
                 if (_terminator->termination()) break;   // ★ 预算耗尽 → 停止初始化剩余个体
@@ -225,9 +218,9 @@ namespace EvoFlow
 
         void run()
         {
-            EngineScope es(&_engine);   // 本子群本轮运行期间所有 RNG 走自己的引擎
+            EngineScope es(&_engine);   // 本子群当前周期运行期间所有 RNG 走自己的引擎
 
-            // v2.5.3 决策3:每次 run()=一个 epoch。入口落 #epoch 边界 —— epoch 间 manager 会
+            // 每次 run()=一个 epoch。入口落 #epoch 边界 —— epoch 间 manager 会
             //   resetTerminator() 使 fes 归零,拼接的子群 trace 会呈锯齿;此标记让重置可切段。
             //   走 logProcessMeta(不进 -v 回显);读取端跳过 #(非 #rec)元行。
             if (_own_logger != nullptr && _own_logger->process_print())
@@ -238,8 +231,8 @@ namespace EvoFlow
             {
                 nextIteration();
 
-                // v3.6 LOG:过程打印(每代最优;若 swarm_print 再打印整群)
-                // v2.2.2.2 LOG-PRCS-FORMAT:每代先落一条【记录头】,再落带角色前缀的数据行 ——
+                // 过程打印(每代最优;若 swarm_print 再打印整群)
+                // 每代先落一条【记录头】,再落带角色前缀的数据行 ——
                 //   解决旧裸行流"每代行数不定(多目标非支配集/整群)⇒ 消费方无法切分代"。
                 //   记录头以 FES 为主键(收敛曲线横轴即 FES),代号由记录序天然给出,
                 //   故无需维护"随 run() 每 epoch 重入还要正确复位"的代计数器。
@@ -252,33 +245,38 @@ namespace EvoFlow
                     int psize = swarm ? _parent->getSize() : 0;
 
                     // fes 取本子群自持计数:单子群准确;多子群下各群独立计数,故带 swarm 字段
-                    //   供消费方区分来源(整体形态见 TODO LOG-PRCS-MULTIPOP,本轮不做)
+                    //   供消费方区分来源
                     _own_logger->logProcessMeta(
                         "#rec\tfes\t" + std::to_string(_terminator->getFESTimes()) +
                         "\tswarm\t" + _id +
                         "\tnbest\t" + std::to_string(size) +
                         "\tnpop\t" + std::to_string(psize));
 
-                    // v1.1:数据行前缀取【块内序号】,与 .rslt 的 `i+1:\t<toString>` 完全同构
+                    // 数据行前缀取【块内序号】,与 .rslt 的 `i+1:\t<toString>` 完全同构
                     //   ⇒ 一个行解析器可同时服务 .rslt/.prcs。块归属由 #rec 计数与分割线界定,
                     //   不再靠 b/p 字母(分割线已足够显眼,字母是冗余)。
+                    Solution actual;
+                    auto processText = [&](Solution& s) {
+                        if (!_own_logger->full_process_print())
+                            return s.decoder_pointer->toString(s.result, s.fitness, false);
+                        actual.copy(s);
+                        _own_handle->interpretValues(actual.result);
+                        return actual.decoder_pointer->toString(actual.result, actual.fitness, true);
+                    };
                     for (int i = 0; i < size; i++)
-                        _own_logger->logprocess(std::to_string(i + 1) + ":\t" +
-                            bests[i].decoder_pointer->toString(
-                                bests[i].result, bests[i].fitness, _own_logger->full_process_print()));
+                        _own_logger->logprocess(std::to_string(i + 1) + ":\t" + processText(bests[i]));
 
                     if (swarm)
                     {
-                        // v2.2.2.3(.prcs v1.1):最优解与整群之间加分割线 —— 仅靠 b/p 前缀不够显眼。
+                        // 最优解与整群之间加分割线 —— 仅靠 b/p 前缀不够显眼。
                         //   `#` 开头,与 `#rec` 同属元数据族,同走 logProcessMeta ⇒ 不进 -v 回显。
                         _own_logger->logProcessMeta("#---------------- population ----------------");
                         for (int i = 0; i < psize; i++)
                         {
-                            // 迁移修复:原用 bests[i].result/fitness + 亲代 decoder(混用且 i 可越 bests 界)→ 改用亲代个体自身解
+
                             Solution& s = (*_parent)[i].solution;
                             _own_logger->logprocess(std::to_string(i + 1) + ":\t" +
-                                s.decoder_pointer->toString(
-                                    s.result, s.fitness, _own_logger->full_process_print()));
+                                processText(s));
                         }
                     }
                 }

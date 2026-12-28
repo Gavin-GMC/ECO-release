@@ -196,7 +196,8 @@ namespace EvoFlow
             int counter = 0;
             for (int i = 0; i < _order_size[1] && counter < order_size; i++)
             {
-                if (feasible_region.contains_value(orderTable(demension, i)))
+                if (feasible_region.contains_value(orderTable(demension, i)) &&
+                    feasible_region.isGridValue(orderTable(demension, i)))
                     back[counter++] = orderTable(demension, i);
             }
             order_size = counter;
@@ -207,7 +208,8 @@ namespace EvoFlow
                                  int demension, double**) override
         {
             for (int i = 0; i < _order_size[1]; i++)
-                if (feasible_region.contains_value(orderTable(demension, i)))
+                if (feasible_region.contains_value(orderTable(demension, i)) &&
+                    feasible_region.isGridValue(orderTable(demension, i)))
                     return orderTable(demension, i);
             return EMPTYVALUE;
         }
@@ -297,7 +299,7 @@ namespace EvoFlow
         {
             int order_size;
             double* order = getPrioriOrder(feasible_region, demension, inputs, order_size);
-            double back = order[0];
+            double back = (order_size > 0) ? order[0] : EMPTYVALUE;
             delete[] order;
             return back;
         }

@@ -1,5 +1,12 @@
 # 11 · Optimizer Configuration
 
+## Search coordinates and results
+
+- C++ `opt->getBest(best, n)` returns an interpreted snapshot. `opt->getBestRaw(raw, n)` borrows the search archive, including fractional coordinates. Both have the same order and fitness. Never free either pointer. Copy snapshots before calling getBest again, and copy raw results before archive updates or optimizer destruction. Internal swarm archives remain raw.
+- Python `result.best[i].text` and full result/process logs report actual decisions. Use `result.best[i].raw_values` for raw coordinates. Export does not evaluate or consume FES. Hash keys still distinguish different search coordinates on the same grid point.
+- Checked generators keep feasible raw proposals and commit interpreted values. Repairs retain their existing writeback and validation rules. Slight overshoots are not rounded back into range. GenerationNoCheck adds no repairs. Numerical search trajectories may change even with the same seed.
+- Set, binary and permutation operators interpret membership and labels locally. EAX, ActiveTwoOpt and entropy-mode FamilyCompetition require strict permutations after projection. Duplicate labels are not repaired implicitly. ActiveTwoOpt matches search memory by actual decisions but checks selection feedback against raw snapshots.
+
 ## ActiveTwoOpt fixed-candidate search
 
 Examples: `config/ActiveTwoOpt-Local.cfg` and `config/ActiveTwoOpt-Review.cfg`.
@@ -306,6 +313,10 @@ All four in-place modes obey the same offspring-source contract and must precede
 Age and kinship features are inferred with Singular scope.
 
 ### 3.5 Other families
+
+For `Boundary`, `Modular`, `Random` and `Greedy`, optional `failure_mode` applies only when `getChoiceNumber(d) == 0`: omit it or use `0` to keep the value passed to repair, or use `1` to write `EMPTYVALUE`. Examples: `component repair Greedy 1`, `wf.repair.greedy(1)`, Python `workflow.add_repair("Greedy", [1])`. `No` takes no parameters and skips the domain query.
+
+`Generation`, `OrderedConstruct` and `ParallelConstruct` request repair for non-finite or invalid decisions. On a nonempty domain, `Modular` samples a feasible choice for non-finite input. The generator keeps the returned value without retrying, advances constraint state only for values passing domain and construction checks, and continues with the next dimension. `GenerationNoCheck` bypasses this process.
 
 Evaluators: `basic()` evaluates each candidate; `hash()` caches duplicates and cache hits consume no FES. Repairs: boundary clamp, modular wrap, random, heuristic greedy, and no repair. Initializers: `Random`, `Greedy`, `R_G`, `Distribution`, `No`. Individual state is inferred, with only the base `Individual`. Archives are `Basic`, `Multiobject`, and `Multimodal`. Managers include `Single` and multi-subpopulation cooperation variants.
 

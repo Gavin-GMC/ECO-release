@@ -235,13 +235,15 @@ These are selected by `OptimizerBuilder::Ibuild`, not a registry.
 
 ## 7. Repairs (5)
 
-| Tag | Behavior |
-|---|---|
-| `Boundary` | Clamp to nearest boundary |
-| `Modular` | Modular wrap into the domain, used by FWA |
-| `Random` | Random domain value |
-| `Greedy` | Heuristic-priority choice |
-| `No` | Preserve the original value |
+| Tag | Optional parameter | Behavior |
+|---|---|---|
+| `Boundary` | `failure_mode` | Clamp to the nearest boundary |
+| `Modular` | `failure_mode` | Wrap into the domain; sample a feasible value for non-finite input |
+| `Random` | `failure_mode` | Sample a feasible value |
+| `Greedy` | `failure_mode` | Choose by heuristic priority |
+| `No` | None | Preserve the original value without a domain check |
+
+When the feasible domain is empty, `failure_mode` = 0 (default) preserves the input and 1 returns `EMPTYVALUE`. Neither outcome commits a constraint update.
 
 ## 8. Archives (3)
 

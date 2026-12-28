@@ -44,6 +44,12 @@ namespace EvoFlow
         double _a_base, _a_rate;   // α = a_base·e^(−a_rate·p)(标准 2 / 4;a_rate **罕调**)
         double _alpha;
 
+        // 适应度差恰为 -1 时仅跳过该修正项；分子仍按原顺序抽样。
+        static double correction(double numerator, double denominator)
+        {
+            return denominator == 0.0 ? 0.0 : numerator / denominator;
+        }
+
     public:
         WeightedMeanUpdate(double a_base = 2.0, double a_rate = 4.0) : _a_base(a_base), _a_rate(a_rate), _alpha(a_base) {}
         ~WeightedMeanUpdate() {}
@@ -85,13 +91,13 @@ namespace EvoFlow
             double z1, z2;
             if (rand01() < 0.5)
             {
-                z1 = x    + sigma * MeanRule + rand01() * (best - a1) / (fb - f1 + 1.0);
-                z2 = best + sigma * MeanRule + rand01() * (a1 - a2)  / (f1 - f2 + 1.0);
+                z1 = x    + sigma * MeanRule + correction(rand01() * (best - a1), fb - f1 + 1.0);
+                z2 = best + sigma * MeanRule + correction(rand01() * (a1 - a2), f1 - f2 + 1.0);
             }
             else
             {
-                z1 = a1     + sigma * MeanRule + rand01() * (a2 - a3) / (f2 - f3 + 1.0);
-                z2 = better + sigma * MeanRule + rand01() * (a1 - a2) / (f1 - f2 + 1.0);
+                z1 = a1     + sigma * MeanRule + correction(rand01() * (a2 - a3), f2 - f3 + 1.0);
+                z2 = better + sigma * MeanRule + correction(rand01() * (a1 - a2), f1 - f2 + 1.0);
             }
             double mu = 0.05 * get_normal(0.0, 1.0);                            // 向量组合
             return (rand01() < 0.5) ? (z1 + mu * std::fabs(z1 - z2)) : (z2 + mu * std::fabs(z1 - z2));

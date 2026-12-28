@@ -7,6 +7,8 @@
 #include <vector>
 #include <string>
 #include <cstring>
+#include <cmath>
+#include <cstdint>
 #include <limits>
 #include <memory>
 
@@ -31,9 +33,141 @@ namespace EvoFlow
         HeuristicManager  _heu;
         std::shared_ptr<SolutionDecoder> _decoder;
 
+        static constexpr double invalid_magnitude = std::numeric_limits<double>::max() / 4.0;
+
+        static bool nonFiniteValue(const double& value) noexcept
+        {
+#if defined(_MSC_VER) && defined(_M_X64) && !defined(__clang__) && !defined(_M_ARM64EC)
+            // MSVC x64: avoid a CRT classification call per dimension. Only
+            // infinities and NaNs have an all-ones exponent in binary64.
+            if constexpr (sizeof(double) == sizeof(std::uint64_t) &&
+                          std::numeric_limits<double>::is_iec559 &&
+                          std::numeric_limits<double>::digits == 53 &&
+                          std::numeric_limits<double>::max_exponent == 1024)
+            {
+                constexpr std::uint64_t exponent = 0x7ff0000000000000ULL;
+                std::uint64_t bits;
+                std::memcpy(&bits, &value, sizeof bits);
+                return (bits & exponent) == exponent;
+            }
+#endif
+            return !std::isfinite(value);
+        }
+
+        // Only a sufficient test for an unchanged zero-origin unit-grid label.
+        // Keep -0 on the regular path: evaluation and explicit projection
+        // deliberately differ in how they retain the sign of zero.
+        static bool isCanonicalUnitValue(double x) noexcept
+        {
+#if (defined(_M_X64) && !defined(_M_ARM64EC)) || defined(__x86_64__)
+            if constexpr (sizeof(double) == sizeof(std::uint64_t) &&
+                          std::numeric_limits<double>::is_iec559 &&
+                          std::numeric_limits<double>::digits == 53 &&
+                          std::numeric_limits<double>::max_exponent == 1024)
+            {
+                std::uint64_t bits;
+                std::memcpy(&bits, &x, sizeof bits);
+                // Include the sign in the exponent test to reject negative
+                // values. For 0 <= e <= 30 the low 52-e bits must be zero.
+                const unsigned e = static_cast<unsigned>(bits >> 52) - 1023u;
+                return bits == 0 || (e <= 30 && (bits << (12 + e)) == 0);
+            }
+#endif
+            // Portable fallback; no floating-to-integer conversion.
+            return !nonFiniteValue(x) && !std::signbit(x) && x < 0x1p31 && std::trunc(x) == x;
+        }
+
+        bool hasNonFiniteDecision(const Solution& s) const noexcept
+        {
+            for (int dim = 0; dim < _var.getProblemSize(); ++dim)
+                if (nonFiniteValue(s.result[dim])) return true;
+            return false;
+        }
+
+        struct Segment {
+            int end;
+            bool discrete;
+            DecisionGrid grid;
+        };
+        std::vector<Segment> _segments;
+        bool _hasGrid = false;
+        std::vector<double> _evaluation, _prefix;
+        double* _bound = nullptr;
+        bool _constructing = false;
+
+        const Segment& segment(int d) const {
+            return _segments[_var.variable_map_index[_var.getBelongVariableId(d)]];
+        }
+
+        // Skip unchanged labels and return the exclusive end of the next run to project.
+        static int projectionLimit(const Segment& seg, const double* values, int& i) noexcept
+        {
+            const int end = seg.end;
+            if (!seg.grid.unit) return end;
+            while (end - i >= 4 &&
+                   (isCanonicalUnitValue(values[i]) & isCanonicalUnitValue(values[i + 1]) &
+                    isCanonicalUnitValue(values[i + 2]) & isCanonicalUnitValue(values[i + 3])))
+                i += 4;
+            while (i < end && isCanonicalUnitValue(values[i])) ++i;
+            // Resume after an isolated miss. Adjacent misses switch the
+            // remainder to ordinary projection (no more probes).
+            return end - i > 1 && isCanonicalUnitValue(values[i + 1]) ? i + 1 : end;
+        }
+
+        // Fuse classification with the existing finite scan. Copy only on the
+        // first changed coordinate; no callbacks until the whole row is safe.
+        double* evaluationView(const Solution& s) {
+            if (!_hasGrid) return hasNonFiniteDecision(s) ? nullptr : s.result;
+            double* out = s.result;
+            int i = 0;
+            for (const auto& seg : _segments) {
+                if (!seg.discrete) {
+                    for (; i < seg.end; ++i) if (nonFiniteValue(s.result[i])) return nullptr;
+                    continue;
+                }
+                while (i < seg.end) {
+                    const int limit = projectionLimit(seg, s.result, i);
+                    for (; i < limit; ++i) {
+                        const double x = s.result[i];
+                        if (nonFiniteValue(x)) return nullptr;
+                        double y;
+                        if (!seg.grid.project(x, y)) {
+                            if (x < seg.grid.lo || x > seg.grid.hi) continue;
+                            return nullptr;
+                        }
+                        if (x == y) continue;
+                        if (out == s.result) {
+                            _evaluation.assign(s.result, s.result + _var.getProblemSize());
+                            out = _evaluation.data();
+                        }
+                        out[i] = y;
+                    }
+                }
+            }
+            return out;
+        }
+
+        struct EvaluationBinding {
+            ProblemHandle& h;
+            explicit EvaluationBinding(ProblemHandle& owner, double* values) : h(owner) {
+                h._var.setResult(values);
+            }
+            ~EvaluationBinding() {
+                if (h._bound) h._var.setResult(h._bound);
+                else h._var.rebindOwned();
+            }
+        };
+
         void selfBuild()
         {
             std::vector<ElementNote> dnotes = _var.getDecisionVariableNotes();
+            int end = 0;
+            for (const auto& n : dnotes) {
+                const bool grid = viewModeOf(n._type) == ViewMode::grid;
+                _hasGrid |= grid;
+                end += n._length;
+                _segments.push_back({end, grid, DecisionGrid(n._lowbound, n._upbound, n._accuracy)});
+            }
             _decoder = std::make_shared<SolutionDecoder>(
                 dnotes.data(), _var.decision_variable_number,
                 _obj.objectives, _obj.object_number);
@@ -83,8 +217,68 @@ namespace EvoFlow
         bool getEvaluateMode() const                       { return _obj.getEvaluateMode(); }
 
         // ---------------- value binding (variable domain) ----------------
-        void setResult(const Solution& s) { _var.setResult(s); }
-        void setResult(double* s)          { _var.setResult(s); }
+        // Low-level alias for a caller-maintained, already interpreted buffer.
+        void setResult(const Solution& s) { setResult(s.result); }
+        void setResult(double* s) {
+            _constructing = false;
+            _bound = s;
+            _var.setResult(s);
+        }
+
+        static bool tryInterpretChoice(const ElementNote& note, double raw, double& actual) {
+            actual = raw;
+            if (viewModeOf(note._type) == ViewMode::measure)
+                return !nonFiniteValue(raw) && raw >= note._lowbound && raw <= note._upbound;
+            return DecisionGrid(note._lowbound, note._upbound, note._accuracy).project(raw, actual);
+        }
+        bool tryInterpretChoice(int d, double raw, double& actual) const {
+            const auto& seg = segment(d);
+            actual = raw;
+            if (nonFiniteValue(raw)) return false;
+            if (seg.discrete) return seg.grid.project(raw, actual);
+            return raw >= seg.grid.lo && raw <= seg.grid.hi;
+        }
+        void interpretValues(double* values) const {
+            if (!_hasGrid) return;
+            int d = 0;
+            for (const auto& seg : _segments) {
+                if (!seg.discrete) { d = seg.end; continue; }
+                while (d < seg.end) {
+                    const int limit = projectionLimit(seg, values, d);
+                    for (; d < limit; ++d) {
+                        double v;
+                        if (seg.grid.project(values[d], v)) values[d] = v;
+                    }
+                }
+            }
+        }
+
+        // Fresh children can contain uninitialized memory. Only read a supplied
+        // row when the caller explicitly declares its slots initialized.
+        void beginConstruction(double* raw) {
+            if (!_hasGrid) { setResult(raw); return; }
+            _prefix.assign(_var.getProblemSize(), EMPTYVALUE);
+            setResult(_prefix.data());
+            _constructing = true;
+        }
+        void prepareConstruction(double* raw) {
+            beginConstruction(raw);
+            if (_constructing)
+                for (int d=0; d<_var.getProblemSize(); ++d) stageChoice(d, raw[d]);
+        }
+        void stageChoice(int d, double raw) {
+            if (_constructing) _prefix[d] = choiceDiscretized(d, raw);
+        }
+        void clearStagedChoices() {
+            if (_constructing) std::fill(_prefix.begin(), _prefix.end(), EMPTYVALUE);
+        }
+        bool checkInterpretedChoice(int d, double actual) {
+            return _con.constrainCheck(_var, d, actual);
+        }
+        void commitInterpretedChoice(int d, double actual) {
+            _con.constrainChange(_var, d, actual);
+            if (_constructing) _prefix[d] = actual;
+        }
         void changeEnv(const double* values, int variableId)
         {
             std::memcpy(_var.variables[variableId].address, values,
@@ -93,28 +287,41 @@ namespace EvoFlow
 
         // ---------------- constraint workflow (constraint domain) ----------------
         void constrainReset()                          { _con.constrainReset(); }
-        bool constrainCheck(int dim, double value)     { return _con.constrainCheck(_var, dim, value); }
-        void constrainChange(int dim, double value)    { _con.constrainChange(_var, dim, value); }
+        bool constrainCheck(int dim, double value) {
+            if (is_empty(value)) return true;
+            double actual;
+            return tryInterpretChoice(dim, value, actual) && checkInterpretedChoice(dim, actual);
+        }
+        void constrainChange(int dim, double value) {
+            double actual;
+            if (tryInterpretChoice(dim, value, actual)) commitInterpretedChoice(dim, actual);
+        }
 
-        // 违反度 = **全部已注册约束**的**原始** violation 之和(**不乘惩罚权重、不看目标绑定**)。
-        //   与原版 EvoFlow 逐行等价。平台有**两条**约束通路,勿混:
+        // 决策全部有限时，违反度 = **全部已注册约束**的**原始** violation 之和(**不乘惩罚权重、不看目标绑定**)。
+        //   平台有**两条**约束通路,勿混:
         //     * `constraintViolation` / `solutionLegality` —— **用户 API**,原始违反量,**优化器不调用**;
         //     * `getPenalty4Object`(见 solutionEvaluate) —— **评估路径**,`violation × 权重`,且**仅算绑定到该目标**的约束。
-        //   该分工在原版即如此,非 v2 引入。
-        // **含变量域**(v1.4.6.5 明确):`compile()` 自动为每个决策变量补的 range 约束**计入**本值 ——
+
+        // **含变量域**:`compile()` 自动为每个决策变量补的 range 约束**计入**本值 ——
         //   变量域是用户在 `addVariable(name, lo, hi, ...)` 时**亲手声明**的,域外解确实违反了用户的声明。
-        //   原版报的数不含域,只因它**根本不检查域**(缺口),非有意语义;故此处不是"与原版分歧",而是原版漏检。
+
         //   自动补的域约束 `penalty_w=0` 且未绑定目标 → **只收缩可行域、不进任何目标的惩罚**,仅在本值中体现。
         //   用户为某变量显式声明 range 时**不再自动补**(否则同一处越界被算两遍),详见 Problem::compile()。
-        double constraintViolation(const Solution& s) { setResult(s); return _con.constraintViolation(_var); }
+        // 非有限决策不绑定、不回放约束。正标记值不是实际违反量。
+        double constraintViolation(const Solution& s)
+        {
+            double* view = evaluationView(s);
+            if (!view) return invalid_magnitude;
+            EvaluationBinding binding(*this, view);
+            return _con.constraintViolation(_var);
+        }
 
-        // 是否完全不违反约束。**或逻辑短路**:撞到第一条违反即返回,不再计算其余约束(与原版 EvoFlow 同构)。
-        //   v2 曾改写为 `equal(constraintViolation(s), 0.0)` —— 在 violation 恒非负时**结果等价**,
-        //   但**总要算完全部约束**;v1.4.6.5 改回短路(非法解常在头几条即可判定)。约束集合与
-        //   constraintViolation 完全一致(含自动补的变量域约束),故二者结论恒一致:legality ⟺ violation==0。
+        // 检查与 constraintViolation 相同的约束，遇到第一条违反即返回。
         bool solutionLegality(const Solution& s)
         {
-            setResult(s);
+            double* view = evaluationView(s);
+            if (!view) return false;
+            EvaluationBinding binding(*this, view);
             return _con.solutionLegality(_var);
         }
 
@@ -122,32 +329,21 @@ namespace EvoFlow
         void solutionEvaluate(Solution& solution)
         {
             bool full = _obj.getEvaluateMode();
-            bool has_empty_decision = false;
-            for (int dim = 0; dim < _var.getProblemSize(); dim++)
+            // EMPTYVALUE is valid during construction. At evaluation, neither
+            // unfinished nor infinite decisions may reach objectives or constraints.
+            double* view = evaluationView(solution);
+            if (!view)
             {
-                if (is_empty(solution.result[dim]))
-                {
-                    has_empty_decision = true;
-                    break;
-                }
-            }
-
-            // EMPTYVALUE is a normal "not constructed" state. Do not pass it to
-            // user objectives or constraints: give every participating objective
-            // a finite worst value so later valid solutions replace it naturally.
-            if (has_empty_decision)
-            {
-                constexpr double worst_magnitude = std::numeric_limits<double>::max() / 4.0;
                 for (int oid = 0; oid < _obj.objectNumber(); oid++)
                 {
                     if (!full && _obj.getObjectivePriority(oid) < 0)
                     { solution.fitness[oid] = EMPTYVALUE; continue; }
-                    solution.fitness[oid] = _obj.isMin(oid) ? worst_magnitude : -worst_magnitude;
+                    solution.fitness[oid] = _obj.isMin(oid) ? invalid_magnitude : -invalid_magnitude;
                 }
                 return;
             }
 
-            setResult(solution);
+            EvaluationBinding binding(*this, view);
             for (int oid = 0; oid < _obj.objectNumber(); oid++)
             {
                 // partial mode: non-participating (priority < 0) objectives are left
@@ -156,8 +352,13 @@ namespace EvoFlow
                 { solution.fitness[oid] = EMPTYVALUE; continue; }
                 double fitness = _obj.getFitness(oid, _var);
                 double penalty = _con.getPenalty4Object(_var, oid);
-                if (!_obj.isMin(oid)) penalty *= -1.0;
-                solution.fitness[oid] = fitness + penalty;
+                const bool minimize = _obj.isMin(oid);
+                if (!minimize) penalty *= -1.0;
+                // Check the sum (including overflow) without penalizing other objectives.
+                const double result = fitness + penalty;
+                solution.fitness[oid] = nonFiniteValue(result)
+                    ? (minimize ? invalid_magnitude : -invalid_magnitude)
+                    : result;
             }
         }
 
@@ -175,15 +376,21 @@ namespace EvoFlow
         double  getBoundaryChoice(int dim, bool left = true) { return _con.getBoundaryChoice(_var, dim, left); }
         double  getRandomChoice(int dim)            { return _con.getRandomChoice(_var, dim); }
         double  getRandomChoiceInspace(int dim)     { return _con.getRandomChoiceInspace(_var, dim); }
-        // 把决策值落到该维的合法取值上(生成器每写一个决策都经此)。
-        //   落点**唯一在视图**(domain_view::snap):离散→吸附到格点、连续→原值返回。
-        double  choiceDiscretized(int dim, double value) { return _con.snapValue(_var, dim, value); }
+        // Invalid raw values are not silently repaired into the declared domain.
+        double choiceDiscretized(int dim, double value) const {
+            if (!_hasGrid) return value;
+            double actual;
+            return tryInterpretChoice(dim, value, actual) ? actual : value;
+        }
 
         // ---------------- heuristic choices (cross-domain: con region + heu) ----------------
         double getChoiceHeuristic(int dim, double choice)
         {
             _con.ensureDem(_var, dim);
             domain_view dv = _con.demView(_var, dim);
+            if (!dv.is_measure() &&
+                !(dv.lowbound == 0 && dv.accuracy == 1 && isCanonicalUnitValue(choice)))
+                choice = choiceDiscretized(dim, choice);
             return _heu.getHeuristic(_var.getBelongVariableId(dim), dv, _var.getWithinVariableId(dim), choice, _var);
         }
         double getPrioriChoice(int dim)
@@ -206,7 +413,18 @@ namespace EvoFlow
         // ---------------- greedy construction (cross-domain) ----------------
         void getGreedyResult(Solution& solution)
         {
-            setResult(solution);
+            struct Restore {
+                ProblemHandle& h;
+                double* bound;
+                bool constructing;
+                ~Restore() {
+                    h._constructing = constructing;
+                    h._bound = constructing ? h._prefix.data() : bound;
+                    if (h._bound) h._var.setResult(h._bound);
+                    else h._var.rebindOwned();
+                }
+            } restore{*this, _bound, _constructing};
+            beginConstruction(solution.result);
             constrainReset();
             for (int i = 0; i < _var.getProblemSize(); i++)
             {
@@ -215,10 +433,5 @@ namespace EvoFlow
             }
         }
 
-        // ---------------- subproblem extraction (TODO: 未来) ----------------
-        // 原 ProblemHandle 提供按变量 / 按目标抽取子问题的能力，迁移中暂未实现。
-        // 与 parked 的变量结构编辑 / 问题分解同方向，留作未来一并落地。
-        //   void getSubproblemForVariable(int* remove_variableId, int variable_number);
-        //   void getSubproblemForObject(int* remove_objectId, int object_number);
     };
 }

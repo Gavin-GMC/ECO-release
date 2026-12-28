@@ -4,7 +4,9 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 #pragma once
+#include <algorithm>
 #include <queue>
+#include <limits>
 #include <cstring>
 #include "solution.h"
 #include "individual-array.h"
@@ -25,6 +27,67 @@ namespace EvoFlow
         bool _inplace;
         ProblemHandle* _problem;
 
+        // 解码器只含决策段(不含常量)。每次进入新段时才读取注记并计算不变量。
+        struct DecisionCursor
+        {
+            const SolutionDecoder* decoder;
+            int next = 0, end = 0;
+            double low, high;
+            DecisionGrid domain;
+            bool grid, countFits;
+
+            void advance(int d)
+            {
+                do
+                {
+                    const auto& note = decoder->getNote(next++);
+                    end += note._length;
+                    low = note._lowbound;
+                    high = note._upbound;
+                    grid = viewModeOf(note._type) == ViewMode::grid;
+                    if (!grid)
+                    {
+                        // 把有限性检查折叠进连续段上下界；无穷端点也不能放行无穷决策。
+                        low = std::max(low, std::numeric_limits<double>::lowest());
+                        high = std::min(high, std::numeric_limits<double>::max());
+                        countFits = false;
+                        continue;
+                    }
+                    domain = DecisionGrid(low, high, note._accuracy);
+                    // 给格点端点容差预留余量，不能保证 count() 不溢出时沿用原查询。
+                    countFits = note._accuracy > 0 &&
+                        (high - low) / note._accuracy < double(std::numeric_limits<int>::max() - 1);
+                } while (d >= end);
+            }
+
+            bool interpret(double raw, double& actual) const {
+                if (grid) return domain.project(raw, actual);
+                actual = raw;
+                return raw >= low && raw <= high;
+            }
+        };
+
+        static void finishDecision(Solution& solution, int d, const DecisionCursor& segment,
+                                   ProblemHandle* handle, SolutionRepaireman* repairman)
+        {
+            double actual;
+            if (segment.interpret(solution.result[d], actual) && handle->checkInterpretedChoice(d, actual))
+                return handle->commitInterpretedChoice(d, actual);
+            repairDecision(solution, d, segment, handle, repairman);
+        }
+
+        static void repairDecision(Solution& solution, int d, const DecisionCursor& segment,
+                                   ProblemHandle* handle, SolutionRepaireman* repairman)
+        {
+            double& v = solution.result[d];
+            const auto result = repairman->tryRepairAt(solution, d, handle, segment.countFits);
+            v = result.value;
+            // 只校验写回值，不能把未落在格点上的修复结果重新吸附。
+            double actual;
+            if (!result.repaired || !segment.interpret(v, actual) || actual != v) return;
+            if (handle->checkInterpretedChoice(d, actual)) handle->commitInterpretedChoice(d, actual);
+        }
+
         // 非零端点图以首端点 nullptr 表示“本行不学习、直接透传”。
         // 零端点图（如 Isolate）没有可解引用的 learning_objects[0]，必须先按数量短路。
         static bool shouldPassThrough(LearningGraph* graph, Solution** learning_objects) noexcept
@@ -39,7 +102,7 @@ namespace EvoFlow
 
         virtual void setProblem(ProblemHandle* problem_handle) { _problem = problem_handle; }
 
-        // 子代生成(原 O_Component::run 的核心动作;队列/编排由 v3.7 的 RunGenerate 包装传入)
+        // 子代生成(队列/编排由 的 RunGenerate 包装传入)
         virtual void generate(Terminator* terminator_pointer, SolutionRepaireman*& repairman, LearningTopology*& ltopology, LearningStrategy*& lstrategy,
             IndividualArray* offspring_ptr, IndividualArray** parent, BestArchive** archive, int subswarm_number,
             std::queue<LearningStrategy*>& after_fes, std::queue<LearningStrategy*>& after_upd, LearningGraph*& last_graph) = 0;
@@ -69,6 +132,7 @@ namespace EvoFlow
 
             lstrategy->preparation_s(*(parent[0]), terminator_pointer);
 
+            const auto decoder = _problem->getSolutionDecoder();
             int solution_size = offspring[0].getSolutionSize();
             Individual* child;
 
@@ -97,18 +161,17 @@ namespace EvoFlow
                 if (child != individual) child->inheritFeaturesFrom(*individual);   // 继承 pbest 等记忆特性(父→子)
 
                 lstrategy->preparation_i(individual, learning_objects, child); // 个体准备(部分策略会改内部变量内存)
-                _problem->setResult(child->solution);
+                _problem->beginConstruction(child->solution.result);
                 _problem->constrainReset();
 
                 lstrategy->getNewIndividual(child, individual, learning_objects, _problem);
 
-                // 约束修复
+                _problem->clearStagedChoices();
+                DecisionCursor cursor{decoder.get()};
                 for (int d = 0; d < solution_size; d++)
                 {
-                    child->solution.result[d] = _problem->choiceDiscretized(d, child->solution.result[d]);
-                    if (!_problem->constrainCheck(d, child->solution.result[d]))
-                        child->solution.result[d] = repairman->repair(child->solution, d, _problem);
-                    _problem->constrainChange(d, child->solution.result[d]);
+                    if (d >= cursor.end) cursor.advance(d);
+                    finishDecision(child->solution, d, cursor, _problem, repairman);
                 }
             }
 
@@ -169,7 +232,7 @@ namespace EvoFlow
                 if (child != individual) child->inheritFeaturesFrom(*individual);   // 继承 pbest 等记忆特性(父→子)
 
                 lstrategy->preparation_i(individual, learning_objects, child);
-                _problem->setResult(child->solution);
+                _problem->beginConstruction(child->solution.result);
                 lstrategy->getNewIndividual(child, individual, learning_objects, _problem);
             }
 
@@ -204,6 +267,7 @@ namespace EvoFlow
 
             lstrategy->preparation_s(*(parent[0]), terminator_pointer);
 
+            const auto decoder = _problem->getSolutionDecoder();
             for (int i = 0; i < (int)graph_size; i++)
             {
                 _problem->constrainReset();
@@ -231,17 +295,16 @@ namespace EvoFlow
                 if (child != individual) child->inheritFeaturesFrom(*individual);   // 继承 pbest 等记忆特性(父→子)
 
                 lstrategy->preparation_i(individual, learning_objects, child);
-                _problem->setResult(child->solution);
+                _problem->beginConstruction(child->solution.result);
 
                 // 逐维构造
+                DecisionCursor cursor{decoder.get()};
                 for (int d = 0; d < child->getSolutionSize(); d++)
                 {
                     lstrategy->preparation_d(d, individual, learning_objects, _problem, child);
                     child->solution.result[d] = lstrategy->nextDecision(d, individual, learning_objects, _problem, child);
-                    child->solution.result[d] = _problem->choiceDiscretized(d, child->solution.result[d]);
-                    if (!_problem->constrainCheck(d, child->solution.result[d]))
-                        child->solution.result[d] = repairman->repair(child->solution, d, _problem);
-                    _problem->constrainChange(d, child->solution.result[d]);
+                    if (d >= cursor.end) cursor.advance(d);
+                    finishDecision(child->solution, d, cursor, _problem, repairman);
                     lstrategy->update_d(child, d);
                 }
             }
@@ -323,16 +386,22 @@ namespace EvoFlow
             {
                 individual = graph->getStartPoint(i);
                 learning_objects = graph->getEndPoint(i);
-                lstrategy->preparation_i(individual, learning_objects, &offspring[i]);
-                _problem_handles[i]->setResult(offspring[i].solution);
+                auto* target = _inplace ? individual : &offspring[i + offspring_size];
+                if ((_inplace && individual->has_evaluted) || shouldPassThrough(graph, learning_objects)) continue;
+                if (target != individual) target->inheritFeaturesFrom(*individual);
+                lstrategy->preparation_i(individual, learning_objects, target);
+                _problem_handles[i]->beginConstruction(target->solution.result);
             }
 
             // 逐维(外)× 个体(内)并行构造
             Individual* child;
             ProblemHandle* corr_handle;
             int solution_size = offspring[0].getSolutionSize();
+            const auto decoder = _problem->getSolutionDecoder();
+            DecisionCursor cursor{decoder.get()};
             for (int d = 0; d < solution_size; d++)
             {
+                if (d >= cursor.end) cursor.advance(d);
                 for (int i = 0; i < (int)graph_size; i++)
                 {
                     individual = graph->getStartPoint(i);
@@ -355,15 +424,10 @@ namespace EvoFlow
                         continue;
                     }
                     child->has_evaluted = false;
-                    if (child != individual) child->inheritFeaturesFrom(*individual);   // 继承 pbest 等记忆特性(父→子)
-
                     corr_handle = _problem_handles[i];
                     lstrategy->preparation_d(d, individual, learning_objects, corr_handle, child);
                     child->solution.result[d] = lstrategy->nextDecision(d, individual, learning_objects, corr_handle, child);
-                    child->solution.result[d] = corr_handle->choiceDiscretized(d, child->solution.result[d]);
-                    if (!corr_handle->constrainCheck(d, child->solution.result[d]))
-                        child->solution.result[d] = repairman->repair(child->solution, d, corr_handle);
-                    corr_handle->constrainChange(d, child->solution.result[d]);
+                    finishDecision(child->solution, d, cursor, corr_handle, repairman);
                     lstrategy->update_d(child, d);
                 }
             }
@@ -404,7 +468,7 @@ namespace EvoFlow
         return { "OrderedConstruct", ModuleType::T_offspringgenerator,
             ParameterTemplate{ { {"inplace", ParamKind::Enum, 0, 1, false, 0, 0} } }, sizeof(GeneratorWithOrderedConstruct),
             [](const double* p) -> OffspringGenerator* { return p ? new GeneratorWithOrderedConstruct(p[0] != 0) : new GeneratorWithOrderedConstruct(); },
-            // preAssert:要求 constructive 策略(拼写 "constructive" 沿用原样,记 ASSERT-REVIEW)
+            // preAssert:要求 constructive 策略
             [](AssertList& L, const double*) { L.add(new Assert(ModuleType::T_learnstrategy, "constructive", 1, MatchType::equal)); },
             [](AssertList& L, const double*) { generatorStatePostAssert(L); } };
     }

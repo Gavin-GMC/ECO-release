@@ -10,7 +10,7 @@
 #include "evoflow-constant.h"
 #include "evoflow-basicfunc.h"
 #include "individual.h"
-#include "feature-setvelocity.h"   // INDIV-COMPOSE S4:setvelocity 特性(取代 SetParticle 成员)
+#include "feature-setvelocity.h"   // setvelocity 特性(取代 SetParticle 成员)
 #include "learning-strategy.h"
 #include "registry.h"
 #include "terminator.h"
@@ -31,8 +31,9 @@ namespace EvoFlow
         bool f_heuristic;
 
         sortHelper<int, double>* sortbuffer;
-        std::string _setvel_key;   // INDIV-COMPOSE:setvelocity 特性身份键(装配期解析,ini 缓存)
+        std::string _setvel_key;   // setvelocity 特性身份键(装配期解析,ini 缓存)
 
+        std::vector<int> _currentIds, _guideIds;
         void velocityUpdate(SetVelocityFeature* svf, const Solution& pos, Solution** s)
         {
             double va;
@@ -47,83 +48,36 @@ namespace EvoFlow
                 variable_offset += variable_size;
                 variable_size = svf->getVlength(vid);
 
-                if (svf->velocity[vid]->pre_base)
-                {
-                    double* variable_pointer;
-                    double* example = new double[variable_size * 2];
-
-                    // learn from s
-                    for (int i = 0; i < _object_number; i++)
-                    {
-                        variable_pointer = s[i]->result + variable_offset;
-                        for (int i = 1; i < variable_size; i++)
-                        {
-                            example[2 * i] = variable_pointer[i - 1];
-                            example[2 * i + 1] = variable_pointer[i];
+                auto* velocity = svf->velocity[vid];
+                if (!variable_size || !velocity->choice) continue;
+                _currentIds.resize(variable_size);
+                _guideIds.resize(variable_size);
+                for (int j=0; j<variable_size; ++j)
+                    _currentIds[j] = velocity->choice2Cid(pos.result[variable_offset+j]);
+                for (int i=0; i<_object_number; ++i) {
+                    va = _c[i] * rand01_();
+                    for (int j=0; j<variable_size; ++j)
+                        _guideIds[j] = velocity->choice2Cid(s[i]->result[variable_offset+j]);
+                    for (int j=0; j<variable_size; ++j) {
+                        const int id = _guideIds[j];
+                        if (id < 0) continue;
+                        if (!velocity->pre_base) {
+                            if (_currentIds[j] != id && va > velocity->getVelocityRate(j,id))
+                                velocity->addToVelocity(j,id,va);
+                            continue;
                         }
-                        example[0] = variable_pointer[variable_size - 1];
-                        example[1] = variable_pointer[0];
-
-                        // difference set build
-                        variable_pointer = pos.result + variable_offset;
-                        for (int i = 0; i < variable_size; i++)
-                        {
-                            if (example[2 * i] == variable_pointer[variable_size - 1] && example[2 * i + 1] == variable_pointer[0]) // 元素相同
-                            {
-                                example[2 * i] = EMPTYVALUE;
-                                continue;
+                        const int prev = _guideIds[j ? j-1 : variable_size-1];
+                        if (prev < 0) continue;
+                        bool shared = false;
+                        for (int k=0; k<variable_size; ++k)
+                            if (_currentIds[k] == id && _currentIds[k ? k-1 : variable_size-1] == prev) {
+                                shared = true;
+                                break;
                             }
-                            for (int j = 1; j < variable_size; j++)
-                            {
-                                if (example[2 * i] == variable_pointer[j - 1] && example[2 * i + 1] == variable_pointer[j]) // 元素相同
-                                {
-                                    example[2 * i] = EMPTYVALUE;
-                                    break;
-                                }
-                            }
-                        }
-
-                        int cid1, cid2;
-                        va = _c[i] * rand01_();
-                        for (int i = 0; i < variable_size; i++)
-                        {
-                            if (svf->velocity[vid]->tryChoice2Cid(example[2 * i], cid1) &&
-                                svf->velocity[vid]->tryChoice2Cid(example[2 * i + 1], cid2))
-                            {
-                                svf->velocity[vid]->addToVelocity(cid1, cid2, va);
-                            }
-                        }
-                    }
-
-                    delete[] example;
-                }
-                else
-                {
-                    int cid;
-
-                    // learn from s
-                    double* solution_pointer = pos.result + variable_offset;
-                    double* object_pointer;
-                    for (int i = 0; i < _object_number; i++)
-                    {
-                        object_pointer = s[i]->result + variable_offset;
-
-                        va = _c[i] * rand01_();
-                        for (int i = 0; i < variable_size; i++) // task
-                        {
-                            if (solution_pointer[i] != object_pointer[i] &&
-                                svf->velocity[vid]->tryChoice2Cid(object_pointer[i], cid))
-                            {
-                                if (va > svf->velocity[vid]->getVelocityRate(i, cid))
-                                {
-                                    svf->velocity[vid]->addToVelocity(i, cid, va);
-                                }
-                            }
-                        }
+                        if (!shared) velocity->addToVelocity(prev,id,va);
                     }
                 }
-
-                svf->velocity[vid]->velocityIndexUpdate();
+                velocity->velocityIndexUpdate();
             }
         }
 
@@ -168,7 +122,6 @@ namespace EvoFlow
                 if (velocity->pre_base)
                 {
                     // 获得当前决策
-                    double pre_decision = velocity->cid2Choice(decision_base);
                     int vid = handle->getBelongVariableId(demension);
                     int variable_offset = handle->getVariableOffset(vid);
                     int variable_size = handle->getVariableLength(vid);
@@ -176,7 +129,7 @@ namespace EvoFlow
                     double* current_results = current_position + variable_offset;
                     for (int i = 0; i < variable_size; i++)
                     {
-                        if (equal(current_results[i], pre_decision))
+                        if (velocity->choice2Cid(current_results[i]) == decision_base)
                         {
                             if (i == variable_size - 1)
                                 current_decision = current_results[0];
@@ -192,9 +145,9 @@ namespace EvoFlow
                     current_decision = current_position[demension];
                 }
 
-                if (!is_empty(current_decision) && handle->constrainCheck(demension, current_decision))   // 修复:原 != EMPTYVALUE
+                if (!is_empty(current_decision) && handle->constrainCheck(demension, current_decision))
                 {
-                    return current_decision;
+                    return handle->choiceDiscretized(demension, current_decision);
                 }
             }
 
@@ -256,7 +209,7 @@ namespace EvoFlow
 
         static void preAssert(AssertList& list, double* paras)
         {
-            // setvelocity 需求已移入 featureDemands()(INDIV-COMPOSE),不再经个体断言
+            // setvelocity 需求由 featureDemands() 声明
             list.add(new Assert(ModuleType::T_learntopology, "objects", int(paras[0]), MatchType::notLessButNotice));
         }
         static void postAssert(AssertList& list, double* paras) { list.add(new Assert(ModuleType::T_learnstrategy, "constructive", 1, MatchType::postAssert)); }
@@ -266,7 +219,15 @@ namespace EvoFlow
         void setProblem(ProblemHandle* problem_handle) override
         {
             delete[] sortbuffer;
-            sortbuffer = new sortHelper<int, double>[problem_handle->getProblemSize()];
+            sortbuffer = nullptr;
+            int width = problem_handle->getProblemSize();
+            auto decoder = problem_handle->getSolutionDecoder();
+            for (int i=0; i<decoder->getVariableNumber(); ++i) {
+                const auto& n = decoder->getNote(i);
+                if (viewModeOf(n._type) == ViewMode::grid)
+                    width = (std::max)(width, DecisionGrid(n._lowbound,n._upbound,n._accuracy).matrixSize());
+            }
+            sortbuffer = new sortHelper<int, double>[width];
         }
 
         void preparation_s(IndividualArray& population, Terminator* terminator) override
@@ -289,7 +250,7 @@ namespace EvoFlow
             velocityUpdate(svf, individual->solution, learning_object);
         }
 
-        // update_i(pbestUpdate)已删除:pbest 归拓扑声明(PGBest),评估后由通用 PbestFeature::afterEvaluate 维护(INDIV-COMPOSE)
+        // pbest 归拓扑声明(PGBest),评估后由通用 PbestFeature::afterEvaluate 维护
 
         double nextDecision(const int decision_d, Individual* individual, Solution** learning_object, ProblemHandle* problem_handle, Individual* child) override
         {
@@ -304,7 +265,7 @@ namespace EvoFlow
                 int did = problem_handle->getWithinVariableId(decision_d);
                 if (did == 0 ||
                     !velocity->tryChoice2Cid(child->solution[decision_d - 1], decision_base))
-                    decision_base = EvoFlow::get_int(0, velocity->choice - 1);  // 修复:原 rand()%choice
+                    decision_base = EvoFlow::get_int(0, velocity->choice - 1);
             }
             else
             {

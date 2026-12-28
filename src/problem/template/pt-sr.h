@@ -9,7 +9,7 @@
 
 #pragma once
 #include"problem-template-registry.h"
-#include "pt-instance-path.h"   // v1.4.9:load 路径自适应(短名/完整路径)
+#include "pt-instance-path.h"   // load 路径自适应(短名/完整路径)
 #include "problem.h"
 #include <fstream>
 #include <sstream>
@@ -17,6 +17,7 @@
 #include <vector>
 #include <queue>
 #include <cmath>
+#include <limits>
 #include "logger.hpp"
 #include "evoflow-rand.h"
 
@@ -95,11 +96,27 @@ namespace EvoFlow
                 Expr::Node n{}; n.nch = 0; n.ch[0] = n.ch[1] = -1;
                 if (sym < sp.F())                 { n.type = 0; n.f = sp.funcs[sym]; n.nch = arityOf(sp.funcs[sym]); }
                 else if (sym < sp.qId())          { n.type = 1; n.var = sym - sp.F(); }
-                else                              { n.type = 2; int idx = static_cast<int>(dc[dcPtr % sp.tail] + 0.5) % kc; if (idx < 0) idx += kc; n.cval = sp.consts.empty() ? 0.0 : sp.consts[idx]; ++dcPtr; }
+                else
+                {
+                    n.type = 2;
+                    // 常量池循环寻址：保留 +0.5 后向零截断，超大值先在浮点域取余。
+                    double v = dc[dcPtr++ % sp.tail] + 0.5;
+                    int idx = 0;
+                    if (v >= std::numeric_limits<int>::min() && v <= std::numeric_limits<int>::max())
+                        idx = static_cast<int>(v) % kc;
+                    else if (std::isfinite(v))
+                        idx = static_cast<int>(std::fmod(std::trunc(v), double(kc)));
+                    if (idx < 0) idx += kc;
+                    n.cval = sp.consts.empty() ? 0.0 : sp.consts[idx];
+                }
                 e.nodes.push_back(n);
                 return static_cast<int>(e.nodes.size()) - 1;
             };
-            auto symAt = [&](int pos) -> int { int s = static_cast<int>(g[pos] + 0.5); if (s < 0) s = 0; if (s >= sp.S()) s = sp.S() - 1; return s; };
+            auto symAt = [&](int pos) -> int {
+                double s = g[pos] + 0.5;
+                if (!(s > 0.0)) return 0;
+                return s >= sp.S() ? sp.S() - 1 : static_cast<int>(s);
+            };
             int pos = 0;
             int root = makeNode(symAt(pos++));
             std::queue<int> q; q.push(root);
@@ -241,7 +258,7 @@ namespace EvoFlow
         void setData(int nVars, std::vector<double> X, std::vector<double> Y)
         { _mode = ObjMode::Regression; _dataVars = nVars; _X = std::move(X); _Y = std::move(Y); _nPoints = static_cast<int>(_Y.size()); }
 
-        // v1.4.9(T-SAVE):回写回归模式的 EvoFlow 格式 _pdata/sr/<name>.sr(overwrite=false 时不覆盖)。DATA_SECTION 每行 `x0..x_{d-1} y`,无行首索引。
+        // 回写回归模式的 EvoFlow 格式 _pdata/sr/<name>.sr(overwrite=false 时不覆盖)。DATA_SECTION 每行 `x0..x_{d-1} y`,无行首索引。
         void save(bool overwrite = false) override
         {
             std::string path = "_pdata/sr/" + _name + ".sr";

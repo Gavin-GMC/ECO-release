@@ -6,9 +6,9 @@
 // independent and must not be derived from this value.
 #define EVOFLOW_VERSION_MAJOR 3
 #define EVOFLOW_VERSION_MINOR 0
-#define EVOFLOW_VERSION_PATCH 2
-#define EVOFLOW_VERSION_REVISION 3
-#define EVOFLOW_VERSION_STRING "3.0.2.3"
+#define EVOFLOW_VERSION_PATCH 3
+#define EVOFLOW_VERSION_REVISION 1
+#define EVOFLOW_VERSION_STRING "3.0.3.1"
 
 namespace EvoFlow
 {

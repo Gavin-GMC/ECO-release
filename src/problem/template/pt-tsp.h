@@ -5,20 +5,21 @@
 
 #pragma once
 #include"problem-template-registry.h"
+#include "pt-index-decode.h"
 #include"problem.h"
 #include<fstream>
 #include<sstream>
 #include<string>
 #include<cstring>
 #include"logger.hpp"
-#include"pt-instance-path.h"   // v1.4.9:load 路径自适应(短名/完整路径)
+#include"pt-instance-path.h"   // load 路径自适应(短名/完整路径)
 
 namespace EvoFlow
 {
 	// template of Travelling Salesman Problem
 	class PT_TSP : public ProblemTemplate
 	{
-		// DistanceType/RoundType 已上移至 evoflow-math.h(全库唯一,T-DIST-UNIFY);本类直接引用 EvoFlow::DistanceType/RoundType。
+		// DistanceType/RoundType 由 evoflow-math.h 统一定义;本类直接引用 EvoFlow::DistanceType/RoundType。
 	private:
 		std::string _name;
 
@@ -41,7 +42,7 @@ namespace EvoFlow
 			{
 				cityn = n;
 				distance = new double[n * n + 1];
-				
+
 				memcpy(distance, dist, n * n * sizeof(double));
 			}
 
@@ -53,17 +54,15 @@ namespace EvoFlow
 			double operator()(double** a) const
 			{
 				double back = 0;
-				int curr = a[0][0];
-				int next;
-
-				if (curr >= cityn || curr < 0)
+				int first, next;
+				if (!pt_detail::tryDecodeIndex<pt_detail::IndexDecodeMode::Truncate>(a[0][0], cityn, first))
 					return 1e8;
+				int curr = first;
 
 				// 逐个访问
 				for (int i = 1; i < cityn; i++)
-				{					
-					next = a[0][i];
-					if (next >= cityn || next < 0)
+				{
+					if (!pt_detail::tryDecodeIndex<pt_detail::IndexDecodeMode::Truncate>(a[0][i], cityn, next))
 						return 1e8;
 
 					back += distance[curr * cityn + next];
@@ -71,8 +70,7 @@ namespace EvoFlow
 				}
 
 				// 回到起始城市
-				next = a[0][0];
-				back += distance[curr * cityn + next];
+				back += distance[curr * cityn + first];
 
 				return back;
 			}
@@ -103,17 +101,15 @@ namespace EvoFlow
 
 			double operator()(double** a) const
 			{
-				int d_num = *(a[0]);
+				int d_num, curr, next;
+				if (!pt_detail::tryDecodeIndex<pt_detail::IndexDecodeMode::Exact>(*a[0], cityn, d_num) ||
+					!pt_detail::tryDecodeIndex<pt_detail::IndexDecodeMode::Truncate>(*a[1], cityn, next)) return -1;
 				if (d_num == 0) // 起始城市
 				{
 					return rand01();
 				}
 
-				int curr = a[2][d_num - 1];
-				int next = int(*(a[1]));
-				if (curr >= cityn || curr < 0)
-					return -1;
-				if (next >= cityn || next < 0)
+				if (!a[2] || !pt_detail::tryDecodeIndex<pt_detail::IndexDecodeMode::Truncate>(a[2][d_num - 1], cityn, curr))
 					return -1;
 
 				double dist = distance[curr * cityn + next];
@@ -257,7 +253,7 @@ namespace EvoFlow
 				back->addVariable("x", 0, _city_number - 1, 1, _city_number, 1, EvoFlow::VariableType::sequence_bidiagraph); // 对称图
 			else
 				back->addVariable("x", 0, _city_number - 1, 1, _city_number, 1, EvoFlow::VariableType::sequence_direction); // 有向图
-			
+
 			// 距离矩阵生成
 			if(!_setted_distance)
 				buildDistanceTable();
@@ -271,7 +267,7 @@ namespace EvoFlow
 			delete _heuristic;
 			_heuristic = new heuristicFunc(_city_number, _distance);
 			back->addInspirationFunc("x", "x", _heuristic);
-			
+
 			// 添加约束
 			back->addConstrainUnique("x", 1e6, "length"); // 每个城市限定访问一次
 			back->addConstrainRange("x", EvoFlow::EMPTYVALUE, EvoFlow::EMPTYVALUE, 1e6, "length"); // 只能访问区域内的城市
@@ -279,7 +275,7 @@ namespace EvoFlow
 			return back;
 		}
 
-		// v1.4.9(T-SAVE):回写 TSPLIB 子集 _pdata/tsp/<name>.tsp。有坐标则写 NODE_COORD_SECTION(EUC_2D),
+		// 回写 TSPLIB 子集 _pdata/tsp/<name>.tsp。有坐标则写 NODE_COORD_SECTION(EUC_2D),
 		//   否则写显式距离矩阵(EDGE_WEIGHT_TYPE EXPLICIT / FORMAT FULL_MATRIX)。overwrite=false 时不覆盖已存在文件。
 		void save(bool overwrite = false) override
 		{
@@ -318,7 +314,7 @@ namespace EvoFlow
 			bool set_edge = false;
 			bool symytric = true;
 
-			// v1.4.9:自适应路径 —— name 为短名则拼 _pdata/tsp/<name>.tsp,为路径则原样打开;问题名取干净短名。
+			// 自适应路径 —— name 为短名则拼 _pdata/tsp/<name>.tsp,为路径则原样打开;问题名取干净短名。
 			std::string path = resolveInstancePath(name, "tsp", "tsp");
 			setName(instanceName(name));
 
@@ -553,7 +549,7 @@ namespace EvoFlow
 						else if (s_buffer == "GEO")
 						{
 							demension = 2;
-							setEdgeWeightType(EvoFlow::DistanceType::Geo, EvoFlow::RoundType::None);   // T-DIST-TYPE:真大圆(替旧"误当欧氏")
+							setEdgeWeightType(EvoFlow::DistanceType::Geo, EvoFlow::RoundType::None);   // 大圆距离
 						}
 						else
 						{
